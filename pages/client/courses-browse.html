@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Courses & Learning — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* Search */
+    .search-hero {
+      position: relative; margin-bottom: var(--space-5);
+    }
+    .search-hero input {
+      width: 100%; padding: 14px 20px 14px 52px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-lg);
+      color: var(--text-primary); font-size: 15px;
+      outline: none; transition: border-color var(--transition-fast);
+    }
+    .search-hero input::placeholder { color: var(--text-muted); }
+    .search-hero input:focus { border-color: var(--cta); }
+    .search-hero__icon {
+      position: absolute; left: 18px; top: 50%;
+      transform: translateY(-50%); color: var(--text-muted); pointer-events: none;
+    }
+    /* Filter chips */
+    .topic-chips { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-6); }
+    .topic-chip {
+      padding: 7px 16px; border-radius: var(--radius-full);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      color: var(--text-secondary); transition: all var(--transition-fast);
+    }
+    .topic-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .topic-chip.active { background: var(--cta-dim); border-color: var(--cta); color: var(--cta); }
+    /* Featured banner */
+    .featured-banner {
+      background: linear-gradient(135deg, #1a1a3e 0%, #0e2a4a 50%, #1a2e0e 100%);
+      border: 1px solid rgba(61,127,255,0.3);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      display: flex; align-items: center; gap: var(--space-6);
+      margin-bottom: var(--space-6);
+      position: relative; overflow: hidden;
+    }
+    .featured-banner::before {
+      content: ''; position: absolute;
+      top: -40px; right: -40px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(61,127,255,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .featured-banner__icon {
+      width: 80px; height: 80px; border-radius: var(--radius-lg); flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(61,127,255,0.3) 0%, rgba(61,127,255,0.1) 100%);
+      border: 1px solid rgba(61,127,255,0.3);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--cta);
+    }
+    .featured-banner__eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 6px;
+    }
+    .featured-banner__title {
+      font-family: var(--font-display); font-size: 24px;
+      margin-bottom: 8px; line-height: 1.2;
+    }
+    .featured-banner__desc { font-size: 14px; color: var(--text-secondary); max-width: 480px; margin-bottom: var(--space-4); line-height: 1.6; }
+    .featured-banner__meta { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); flex-wrap: wrap; }
+    .featured-banner__actions { display: flex; align-items: center; gap: var(--space-3); }
+    .featured-price { font-family: var(--font-mono); font-size: 24px; color: var(--gold); font-weight: 500; }
+    .featured-instructor {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: 13px; color: var(--text-secondary);
+    }
+    .featured-instructor-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; color: var(--gold);
+    }
+    /* Section header */
+    /* Course grid */
+    .course-browse-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+    }
+    .cb-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color var(--transition-base), transform var(--transition-fast), box-shadow var(--transition-base);
+      position: relative;
+    }
+    .cb-card:hover {
+      border-color: var(--border-mid);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    }
+    .cb-thumb {
+      height: 140px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cb-thumb--1 { background: linear-gradient(135deg, #1a1f3a 0%, #2d1f5e 100%); }
+    .cb-thumb--2 { background: linear-gradient(135deg, #0f2a1a 0%, #1a4a2e 100%); }
+    .cb-thumb--3 { background: linear-gradient(135deg, #2a1a0f 0%, #4a2e1a 100%); }
+    .cb-thumb--4 { background: linear-gradient(135deg, #0f1f3a 0%, #1a3a5e 100%); }
+    .cb-thumb__icon { color: rgba(255,255,255,0.15); }
+    .cb-thumb__level {
+      position: absolute; bottom: 10px; right: 10px;
+      font-size: 10px; font-weight: 600; padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+    .cb-enrolled-overlay {
+      position: absolute; top: 10px; left: 10px;
+      font-size: 10px; font-weight: 700; padding: 3px 10px;
+      border-radius: var(--radius-full);
+      background: var(--success-dim); color: var(--success);
+      border: 1px solid rgba(34,197,94,0.3);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .cb-body { padding: var(--space-4); }
+    .cb-title { font-weight: 600; font-size: 15px; line-height: 1.4; margin-bottom: var(--space-2); }
+    .cb-instructor { display: flex; align-items: center; gap: var(--space-2); font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-2); }
+    .cb-instr-avatar {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 600; color: var(--gold);
+    }
+    .cb-meta { display: flex; align-items: center; gap: var(--space-3); font-size: 12px; color: var(--text-secondary); margin-bottom: var(--space-3); flex-wrap: wrap; }
+    .cb-stars { color: var(--gold); font-size: 13px; }
+    .cb-footer { display: flex; align-items: center; justify-content: space-between; }
+    .cb-price { font-family: var(--font-mono); font-size: 18px; color: var(--gold); font-weight: 500; }
+    /* My Learning */
+    .learning-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      display: flex; align-items: center; gap: var(--space-5);
+      margin-bottom: var(--space-3);
+      transition: border-color var(--transition-fast);
+    }
+    .learning-card:hover { border-color: var(--border-mid); }
+    .learning-thumb {
+      width: 80px; height: 64px; border-radius: var(--radius-md); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .learning-body { flex: 1; min-width: 0; }
+    .learning-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .learning-meta { font-size: 12px; color: var(--text-muted); margin-bottom: var(--space-2); }
+    .progress-wrap { display: flex; align-items: center; gap: var(--space-3); }
+    .progress-bar { flex: 1; height: 6px; background: var(--bg-elevated); border-radius: var(--radius-full); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--cta); border-radius: var(--radius-full); transition: width 0.4s ease; }
+    .progress-pct { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-header__eyebrow">Learning Hub</div>
+      <h1 class="page-header__title">Courses &amp; Learning</h1>
+      <p class="page-header__sub">Expand your expertise with curated courses from top practitioners.</p>
+    </div>
+
+    <!-- Search -->
+    <div class="search-hero">
+      <i data-lucide="search" class="search-hero__icon" style="width:20px;height:20px;"></i>
+      <input type="text" id="course-search" placeholder="Search courses by title, topic, or instructor…" oninput="handleSearch(this.value)">
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="topic-chips" id="topic-chips">
+      <button class="topic-chip active" data-topic="all">All Topics</button>
+      <button class="topic-chip" data-topic="ai-ml">AI &amp; ML</button>
+      <button class="topic-chip" data-topic="data-science">Data Science</button>
+      <button class="topic-chip" data-topic="finance">Finance</button>
+      <button class="topic-chip" data-topic="strategy">Strategy</button>
+      <button class="topic-chip" data-topic="leadership">Leadership</button>
+      <button class="topic-chip" data-topic="engineering">Engineering</button>
+    </div>
+
+    <!-- Featured Course Banner -->
+    <div class="featured-banner" id="featured-banner">
+      <div class="featured-banner__icon">
+        <i data-lucide="brain" style="width:40px;height:40px;"></i>
+      </div>
+      <div style="flex:1;">
+        <div class="featured-banner__eyebrow">Featured Course</div>
+        <div class="featured-banner__title" id="feat-title">Applied AI for Business Leaders</div>
+        <div class="featured-banner__desc" id="feat-desc">Learn to evaluate, implement and manage AI projects in your organization. A hands-on guide for non-technical leaders.</div>
+        <div class="featured-banner__meta">
+          <div class="featured-instructor">
+            <div class="featured-instructor-avatar">AC</div>
+            <span>Alex Chen</span>
+          </div>
+          <span style="font-size:13px;color:var(--text-muted);">·</span>
+          <span style="font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:4px;">
+            <i data-lucide="layers" style="width:13px;height:13px;"></i> 8 modules
+          </span>
+          <span style="font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:4px;">
+            <i data-lucide="clock" style="width:13px;height:13px;"></i> 6 hrs
+          </span>
+          <span style="font-size:13px;color:var(--gold);">★ 4.8</span>
+          <span style="font-size:13px;color:var(--text-muted);">124 students</span>
+        </div>
+        <div class="featured-banner__actions">
+          <span class="featured-price">$299</span>
+          <button class="btn btn-primary" onclick="enrollCourse('cs1')">
+            <i data-lucide="play-circle" style="width:16px;height:16px;"></i>
+            Enroll Now
+          </button>
+          <button class="btn btn-secondary" onclick="navigate('#/client/course/cs1')">
+            Preview Course
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Course Grid -->
+    <div class="section-mb">
+      <div class="section-header">
+        <h2 class="section-title">All Courses</h2>
+        <span id="results-count" style="font-size:13px;color:var(--text-muted);"></span>
+      </div>
+      <div class="course-browse-grid" id="course-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- My Learning -->
+    <div class="section-mb" id="my-learning-section">
+      <div class="section-header">
+        <h2 class="section-title">My Learning</h2>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('#/client/my-courses')">
+          View All
+          <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+        </button>
+      </div>
+      <div id="my-learning-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+const MOCK_COURSES = [
+  {
+    id: 'cs1', title: 'Applied AI for Business Leaders',
+    description: 'Learn to evaluate, implement and manage AI projects in your organization.',
+    level: 'Intermediate', modules: 8, hours: 6, students: 124, rating: 4.8, price: 299,
+    instructor: 'Alex Chen', instructorId: 'u1', icon: 'brain', thumb: 1, topic: 'ai-ml', enrolled: true, progress: 42
+  },
+  {
+    id: 'cs2', title: 'ML Pipeline Engineering',
+    description: 'Build production-grade machine learning pipelines from data ingestion to deployment.',
+    level: 'Advanced', modules: 12, hours: 9, students: 67, rating: 4.9, price: 449,
+    instructor: 'Alex Chen', instructorId: 'u1', icon: 'cpu', thumb: 2, topic: 'ai-ml', enrolled: false
+  },
+  {
+    id: 'cs3', title: 'Financial Modeling Masterclass',
+    description: 'Build robust financial models from scratch using industry-standard techniques.',
+    level: 'Intermediate', modules: 10, hours: 7, students: 201, rating: 4.7, price: 349,
+    instructor: 'Jordan Lee', instructorId: 'u2', icon: 'bar-chart-2', thumb: 3, topic: 'finance', enrolled: false
+  },
+  {
+    id: 'cs4', title: 'Strategic Leadership in the AI Era',
+    description: 'Navigate organizational change and lead high-performance teams through digital transformation.',
+    level: 'Beginner', modules: 6, hours: 4, students: 315, rating: 4.6, price: 199,
+    instructor: 'Sam Rivera', instructorId: 'u3', icon: 'target', thumb: 4, topic: 'leadership', enrolled: true, progress: 78
+  },
+];
+
+let allCourses = [];
+let searchQuery = '';
+let activeTopic = 'all';
+
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-client.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+async function initPage() {
+  let courses = [];
+  try {
+    if (window.dbGetAll) courses = await dbGetAll('courses');
+  } catch(e) { courses = []; }
+  allCourses = courses.length ? courses : MOCK_COURSES;
+  initTopicChips();
+  renderAll();
+  renderMyLearning();
+}
+
+function initTopicChips() {
+  document.querySelectorAll('#topic-chips .topic-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#topic-chips .topic-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeTopic = chip.dataset.topic;
+      renderAll();
+    });
+  });
+}
+
+function handleSearch(val) {
+  searchQuery = val.toLowerCase().trim();
+  renderAll();
+}
+
+function getFiltered() {
+  return allCourses.filter(c => {
+    const matchTopic = activeTopic === 'all' || c.topic === activeTopic;
+    const matchSearch = !searchQuery || c.title.toLowerCase().includes(searchQuery) || (c.description || '').toLowerCase().includes(searchQuery);
+    return matchTopic && matchSearch;
+  });
+}
+
+function renderAll() {
+  const filtered = getFiltered();
+  const countEl = document.getElementById('results-count');
+  if (countEl) countEl.textContent = filtered.length + ' course' + (filtered.length !== 1 ? 's' : '');
+  renderGrid(filtered);
+}
+
+function starsHtml(rating) {
+  return '★'.repeat(Math.floor(rating)) + (rating % 1 >= 0.5 ? '½' : '') + '☆'.repeat(5 - Math.ceil(rating));
+}
+
+function levelClass(level) {
+  return level === 'Advanced' ? 'level-intermediate' : level === 'Intermediate' ? 'level-beginner' : '';
+}
+function levelStyle(level) {
+  if (level === 'Advanced') return 'background:var(--warning-dim);color:var(--warning);';
+  if (level === 'Intermediate') return 'background:var(--cta-dim);color:var(--cta);';
+  return 'background:var(--success-dim);color:var(--success);';
+}
+
+function renderGrid(courses) {
+  const grid = document.getElementById('course-grid');
+  if (!grid) return;
+  if (!courses.length) {
+    grid.innerHTML = `<div style="grid-column:span 3;text-align:center;padding:var(--space-8);color:var(--text-muted);">
+      <i data-lucide="search" style="width:40px;height:40px;opacity:0.4;display:block;margin:0 auto var(--space-3);"></i>
+      <div style="font-size:16px;margin-bottom:var(--space-2);color:var(--text-secondary);">No courses found</div>
+      <div style="font-size:13px;">Try adjusting your search or filters.</div>
+    </div>`;
+    if (window.lucide) lucide.createIcons({ nodes: [grid] });
+    return;
+  }
+  grid.innerHTML = courses.map(c => {
+    const inits = (c.instructor || 'AI').split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
+    const enrolled = c.enrolled;
+    return `
+    <div class="cb-card" onclick="navigate('#/client/course/${c.id}')">
+      <div class="cb-thumb cb-thumb--${(c.thumb || 1)}">
+        <i data-lucide="${c.icon || 'book-open'}" class="cb-thumb__icon" style="width:56px;height:56px;"></i>
+        <span class="cb-thumb__level" style="${levelStyle(c.level)}">${c.level}</span>
+        ${enrolled ? `<span class="cb-enrolled-overlay"><i data-lucide="check-circle" style="width:11px;height:11px;"></i> Enrolled</span>` : ''}
+      </div>
+      <div class="cb-body">
+        <div class="cb-title">${c.title}</div>
+        <div class="cb-instructor">
+          <div class="cb-instr-avatar">${inits}</div>
+          <span>${c.instructor || 'Instructor'}</span>
+        </div>
+        <div class="cb-meta">
+          <span class="cb-stars">${starsHtml(c.rating || 4.5)}</span>
+          <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-primary);">${(c.rating || 4.5).toFixed(1)}</span>
+          <span>(${(c.students || 0).toLocaleString()})</span>
+          <span style="margin-left:auto;display:flex;align-items:center;gap:3px;">
+            <i data-lucide="layers" style="width:12px;height:12px;"></i>${c.modules} modules
+          </span>
+        </div>
+        <div class="cb-footer">
+          <span class="cb-price">$${c.price}</span>
+          ${enrolled
+            ? `<button class="btn btn-success btn-sm" onclick="event.stopPropagation();navigate('#/client/course/${c.id}/resume')">
+                <i data-lucide="play" style="width:13px;height:13px;"></i> Resume
+               </button>`
+            : `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();enrollCourse('${c.id}')">
+                View Course
+               </button>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [grid] });
+}
+
+function renderMyLearning() {
+  const list = document.getElementById('my-learning-list');
+  if (!list) return;
+  const enrolled = allCourses.filter(c => c.enrolled);
+  if (!enrolled.length) {
+    list.innerHTML = `<div class="card" style="text-align:center;padding:var(--space-6);color:var(--text-muted);">
+      <i data-lucide="book-open" style="width:36px;height:36px;opacity:0.4;display:block;margin:0 auto var(--space-3);"></i>
+      <div style="font-size:15px;color:var(--text-secondary);">No enrolled courses yet</div>
+    </div>`;
+    if (window.lucide) lucide.createIcons({ nodes: [list] });
+    return;
+  }
+  list.innerHTML = enrolled.map(c => {
+    const prog = c.progress || 0;
+    const completed = Math.floor((c.modules || 1) * prog / 100);
+    return `
+    <div class="learning-card">
+      <div class="learning-thumb cb-thumb--${c.thumb || 1}">
+        <i data-lucide="${c.icon || 'book-open'}" style="width:32px;height:32px;color:rgba(255,255,255,0.2);"></i>
+      </div>
+      <div class="learning-body">
+        <div class="learning-title">${c.title}</div>
+        <div class="learning-meta">${completed} of ${c.modules} modules complete</div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" style="width:${prog}%;"></div></div>
+          <span class="progress-pct">${prog}%</span>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="navigate('#/client/course/${c.id}/resume')">
+        <i data-lucide="play" style="width:13px;height:13px;"></i>
+        Resume Course
+      </button>
+    </div>`;
+  }).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+function enrollCourse(id) {
+  const c = allCourses.find(x => x.id === id);
+  if (c) {
+    c.enrolled = true;
+    c.progress = 0;
+    if (window.showToast) showToast('Enrolled in "' + c.title + '"!', 'success');
+    renderAll();
+    renderMyLearning();
+  }
+}
+
+loadShell();
+</script>
+</body>
+</html>

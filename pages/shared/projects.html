@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Projects Hub — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .role-toggle {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-full);
+      padding: 3px;
+    }
+    .role-toggle__btn {
+      padding: 7px 20px;
+      border-radius: var(--radius-full);
+      font-size: 13px; font-weight: 500;
+      background: none; border: none;
+      color: var(--text-secondary); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .role-toggle__btn.active { background: var(--cta); color: #fff; font-weight: 600; }
+
+    .proj-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:var(--space-4); }
+
+    .proj-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      transition: border-color var(--transition-base), transform var(--transition-fast);
+    }
+    .proj-card:hover { border-color: var(--border-mid); transform: translateY(-2px); }
+
+    .proj-card__header { padding:var(--space-5) var(--space-5) var(--space-4); display:flex; justify-content:space-between; align-items:flex-start; }
+    .proj-card__logo { width:44px; height:44px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:#fff; flex-shrink:0; }
+    .proj-card__title { font-size:16px; font-weight:600; margin-bottom:3px; line-height:1.3; }
+    .proj-card__company { font-size:13px; color:var(--text-secondary); }
+
+    .proj-card__body { padding:0 var(--space-5) var(--space-4); }
+    .proj-card__desc { font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:var(--space-4); }
+
+    .proj-card__stats { display:flex; gap:var(--space-4); margin-bottom:var(--space-4); }
+    .proj-stat { font-size:12px; }
+    .proj-stat__val { font-family:var(--font-mono); font-size:15px; font-weight:600; }
+    .proj-stat__label { color:var(--text-muted); }
+
+    .proj-card__progress { margin-bottom:var(--space-4); }
+    .proj-prog-bar { height:5px; background:var(--bg-elevated); border-radius:var(--radius-full); overflow:hidden; }
+    .proj-prog-fill { height:100%; background:linear-gradient(90deg,var(--cta),#7C3AED); border-radius:var(--radius-full); transition:width .4s ease; }
+    .proj-prog-label { font-size:11px; color:var(--text-muted); margin-top:4px; display:flex; justify-content:space-between; }
+
+    .proj-card__footer { padding:var(--space-3) var(--space-5) var(--space-5); border-top:1px solid var(--border-dim); display:flex; align-items:center; justify-content:space-between; }
+
+    .proj-status-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+    /* Create modal */
+    .proj-type-grid { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3); }
+    .proj-type-card { background:var(--bg-elevated); border:2px solid var(--border-dim); border-radius:var(--radius-lg); padding:var(--space-4); cursor:pointer; transition:all var(--transition-fast); text-align:center; }
+    .proj-type-card:hover { border-color:var(--cta); }
+    .proj-type-card.selected { border-color:var(--cta); background:var(--cta-dim); }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">Projects Hub</h1>
+        <p class="page-header__sub">Track all your engagements and client projects in one place.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openCreateModal()">
+        <i data-lucide="plus" style="width:16px;height:16px;"></i> New Project
+      </button>
+    </div>
+
+    <!-- Role toggle -->
+    <div style="display:flex;align-items:center;gap:var(--space-4);margin-bottom:var(--space-5);">
+      <div class="role-toggle" id="role-toggle">
+        <button class="role-toggle__btn active" data-role="professional" onclick="switchRole('professional',this)">As Professional</button>
+        <button class="role-toggle__btn" data-role="client" onclick="switchRole('client',this)">As Client</button>
+      </div>
+      <div style="display:flex;gap:var(--space-2);" id="status-filter">
+        <span class="forum-chip active" style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:500;background:var(--bg-elevated);border:1px solid var(--border-dim);color:var(--text-secondary);cursor:pointer;" data-status="all" onclick="filterByStatus('all',this)">All</span>
+        <span class="forum-chip" style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:500;background:var(--bg-elevated);border:1px solid var(--border-dim);color:var(--text-secondary);cursor:pointer;" data-status="active" onclick="filterByStatus('active',this)">Active</span>
+        <span class="forum-chip" style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:500;background:var(--bg-elevated);border:1px solid var(--border-dim);color:var(--text-secondary);cursor:pointer;" data-status="completed" onclick="filterByStatus('completed',this)">Completed</span>
+        <span class="forum-chip" style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:500;background:var(--bg-elevated);border:1px solid var(--border-dim);color:var(--text-secondary);cursor:pointer;" data-status="paused" onclick="filterByStatus('paused',this)">Paused</span>
+      </div>
+    </div>
+
+    <!-- Summary stats -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4);margin-bottom:var(--space-6);" id="proj-stats">
+      <div class="stat-card"><div class="stat-card__value" id="stat-total">—</div><div class="stat-card__label">Total Projects</div></div>
+      <div class="stat-card"><div class="stat-card__value" style="color:var(--success);" id="stat-active">—</div><div class="stat-card__label">Active</div></div>
+      <div class="stat-card"><div class="stat-card__value" style="color:var(--gold);" id="stat-value">—</div><div class="stat-card__label">Total Value</div></div>
+      <div class="stat-card"><div class="stat-card__value" style="color:var(--cta);" id="stat-completed">—</div><div class="stat-card__label">Completed</div></div>
+    </div>
+
+    <div class="proj-grid" id="proj-grid"></div>
+
+  </main>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="delete-modal" onclick="if(event.target===this)closeDeleteModal()">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h2 class="modal-title">Remove Project</h2>
+      <button class="modal-close" onclick="closeDeleteModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text-secondary);line-height:1.7;">
+        Are you sure you want to remove <strong id="delete-project-name" style="color:var(--text-primary);"></strong>? This action cannot be undone.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDeleteProject()">
+        <i data-lucide="trash-2" style="width:14px;height:14px;"></i> Remove Project
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Create / Edit Project Modal -->
+<div class="modal-overlay" id="create-modal" onclick="if(event.target===this)closeCreateModal()">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="proj-modal-title">New Project</h2>
+      <button class="modal-close" onclick="closeCreateModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Project Type</label>
+        <div class="proj-type-grid">
+          <div class="proj-type-card selected" data-ptype="consulting" onclick="selectPType('consulting',this)">
+            <i data-lucide="briefcase" style="width:24px;height:24px;color:var(--cta);margin-bottom:var(--space-2);"></i>
+            <div style="font-size:13px;font-weight:600;">Consulting</div>
+            <div style="font-size:11px;color:var(--text-muted);">Advisory / strategy work</div>
+          </div>
+          <div class="proj-type-card" data-ptype="implementation" onclick="selectPType('implementation',this)">
+            <i data-lucide="code-2" style="width:24px;height:24px;color:var(--success);margin-bottom:var(--space-2);"></i>
+            <div style="font-size:13px;font-weight:600;">Implementation</div>
+            <div style="font-size:11px;color:var(--text-muted);">Build / technical delivery</div>
+          </div>
+          <div class="proj-type-card" data-ptype="training" onclick="selectPType('training',this)">
+            <i data-lucide="graduation-cap" style="width:24px;height:24px;color:var(--gold);margin-bottom:var(--space-2);"></i>
+            <div style="font-size:13px;font-weight:600;">Training</div>
+            <div style="font-size:11px;color:var(--text-muted);">Workshop / upskilling</div>
+          </div>
+          <div class="proj-type-card" data-ptype="fractional" onclick="selectPType('fractional',this)">
+            <i data-lucide="user-check" style="width:24px;height:24px;color:#A855F7;margin-bottom:var(--space-2);"></i>
+            <div style="font-size:13px;font-weight:600;">Fractional Role</div>
+            <div style="font-size:11px;color:var(--text-muted);">Ongoing part-time role</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Project Title <span style="color:var(--danger);">*</span></label>
+        <input type="text" class="form-input" id="proj-title-input" placeholder="e.g., AI Transformation Roadmap for TechCorp">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+        <div class="form-group">
+          <label class="form-label">Client / Company</label>
+          <input type="text" class="form-input" id="proj-client-input" placeholder="e.g., TechCorp">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Budget / Value</label>
+          <input type="text" class="form-input" id="proj-budget-input" placeholder="e.g., $15,000">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+        <div class="form-group">
+          <label class="form-label">Start Date</label>
+          <input type="date" class="form-input" id="proj-start-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Date (expected)</label>
+          <input type="date" class="form-input" id="proj-end-input">
+        </div>
+      </div>
+      <!-- Status + Progress — shown when editing -->
+      <div id="proj-edit-fields" style="display:none;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-input" id="proj-status-input">
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Progress (%)</label>
+          <input type="number" class="form-input" id="proj-progress-input" min="0" max="100" placeholder="0–100">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-input" id="proj-desc-input" rows="3" placeholder="Brief description of the project scope and goals…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
+      <button class="btn btn-primary" id="proj-modal-save-btn" onclick="saveProject()">
+        <i data-lucide="plus" style="width:14px;height:14px;" id="proj-modal-save-icon"></i>
+        <span id="proj-modal-save-label">Create Project</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+var currentRole      = 'professional';
+var currentStatus    = 'all';
+var selectedPType    = 'consulting';
+var allProjects      = [];
+var editingProjectId = null;
+
+var MOCK_PROJECTS = [
+  { id:'pr1', title:'AI Transformation Roadmap', company:'FinTech Ltd', type:'consulting', role:'professional', status:'active', budget:18000, progress:60, startDate:'2026-01-15', endDate:'2026-04-30', desc:'12-week AI readiness assessment and transformation roadmap for a $200M fintech.', color:'#1a3a5e' },
+  { id:'pr2', title:'ML Pipeline Rebuild', company:'DataCo', type:'implementation', role:'professional', status:'active', budget:32000, progress:35, startDate:'2026-02-01', endDate:'2026-06-30', desc:'End-to-end rebuild of data ingestion and model serving infrastructure.', color:'#0f2a1a' },
+  { id:'pr3', title:'Executive AI Leadership Program', company:'GlobalBank', type:'training', role:'professional', status:'completed', budget:8500, progress:100, startDate:'2025-10-01', endDate:'2025-12-15', desc:'5-day intensive leadership program for C-suite on AI strategy and governance.', color:'#2a1a06' },
+  { id:'pr4', title:'Fractional CMO — Series B Scale', company:'SaaSCo', type:'fractional', role:'professional', status:'active', budget:6000, progress:50, startDate:'2026-01-01', endDate:'2026-06-30', desc:'Ongoing fractional CMO engagement at 2 days/week.', color:'#1a0f2a' },
+  { id:'pr5', title:'Platform Migration Audit', company:'RetailChain', type:'consulting', role:'client', status:'completed', budget:12000, progress:100, startDate:'2025-09-01', endDate:'2025-11-30', desc:'Engaged Alex Chen to audit and plan platform migration from legacy systems.', color:'#1a1f3a' },
+  { id:'pr6', title:'Financial Modeling Workshop', company:'Internal', type:'training', role:'client', status:'paused', budget:4500, progress:20, startDate:'2026-03-01', endDate:'2026-04-15', desc:'Series of 3 financial modeling workshops for the finance team.', color:'#0a2016' },
+];
+
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  var user = getCurrentUser();
+  var sidebarFile = user.role === 'expert' ? 'pages/components/sidebar-expert.html' : 'pages/components/sidebar-client.html';
+  var [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch(sidebarFile).then(r => r.text()),
+  ]);
+  document.getElementById('navbar-placeholder').innerHTML = nb;
+  document.getElementById('sidebar-placeholder').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+
+  // Load from DB + mock
+  try {
+    var dbProj = await dbGetAll('projects').catch(function(){ return []; });
+    allProjects = dbProj.length ? dbProj.concat(MOCK_PROJECTS) : MOCK_PROJECTS.slice();
+  } catch(e) { allProjects = MOCK_PROJECTS.slice(); }
+
+  // Default role toggle based on user role
+  if (user.role === 'client') {
+    switchRole('client', document.querySelector('[data-role="client"]'));
+  }
+
+  // Set default dates in create form
+  var today = new Date().toISOString().split('T')[0];
+  var startInput = document.getElementById('proj-start-input');
+  if (startInput) startInput.value = today;
+
+  renderProjects();
+  if (window.lucide) lucide.createIcons();
+};
+
+function switchRole(role, btn) {
+  currentRole = role;
+  document.querySelectorAll('.role-toggle__btn').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderProjects();
+}
+
+function filterByStatus(status, chip) {
+  currentStatus = status;
+  document.querySelectorAll('#status-filter span').forEach(function(c){ c.classList.remove('active'); c.style.background='var(--bg-elevated)'; c.style.borderColor='var(--border-dim)'; c.style.color='var(--text-secondary)'; });
+  if (chip) { chip.classList.add('active'); chip.style.background='var(--cta-dim)'; chip.style.borderColor='var(--cta)'; chip.style.color='var(--cta)'; }
+  renderProjects();
+}
+
+function getFiltered() {
+  var ps = allProjects.filter(function(p){ return p.role === currentRole; });
+  if (currentStatus !== 'all') ps = ps.filter(function(p){ return p.status === currentStatus; });
+  return ps;
+}
+
+var STATUS_CONFIG = {
+  active:    { color:'var(--success)', label:'Active' },
+  completed: { color:'var(--cta)',     label:'Completed' },
+  paused:    { color:'var(--warning)', label:'Paused' },
+  cancelled: { color:'var(--danger)',  label:'Cancelled' },
+};
+var TYPE_LABELS = { consulting:'Consulting', implementation:'Implementation', training:'Training', fractional:'Fractional Role' };
+
+function renderProjects() {
+  var ps = getFiltered();
+  var grid = document.getElementById('proj-grid');
+  if (!grid) return;
+
+  // Update stats
+  var allForRole = allProjects.filter(function(p){ return p.role === currentRole; });
+  var totalVal = allForRole.reduce(function(s,p){ return s+(p.budget||0); },0);
+  var setEl = function(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+  setEl('stat-total',     allForRole.length);
+  setEl('stat-active',    allForRole.filter(function(p){ return p.status==='active'; }).length);
+  setEl('stat-value',     '$' + (totalVal/1000).toFixed(0) + 'K');
+  setEl('stat-completed', allForRole.filter(function(p){ return p.status==='completed'; }).length);
+
+  if (!ps.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">' +
+      '<div class="empty-state__icon"><i data-lucide="folder-open" style="width:48px;height:48px;"></i></div>' +
+      '<div class="empty-state__title">No projects found</div>' +
+      '<div class="empty-state__sub">Create your first project to start tracking engagements.</div>' +
+      '<button class="btn btn-primary" style="margin-top:var(--space-4);" onclick="openCreateModal()"><i data-lucide="plus" style="width:14px;height:14px;"></i> New Project</button>' +
+    '</div>';
+    if (window.lucide) lucide.createIcons({ nodes: [grid] });
+    return;
+  }
+
+  grid.innerHTML = ps.map(function(p) {
+    var sc  = STATUS_CONFIG[p.status] || STATUS_CONFIG.active;
+    var init = (p.company||'P').substring(0,2).toUpperCase();
+    var prog = p.progress || 0;
+    var typeLabel = TYPE_LABELS[p.type] || p.type;
+    var budgetStr = p.budget ? '$' + (p.budget>=1000 ? (p.budget/1000).toFixed(0)+'K' : p.budget) : '—';
+
+    return '<div class="proj-card">' +
+      '<div class="proj-card__header">' +
+        '<div style="display:flex;align-items:flex-start;gap:var(--space-3);flex:1;">' +
+          '<div class="proj-card__logo" style="background:' + (p.color||'var(--bg-elevated)') + ';">' + init + '</div>' +
+          '<div>' +
+            '<div class="proj-card__title">' + esc(p.title) + '</div>' +
+            '<div class="proj-card__company">' + esc(p.company||'—') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<span class="badge" style="background:rgba(' + (p.status==='active'?'34,197,94':p.status==='completed'?'61,127,255':'245,158,11') + ',.1);color:' + sc.color + ';border:1px solid ' + sc.color + '33;white-space:nowrap;">' +
+          '<div class="proj-status-dot" style="background:' + sc.color + ';display:inline-block;margin-right:5px;vertical-align:middle;"></div>' + sc.label +
+        '</span>' +
+      '</div>' +
+      '<div class="proj-card__body">' +
+        '<div class="proj-card__desc">' + esc((p.desc||'').substring(0,100)) + (p.desc&&p.desc.length>100?'…':'') + '</div>' +
+        '<div class="proj-card__stats">' +
+          '<div class="proj-stat"><div class="proj-stat__val" style="color:var(--gold);">' + budgetStr + '</div><div class="proj-stat__label">Budget</div></div>' +
+          '<div class="proj-stat"><div class="proj-stat__val" style="color:var(--cta);">' + typeLabel + '</div><div class="proj-stat__label">Type</div></div>' +
+          '<div class="proj-stat"><div class="proj-stat__val">' + (p.endDate ? new Date(p.endDate).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—') + '</div><div class="proj-stat__label">Due</div></div>' +
+        '</div>' +
+        '<div class="proj-card__progress">' +
+          '<div class="proj-prog-bar"><div class="proj-prog-fill" style="width:' + prog + '%;' + (prog===100?'background:var(--success);':'') + '"></div></div>' +
+          '<div class="proj-prog-label"><span>' + prog + '% complete</span>' + (p.startDate ? '<span>' + new Date(p.startDate).toLocaleDateString('en-US',{month:'short',year:'numeric'}) + '</span>' : '') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="proj-card__footer">' +
+        '<button class="btn btn-secondary btn-sm" onclick="navigate(\'#/expert/workspace\')">View Workspace</button>' +
+        '<div style="display:flex;gap:var(--space-2);">' +
+          '<button class="btn btn-ghost btn-sm" onclick="openEditModal(\'' + p.id + '\')"><i data-lucide="edit-2" style="width:13px;height:13px;"></i></button>' +
+          '<button class="btn btn-ghost btn-sm" onclick="deleteProject(\'' + p.id + '\')"><i data-lucide="trash-2" style="width:13px;height:13px;color:var(--danger);"></i></button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [grid] });
+}
+
+function openCreateModal() {
+  editingProjectId = null;
+  // Reset form
+  var fields = ['proj-title-input','proj-client-input','proj-budget-input','proj-desc-input'];
+  fields.forEach(function(id){ var el = document.getElementById(id); if (el) el.value = ''; });
+  var today = new Date().toISOString().split('T')[0];
+  var si = document.getElementById('proj-start-input'); if (si) si.value = today;
+  var ei = document.getElementById('proj-end-input');   if (ei) ei.value = '';
+  // Reset type selection to consulting
+  selectPType('consulting', document.querySelector('[data-ptype="consulting"]'));
+  // Hide edit-only fields
+  var editFields = document.getElementById('proj-edit-fields');
+  if (editFields) editFields.style.display = 'none';
+  // Update modal title and button
+  var titleEl = document.getElementById('proj-modal-title');
+  if (titleEl) titleEl.textContent = 'New Project';
+  var lblEl = document.getElementById('proj-modal-save-label');
+  if (lblEl) lblEl.textContent = 'Create Project';
+  var iconEl = document.getElementById('proj-modal-save-icon');
+  if (iconEl) { iconEl.setAttribute('data-lucide','plus'); }
+
+  var modal = document.getElementById('create-modal');
+  if (modal) modal.classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+
+function openEditModal(id) {
+  var p = allProjects.find(function(x){ return x.id === id; });
+  if (!p) return;
+  editingProjectId = id;
+
+  // Pre-fill all fields
+  var ti = document.getElementById('proj-title-input');  if (ti) ti.value = p.title || '';
+  var ci = document.getElementById('proj-client-input'); if (ci) ci.value = p.company || '';
+  var bi = document.getElementById('proj-budget-input'); if (bi) bi.value = p.budget ? String(p.budget) : '';
+  var si = document.getElementById('proj-start-input');  if (si) si.value = p.startDate || '';
+  var ei = document.getElementById('proj-end-input');    if (ei) ei.value = p.endDate || '';
+  var di = document.getElementById('proj-desc-input');   if (di) di.value = p.desc || '';
+
+  // Type selection
+  selectPType(p.type || 'consulting', document.querySelector('[data-ptype="' + (p.type||'consulting') + '"]'));
+
+  // Show and fill edit-only fields
+  var editFields = document.getElementById('proj-edit-fields');
+  if (editFields) editFields.style.display = 'grid';
+  var stEl = document.getElementById('proj-status-input');   if (stEl) stEl.value = p.status || 'active';
+  var prEl = document.getElementById('proj-progress-input'); if (prEl) prEl.value = p.progress != null ? p.progress : 0;
+
+  // Update modal title and button
+  var titleEl = document.getElementById('proj-modal-title');
+  if (titleEl) titleEl.textContent = 'Edit Project';
+  var lblEl = document.getElementById('proj-modal-save-label');
+  if (lblEl) lblEl.textContent = 'Save Changes';
+  var iconEl = document.getElementById('proj-modal-save-icon');
+  if (iconEl) iconEl.setAttribute('data-lucide', 'check');
+
+  var modal = document.getElementById('create-modal');
+  if (modal) modal.classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+
+function closeCreateModal() {
+  var modal = document.getElementById('create-modal');
+  if (modal) modal.classList.remove('open');
+  editingProjectId = null;
+}
+
+function selectPType(type, el) {
+  selectedPType = type;
+  document.querySelectorAll('.proj-type-card').forEach(function(c){ c.classList.remove('selected'); });
+  if (el) el.classList.add('selected');
+}
+
+async function saveProject() {
+  var title  = (document.getElementById('proj-title-input').value||'').trim();
+  var client = (document.getElementById('proj-client-input').value||'').trim();
+  var budget = (document.getElementById('proj-budget-input').value||'').trim();
+  var start  = document.getElementById('proj-start-input').value;
+  var end    = document.getElementById('proj-end-input').value;
+  var desc   = (document.getElementById('proj-desc-input').value||'').trim();
+
+  if (!title) return showToast('Please enter a project title.', 'error');
+
+  var budgetNum = parseInt((budget||'0').replace(/[^0-9]/g,''))||0;
+
+  if (editingProjectId) {
+    // Update existing project
+    var p = allProjects.find(function(x){ return x.id === editingProjectId; });
+    if (!p) return;
+    var statusEl   = document.getElementById('proj-status-input');
+    var progressEl = document.getElementById('proj-progress-input');
+    p.title     = title;
+    p.company   = client;
+    p.budget    = budgetNum;
+    p.startDate = start;
+    p.endDate   = end;
+    p.desc      = desc;
+    p.type      = selectedPType;
+    p.status    = statusEl   ? statusEl.value   : p.status;
+    p.progress  = progressEl ? Math.min(100, Math.max(0, parseInt(progressEl.value)||0)) : p.progress;
+    if (p.progress === 100) p.status = 'completed';
+    p.updatedAt = new Date().toISOString();
+    try { await dbPut('projects', p); } catch(e) {}
+    closeCreateModal();
+    renderProjects();
+    showToast('Project updated!', 'success');
+  } else {
+    // Create new project
+    var colors = ['#1a1f3a','#0f2a1a','#2a1a06','#1a0f2a','#0a2016','#1a1206'];
+    var proj = {
+      id: 'pr' + Date.now(),
+      title: title, company: client, type: selectedPType,
+      role: currentRole,
+      status: 'active',
+      budget: budgetNum,
+      progress: 0,
+      startDate: start, endDate: end, desc: desc,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      createdAt: new Date().toISOString(),
+    };
+    try { await dbPut('projects', proj); } catch(e) {}
+    allProjects.unshift(proj);
+    closeCreateModal();
+    renderProjects();
+    showToast('Project created!', 'success');
+  }
+}
+
+var pendingDeleteId = null;
+
+function deleteProject(id) {
+  var p = allProjects.find(function(x){ return x.id === id; });
+  if (!p) return;
+  pendingDeleteId = id;
+  var nameEl = document.getElementById('delete-project-name');
+  if (nameEl) nameEl.textContent = p.title || 'this project';
+  var modal = document.getElementById('delete-modal');
+  if (modal) modal.classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+
+function closeDeleteModal() {
+  var modal = document.getElementById('delete-modal');
+  if (modal) modal.classList.remove('open');
+  pendingDeleteId = null;
+}
+
+async function confirmDeleteProject() {
+  if (!pendingDeleteId) return;
+  var id = pendingDeleteId;
+  closeDeleteModal();
+  try { await dbDelete('projects', id); } catch(e) {}
+  allProjects = allProjects.filter(function(p){ return p.id !== id; });
+  renderProjects();
+  showToast('Project removed.', 'success');
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

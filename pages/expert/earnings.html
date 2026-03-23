@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Earnings & Wallet — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* Wallet header */
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+    .wallet-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      position: relative; overflow: hidden;
+      transition: border-color var(--transition-base);
+    }
+    .wallet-card--total {
+      background: linear-gradient(135deg, rgba(201,168,76,0.12) 0%, var(--bg-surface) 70%);
+      border-color: rgba(201,168,76,0.3);
+    }
+    .wallet-card__glow { position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; border-radius: 50%; opacity: 0.07; pointer-events: none; }
+    .wallet-card__icon { width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-3); }
+    .wallet-card__value { font-family: var(--font-mono); font-size: 36px; font-weight: 500; line-height: 1; margin-bottom: var(--space-1); }
+    .wallet-card__label { font-size: 13px; color: var(--text-secondary); }
+    .wallet-card__sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Quick actions */
+    .quick-actions {
+      display: flex; gap: var(--space-3); margin-bottom: var(--space-6);
+    }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex; gap: 4px; flex-wrap: wrap;
+      background: var(--bg-elevated); border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md); padding: 4px;
+      width: fit-content; margin-bottom: var(--space-4);
+    }
+    .filter-tab {
+      padding: 6px 14px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      border: none; background: none; color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .filter-tab:hover { color: var(--text-primary); }
+    .filter-tab.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+
+    /* Transaction row */
+    .tx-list { display: flex; flex-direction: column; gap: var(--space-2); }
+    .tx-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      display: flex; align-items: center; gap: var(--space-4);
+      transition: border-color var(--transition-fast);
+    }
+    .tx-row:hover { border-color: var(--border-mid); }
+    .tx-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-md); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tx-icon--payout { background: var(--success-dim); color: var(--success); }
+    .tx-icon--fee { background: var(--danger-dim); color: var(--danger); }
+    .tx-icon--escrow { background: var(--gold-dim); color: var(--gold); }
+    .tx-icon--deposit { background: var(--cta-dim); color: var(--cta); }
+    .tx-icon--payment { background: var(--warning-dim); color: var(--warning); }
+    .tx-body { flex: 1; min-width: 0; }
+    .tx-title { font-size: 14px; font-weight: 500; }
+    .tx-date { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .tx-amount { font-family: var(--font-mono); font-size: 15px; font-weight: 600; white-space: nowrap; }
+    .tx-amount--positive { color: var(--success); }
+    .tx-amount--negative { color: var(--danger); }
+    .tx-amount--neutral { color: var(--gold); }
+
+    /* Earnings streams */
+    .stream-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+    .stream-row { margin-bottom: var(--space-4); }
+    .stream-row:last-child { margin-bottom: 0; }
+    .stream-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .stream-label { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+    .stream-amount { font-family: var(--font-mono); font-size: 15px; font-weight: 600; }
+    .stream-bar { height: 10px; background: var(--border-mid); border-radius: 5px; overflow: hidden; }
+    .stream-fill { height: 100%; border-radius: 5px; transition: width 0.8s ease; }
+    .stream-pct { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; opacity: 0; pointer-events: none;
+      transition: opacity var(--transition-base);
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--bg-surface); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-xl); padding: var(--space-6);
+      width: 100%; max-width: 440px;
+      transform: translateY(20px); transition: transform var(--transition-base);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
+    .modal__title { font-family: var(--font-display); font-size: 22px; }
+    .modal__close { background: none; border: none; color: var(--text-muted); cursor: pointer; }
+    .modal__close:hover { color: var(--text-primary); }
+    .form-group { margin-bottom: var(--space-4); }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-input {
+      width: 100%; padding: 10px 14px;
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md); color: var(--text-primary); font-size: 14px;
+      font-family: var(--font-body);
+      box-sizing: border-box;
+    }
+    .form-input:focus { outline: none; border-color: var(--cta); }
+    .form-input.mono { font-family: var(--font-mono); }
+    .payout-method {
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+      display: flex; align-items: center; gap: var(--space-3);
+      font-size: 14px;
+    }
+    .balance-display {
+      background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.3);
+      border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-4);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .balance-label { font-size: 13px; color: var(--text-secondary); }
+    .balance-value { font-family: var(--font-mono); font-size: 18px; color: var(--gold); }
+
+    /* Payout update modal wider */
+    .payout-modal-wide { max-width: 520px !important; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <h1 class="page-header__title">Earnings &amp; Wallet</h1>
+      <p class="page-header__sub">Track your income, escrow, and payouts</p>
+    </div>
+
+    <!-- Wallet cards -->
+    <div class="wallet-grid">
+      <div class="wallet-card wallet-card--total">
+        <div class="wallet-card__glow" style="background:var(--gold);"></div>
+        <div class="wallet-card__icon" style="background:var(--gold-dim);color:var(--gold);">
+          <i data-lucide="wallet" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="wallet-card__value" style="color:var(--gold);" id="bal-total">$0</div>
+        <div class="wallet-card__label">Total Balance</div>
+      </div>
+      <div class="wallet-card">
+        <div class="wallet-card__glow" style="background:var(--success);"></div>
+        <div class="wallet-card__icon" style="background:var(--success-dim);color:var(--success);">
+          <i data-lucide="check-circle" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="wallet-card__value" style="color:var(--success);" id="bal-available">$0</div>
+        <div class="wallet-card__label">Available</div>
+        <div class="wallet-card__sub">Ready to withdraw</div>
+      </div>
+      <div class="wallet-card">
+        <div class="wallet-card__glow" style="background:var(--warning);"></div>
+        <div class="wallet-card__icon" style="background:var(--warning-dim);color:var(--warning);">
+          <i data-lucide="lock" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="wallet-card__value" style="color:var(--warning);" id="bal-escrow">$0</div>
+        <div class="wallet-card__label">In Escrow</div>
+        <div class="wallet-card__sub">Locked in active contracts</div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions">
+      <button class="btn btn-primary" onclick="openWithdrawModal()">
+        <i data-lucide="arrow-up-circle" style="width:16px;height:16px;"></i>
+        Withdraw Funds
+      </button>
+      <button class="btn btn-secondary" onclick="openPayoutModal()">
+        <i data-lucide="credit-card" style="width:16px;height:16px;"></i>
+        View Payout Details
+      </button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:var(--space-5);align-items:start;">
+      <!-- Transaction history -->
+      <div>
+        <div class="section-header">
+          <h2 class="section-title">Transaction History</h2>
+        </div>
+
+        <div class="filter-tabs" id="tx-tabs">
+          <button class="filter-tab active" data-type="all" onclick="setTxTab('all')">All</button>
+          <button class="filter-tab" data-type="job" onclick="setTxTab('job')">Jobs</button>
+          <button class="filter-tab" data-type="featured" onclick="setTxTab('featured')">Featured</button>
+          <button class="filter-tab" data-type="course" onclick="setTxTab('course')">Courses</button>
+          <button class="filter-tab" data-type="fee" onclick="setTxTab('fee')">Platform Fees</button>
+        </div>
+
+        <div class="tx-list" id="tx-list">
+          <div class="tx-row"><div class="skeleton skeleton-text" style="width:60%;height:13px;"></div></div>
+          <div class="tx-row"><div class="skeleton skeleton-text" style="width:60%;height:13px;"></div></div>
+        </div>
+      </div>
+
+      <!-- Earnings breakdown -->
+      <div>
+        <div class="section-header">
+          <h2 class="section-title" style="font-size:18px;">Income Streams</h2>
+        </div>
+        <div class="stream-card">
+          <div class="stream-row">
+            <div class="stream-header">
+              <span class="stream-label">Job Income</span>
+              <span class="stream-amount" style="color:var(--cta);">$8,400</span>
+            </div>
+            <div class="stream-bar"><div class="stream-fill" style="width:70%;background:var(--cta);"></div></div>
+            <div class="stream-pct">70% of total earnings</div>
+          </div>
+          <div class="stream-row">
+            <div class="stream-header">
+              <span class="stream-label">Consulting Calls</span>
+              <span class="stream-amount" style="color:var(--success);">$3,000</span>
+            </div>
+            <div class="stream-bar"><div class="stream-fill" style="width:25%;background:var(--success);"></div></div>
+            <div class="stream-pct">25% of total earnings</div>
+          </div>
+          <div class="stream-row">
+            <div class="stream-header">
+              <span class="stream-label">Courses</span>
+              <span class="stream-amount" style="color:var(--gold);">$600</span>
+            </div>
+            <div class="stream-bar"><div class="stream-fill" style="width:5%;background:var(--gold);"></div></div>
+            <div class="stream-pct">5% of total earnings</div>
+          </div>
+          <div style="border-top:1px solid var(--border-dim);margin-top:var(--space-4);padding-top:var(--space-4);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;color:var(--text-secondary);">Total Earned (All Time)</span>
+            <span style="font-family:var(--font-mono);font-size:18px;color:var(--text-primary);font-weight:600;">$12,000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Withdrawal Modal -->
+<div class="modal-overlay" id="withdraw-modal" onclick="if(event.target===this)closeWithdrawModal()">
+  <div class="modal">
+    <div class="modal__header">
+      <h2 class="modal__title">Withdraw Funds</h2>
+      <button class="modal__close" onclick="closeWithdrawModal()">
+        <i data-lucide="x" style="width:20px;height:20px;"></i>
+      </button>
+    </div>
+
+    <div class="balance-display">
+      <span class="balance-label">Available balance</span>
+      <span class="balance-value" id="modal-balance">$0</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="withdraw-amount">Amount to withdraw (USD)</label>
+      <input type="number" class="form-input mono" id="withdraw-amount" placeholder="0" min="1">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Payout Method</label>
+      <div class="payout-method">
+        <i data-lucide="credit-card" style="width:18px;height:18px;color:var(--cta);"></i>
+        <span id="withdraw-method-label">Bank Account (Stripe) ****1234</span>
+        <span class="badge-status success" style="margin-left:auto;font-size:11px;">Verified</span>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:var(--space-5);">
+      Funds typically arrive within 1–3 business days. Minimum withdrawal: $50.
+    </div>
+
+    <div style="display:flex;gap:var(--space-3);">
+      <button class="btn btn-secondary" onclick="closeWithdrawModal()" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" onclick="processWithdrawal()" style="flex:1;">
+        <i data-lucide="arrow-up-circle" style="width:15px;height:15px;"></i>
+        Withdraw
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Payout Details Modal -->
+<div class="modal-overlay" id="payout-modal" onclick="if(event.target===this)closePayoutModal()">
+  <div class="modal payout-modal-wide">
+    <div class="modal__header">
+      <h2 class="modal__title">Payout Details</h2>
+      <button class="modal__close" onclick="closePayoutModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Bank account -->
+      <div style="background:var(--bg-elevated);border:1px solid var(--border-dim);border-radius:var(--radius-md);padding:16px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Bank Account on File</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:40px;height:40px;background:var(--cta-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--cta);">
+            <i data-lucide="landmark" style="width:20px;height:20px;"></i>
+          </div>
+          <div id="payout-bank-summary">
+            <div style="font-size:14px;font-weight:600;color:var(--text-primary);" id="payout-bank-name">Chase Bank</div>
+            <div style="font-size:13px;color:var(--text-muted);" id="payout-bank-acct">Checking •••• 1234</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="openUpdateBankModal()">
+            <i data-lucide="edit-2" style="width:13px;height:13px;"></i> Update
+          </button>
+        </div>
+      </div>
+
+      <!-- Schedule -->
+      <div style="background:var(--bg-elevated);border:1px solid var(--border-dim);border-radius:var(--radius-md);padding:16px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Payout Schedule</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;">
+          <span style="color:var(--text-secondary);">Frequency</span>
+          <span style="font-weight:600;color:var(--text-primary);">Weekly (every Monday)</span>
+        </div>
+        <div style="height:1px;background:var(--border-dim);margin:10px 0;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;">
+          <span style="color:var(--text-secondary);">Minimum threshold</span>
+          <span style="font-family:var(--font-mono);font-weight:600;color:var(--text-primary);">$50.00</span>
+        </div>
+        <div style="height:1px;background:var(--border-dim);margin:10px 0;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;">
+          <span style="color:var(--text-secondary);">Next payout</span>
+          <span style="font-family:var(--font-mono);font-weight:600;color:var(--success);">Mon, 24 Mar 2026</span>
+        </div>
+      </div>
+
+      <!-- Platform fee -->
+      <div style="background:var(--bg-elevated);border:1px solid var(--border-dim);border-radius:var(--radius-md);padding:16px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Platform Fee</div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;">
+          <span style="color:var(--text-secondary);">Current tier</span>
+          <span style="font-weight:600;color:var(--gold);">Gold (10% fee)</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Fee drops to 8% after $10,000 in platform earnings.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:var(--space-5);display:flex;gap:var(--space-3);">
+      <button class="btn btn-ghost" onclick="closePayoutModal()" style="flex:1;">Close</button>
+      <button class="btn btn-secondary" onclick="openUpdateBankModal()" style="flex:1;">
+        <i data-lucide="credit-card" style="width:14px;height:14px;"></i> Update Bank Account
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Update Bank Account Modal -->
+<div class="modal-overlay" id="update-bank-modal" onclick="if(event.target===this)closeUpdateBankModal()">
+  <div class="modal payout-modal-wide">
+    <div class="modal__header">
+      <h2 class="modal__title">Update Bank Account</h2>
+      <button class="modal__close" onclick="closeUpdateBankModal()">
+        <i data-lucide="x" style="width:20px;height:20px;"></i>
+      </button>
+    </div>
+
+    <div style="background:rgba(61,127,255,.07);border:1px solid rgba(61,127,255,.2);border-radius:var(--radius-md);padding:var(--space-4);margin-bottom:var(--space-5);display:flex;gap:var(--space-3);font-size:13px;color:var(--text-secondary);">
+      <i data-lucide="shield-check" style="width:16px;height:16px;color:var(--cta);flex-shrink:0;margin-top:1px;"></i>
+      <span>Your banking information is encrypted and stored securely. Payouts will be sent to the account below.</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="bank-holder-name">Account Holder Name <span style="color:var(--danger);">*</span></label>
+      <input type="text" class="form-input" id="bank-holder-name" placeholder="e.g., Alex Chen">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="bank-name">Bank Name <span style="color:var(--danger);">*</span></label>
+      <input type="text" class="form-input" id="bank-name" placeholder="e.g., Chase Bank, DBS Bank, HSBC">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="bank-account-number">Account Number <span style="color:var(--danger);">*</span></label>
+      <input type="text" class="form-input mono" id="bank-account-number" placeholder="e.g., 1234567890">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="bank-routing">
+        Routing / BSB / Sort Code
+        <span style="font-weight:400;color:var(--text-muted);margin-left:4px;">(optional)</span>
+      </label>
+      <input type="text" class="form-input mono" id="bank-routing" placeholder="e.g., 021000021">
+    </div>
+
+    <div style="display:flex;gap:var(--space-3);">
+      <button class="btn btn-secondary" onclick="closeUpdateBankModal()" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBankAccount()" style="flex:1;">
+        <i data-lucide="save" style="width:14px;height:14px;"></i> Save Payout Method
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+const EXPERT_ID = getCurrentUser()?.id || 'u1';
+let walletData = null;
+let allTransactions = [];
+let activeTab = 'all';
+
+// Saved bank info (persisted to localStorage for demo)
+let savedBankInfo = null;
+try {
+  var _raw = localStorage.getItem('expertBankInfo_' + EXPERT_ID);
+  if (_raw) savedBankInfo = JSON.parse(_raw);
+} catch(e) {}
+
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initExpertSidebar) initExpertSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+async function initPage() {
+  // Load wallet
+  try { walletData = await dbGet('wallet', EXPERT_ID); } catch(e) {}
+
+  if (walletData) {
+    document.getElementById('bal-total').textContent = formatUSD(walletData.balanceTotal);
+    document.getElementById('bal-available').textContent = formatUSD(walletData.balanceAvailable);
+    document.getElementById('bal-escrow').textContent = formatUSD(walletData.balanceEscrow);
+    const modalBal = document.getElementById('modal-balance');
+    if (modalBal) modalBal.textContent = formatUSD(walletData.balanceAvailable);
+  }
+
+  // Load transactions
+  try {
+    allTransactions = await dbGetByIndex('transactions', 'walletId', EXPERT_ID);
+  } catch(e) {}
+
+  // Sort by date desc
+  allTransactions.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  // Apply saved bank info to displayed labels
+  refreshBankDisplays();
+
+  renderTransactions();
+}
+
+function refreshBankDisplays() {
+  if (!savedBankInfo) return;
+  const last4 = (savedBankInfo.accountNumber || '').slice(-4).padStart(4, '•');
+  const bankLabel = (savedBankInfo.bankName || 'Bank') + ' •••• ' + last4;
+
+  const nameEl = document.getElementById('payout-bank-name');
+  const acctEl = document.getElementById('payout-bank-acct');
+  if (nameEl) nameEl.textContent = savedBankInfo.bankName || 'Bank';
+  if (acctEl) acctEl.textContent = (savedBankInfo.holderName || '') + ' — Checking •••• ' + last4;
+
+  const wml = document.getElementById('withdraw-method-label');
+  if (wml) wml.textContent = bankLabel;
+}
+
+function setTxTab(type) {
+  activeTab = type;
+  document.querySelectorAll('.filter-tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.type === type);
+  });
+  renderTransactions();
+}
+
+function renderTransactions() {
+  const list = document.getElementById('tx-list');
+  if (!list) return;
+
+  let filtered = [...allTransactions];
+
+  if (activeTab !== 'all') {
+    if (activeTab === 'fee') {
+      filtered = filtered.filter(t => t.type === 'fee');
+    } else if (activeTab === 'featured') {
+      filtered = filtered.filter(t => t.source === 'featured');
+    } else if (activeTab === 'course') {
+      filtered = filtered.filter(t => t.source === 'course');
+    } else if (activeTab === 'job') {
+      filtered = filtered.filter(t => t.source === 'job');
+    }
+  }
+
+  if (!filtered.length) {
+    list.innerHTML = '<div style="text-align:center;padding:var(--space-6);color:var(--text-muted);">No transactions in this category</div>';
+    return;
+  }
+
+  const iconMap = {
+    payout: { cls: 'tx-icon--payout', icon: 'arrow-up-circle' },
+    fee: { cls: 'tx-icon--fee', icon: 'minus-circle' },
+    escrow_lock: { cls: 'tx-icon--escrow', icon: 'lock' },
+    deposit: { cls: 'tx-icon--deposit', icon: 'arrow-down-circle' },
+    payment: { cls: 'tx-icon--payment', icon: 'credit-card' },
+  };
+
+  list.innerHTML = filtered.map(tx => {
+    const iconDef = iconMap[tx.type] || iconMap['deposit'];
+    const isPositive = tx.amount > 0;
+    const amtClass = tx.type === 'escrow_lock' ? 'tx-amount--neutral' : (isPositive ? 'tx-amount--positive' : 'tx-amount--negative');
+    const amtSign = tx.type === 'escrow_lock' ? '' : (isPositive ? '+' : '');
+
+    return `
+    <div class="tx-row">
+      <div class="tx-icon ${iconDef.cls}">
+        <i data-lucide="${iconDef.icon}" style="width:18px;height:18px;"></i>
+      </div>
+      <div class="tx-body">
+        <div class="tx-title">${tx.description}</div>
+        <div class="tx-date">${new Date(tx.createdAt).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' })}</div>
+      </div>
+      <div class="tx-amount ${amtClass}">${amtSign}${formatUSD(Math.abs(tx.amount))}</div>
+    </div>`;
+  }).join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+function openWithdrawModal() {
+  document.getElementById('withdraw-modal').classList.add('open');
+  if (walletData) {
+    document.getElementById('modal-balance').textContent = formatUSD(walletData.balanceAvailable);
+    document.getElementById('withdraw-amount').max = walletData.balanceAvailable;
+  }
+  refreshBankDisplays();
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('withdraw-modal')] });
+}
+
+function closeWithdrawModal() {
+  document.getElementById('withdraw-modal').classList.remove('open');
+}
+
+async function processWithdrawal() {
+  const amountInput = document.getElementById('withdraw-amount');
+  const amount = parseFloat(amountInput.value);
+
+  if (!amount || isNaN(amount) || amount < 50) {
+    showToast('Minimum withdrawal is $50', 'error');
+    return;
+  }
+
+  const available = walletData ? walletData.balanceAvailable : 0;
+  if (amount > available) {
+    showToast('Amount exceeds available balance', 'error');
+    return;
+  }
+
+  const bankSuffix = savedBankInfo ? '****' + (savedBankInfo.accountNumber || '').slice(-4) : '****1234';
+
+  // Update wallet
+  if (walletData) {
+    walletData.balanceAvailable -= amount;
+    walletData.balanceTotal -= amount;
+    try {
+      await dbPut('wallet', walletData);
+      // Add transaction
+      await dbAdd('transactions', {
+        id: uid(),
+        walletId: EXPERT_ID,
+        type: 'payout',
+        amount: -amount,
+        source: 'withdrawal',
+        referenceId: null,
+        description: `Withdrawal to Bank ${bankSuffix}`,
+        createdAt: new Date().toISOString(),
+      });
+      closeWithdrawModal();
+      showToast(`Withdrawal of ${formatUSD(amount)} initiated! Arrives in 1–3 days.`, 'success');
+      // Refresh
+      document.getElementById('bal-total').textContent = formatUSD(walletData.balanceTotal);
+      document.getElementById('bal-available').textContent = formatUSD(walletData.balanceAvailable);
+    } catch(e) {
+      showToast('Error processing withdrawal', 'error');
+    }
+  }
+}
+
+function openPayoutModal() {
+  refreshBankDisplays();
+  document.getElementById('payout-modal').classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('payout-modal')] });
+}
+function closePayoutModal() {
+  document.getElementById('payout-modal').classList.remove('open');
+}
+
+// ── Update Bank Account Modal ─────────────────────────────────
+function openUpdateBankModal() {
+  // Pre-fill with saved info
+  if (savedBankInfo) {
+    const hEl = document.getElementById('bank-holder-name');
+    const bEl = document.getElementById('bank-name');
+    const aEl = document.getElementById('bank-account-number');
+    const rEl = document.getElementById('bank-routing');
+    if (hEl) hEl.value = savedBankInfo.holderName || '';
+    if (bEl) bEl.value = savedBankInfo.bankName || '';
+    if (aEl) aEl.value = savedBankInfo.accountNumber || '';
+    if (rEl) rEl.value = savedBankInfo.routing || '';
+  }
+  // Close payout modal if open
+  closePayoutModal();
+  const modal = document.getElementById('update-bank-modal');
+  if (modal) modal.classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+
+function closeUpdateBankModal() {
+  const modal = document.getElementById('update-bank-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function saveBankAccount() {
+  const holderName = (document.getElementById('bank-holder-name')?.value || '').trim();
+  const bankName   = (document.getElementById('bank-name')?.value || '').trim();
+  const accountNum = (document.getElementById('bank-account-number')?.value || '').trim();
+  const routing    = (document.getElementById('bank-routing')?.value || '').trim();
+
+  if (!holderName) { showToast('Please enter the account holder name.', 'error'); return; }
+  if (!bankName)   { showToast('Please enter the bank name.', 'error'); return; }
+  if (!accountNum) { showToast('Please enter the account number.', 'error'); return; }
+
+  savedBankInfo = { holderName, bankName, accountNumber: accountNum, routing };
+
+  // Persist to localStorage for demo
+  try {
+    localStorage.setItem('expertBankInfo_' + EXPERT_ID, JSON.stringify(savedBankInfo));
+  } catch(e) {}
+
+  closeUpdateBankModal();
+  refreshBankDisplays();
+  showToast('Payout method updated', 'success');
+}
+
+loadShell();
+</script>
+</body>
+</html>

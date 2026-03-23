@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Job Detail — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .breadcrumb {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: 13px; color: var(--text-muted); margin-bottom: var(--space-5);
+    }
+    .breadcrumb a { color: var(--text-secondary); cursor: pointer; transition: color var(--transition-fast); }
+    .breadcrumb a:hover { color: var(--cta); }
+    .breadcrumb-sep { color: var(--border-mid); }
+
+    /* Quick stats bar */
+    .quick-stats {
+      display: flex; gap: var(--space-5); flex-wrap: wrap;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+    .quick-stat { display: flex; flex-direction: column; gap: 3px; }
+    .quick-stat__label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .quick-stat__value { font-family: var(--font-mono); font-size: 18px; color: var(--gold); font-weight: 500; }
+    .quick-stat__value.normal { font-family: var(--font-body); font-size: 14px; color: var(--text-primary); font-weight: 500; }
+    .quick-stat-divider { width: 1px; background: var(--border-dim); align-self: stretch; }
+
+    /* Match card */
+    .match-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+    .match-card.high { border-color: rgba(34,197,94,0.3); background: linear-gradient(135deg, var(--bg-surface), rgba(34,197,94,0.03)); }
+    .match-card.mid  { border-color: rgba(245,158,11,0.3); background: linear-gradient(135deg, var(--bg-surface), rgba(245,158,11,0.03)); }
+    .match-header { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-4); }
+    .match-score-big { font-family: var(--font-mono); font-size: 56px; font-weight: 500; line-height: 1; }
+    .match-score-big.high { color: var(--success); }
+    .match-score-big.mid  { color: var(--warning); }
+    .match-score-big.low  { color: var(--text-muted); }
+    .match-label { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+    .signal-row {
+      display: flex; align-items: center; gap: var(--space-3);
+      margin-bottom: 10px;
+    }
+    .signal-label { font-size: 13px; color: var(--text-secondary); width: 140px; flex-shrink: 0; }
+    .signal-bar { height: 6px; background: var(--border-mid); border-radius: 3px; flex: 1; }
+    .signal-bar__fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+    .signal-pct { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); width: 32px; text-align: right; }
+
+    /* Description */
+    .description-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+    .description-card h3 { font-size: 15px; font-weight: 700; margin-bottom: var(--space-3); }
+    .description-text { font-size: 14px; line-height: 1.8; color: var(--text-secondary); white-space: pre-line; }
+
+    .skills-section { margin-bottom: var(--space-5); }
+    .skill-group-title { font-size: 12px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-2); }
+
+    /* Pre-screening */
+    .prescreening-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+    .prescreening-card h3 { font-size: 14px; font-weight: 700; margin-bottom: var(--space-3); }
+    .question-item { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; padding-left: 16px; position: relative; }
+    .question-item::before { content: 'Q'; position: absolute; left: 0; font-weight: 700; font-size: 11px; color: var(--cta); }
+
+    /* Trust card */
+    .trust-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+    .trust-card h3 { font-size: 15px; font-weight: 700; margin-bottom: var(--space-4); }
+    .trust-row { display: flex; gap: var(--space-4); align-items: center; margin-bottom: var(--space-3); }
+    .trust-logo {
+      width: 52px; height: 52px; border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700; color: var(--gold);
+      border: 1px solid var(--border-mid); flex-shrink: 0;
+    }
+    .trust-info { flex: 1; }
+    .trust-company { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .trust-meta { font-size: 13px; color: var(--text-secondary); }
+    .trust-stats { display: flex; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-3); }
+    .trust-stat { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; }
+
+    /* Sticky aside */
+    .aside-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      position: sticky; top: 80px;
+    }
+    .aside-budget { font-family: var(--font-mono); font-size: 32px; color: var(--gold); font-weight: 500; margin-bottom: var(--space-2); }
+    .aside-budget-label { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-4); }
+    .aside-divider { border: none; border-top: 1px solid var(--border-dim); margin: var(--space-4) 0; }
+    .applied-state { text-align: center; padding: var(--space-3) 0; }
+    .applied-state__icon { font-size: 40px; margin-bottom: var(--space-2); }
+    .applied-state__title { font-weight: 700; font-size: 16px; color: var(--success); margin-bottom: var(--space-1); }
+    .applied-state__sub { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-4); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; opacity: 0; pointer-events: none;
+      transition: opacity var(--transition-base);
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto;
+      transform: translateY(20px); transition: transform var(--transition-base);
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
+    .modal__title { font-family: var(--font-display); font-size: 22px; }
+    .modal__close { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; }
+    .modal__close:hover { color: var(--text-primary); }
+    .form-group { margin-bottom: var(--space-4); }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-input, .form-textarea {
+      width: 100%; padding: 10px 14px;
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md); color: var(--text-primary); font-size: 14px;
+      transition: border-color var(--transition-fast);
+    }
+    .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--cta); }
+    .form-textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+    .form-input[type="number"] { font-family: var(--font-mono); }
+
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a onclick="navigate('#/expert/jobs')">Browse Jobs</a>
+      <span class="breadcrumb-sep">/</span>
+      <span id="breadcrumb-title">Loading…</span>
+    </div>
+
+    <div class="content-with-aside">
+      <!-- Main Content -->
+      <div id="job-content">
+        <!-- Job title -->
+        <div style="margin-bottom:var(--space-5);">
+          <div style="display:flex;align-items:flex-start;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-2);">
+            <h1 class="page-header__title" id="job-title" style="margin-bottom:0;flex:1;font-size:28px;"></h1>
+            <span class="badge-status success" id="job-status-badge">Published</span>
+          </div>
+          <div id="job-industry-bar" style="font-size:13px;color:var(--text-secondary);"></div>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="quick-stats" id="quick-stats">
+          <div class="quick-stat">
+            <span class="quick-stat__label">Budget</span>
+            <span class="quick-stat__value" id="qs-budget">—</span>
+          </div>
+          <div class="quick-stat-divider"></div>
+          <div class="quick-stat">
+            <span class="quick-stat__label">Duration</span>
+            <span class="quick-stat__value normal" id="qs-duration">—</span>
+          </div>
+          <div class="quick-stat-divider"></div>
+          <div class="quick-stat">
+            <span class="quick-stat__label">Posted</span>
+            <span class="quick-stat__value normal" id="qs-posted">—</span>
+          </div>
+          <div class="quick-stat-divider"></div>
+          <div class="quick-stat">
+            <span class="quick-stat__label">Applicants</span>
+            <span class="quick-stat__value normal" id="qs-applicants">—</span>
+          </div>
+        </div>
+
+        <!-- Match score card -->
+        <div class="match-card" id="match-card" style="display:none;">
+          <div class="match-header">
+            <div>
+              <div class="match-score-big" id="match-score-num">—</div>
+              <div class="match-label">Your match score for this job</div>
+            </div>
+            <div style="flex:1;"></div>
+            <span class="badge-match" id="match-badge-label" style="font-size:16px;padding:6px 14px;"></span>
+          </div>
+          <div id="signal-bars"></div>
+        </div>
+
+        <!-- Description -->
+        <div class="description-card">
+          <h3>Project Description</h3>
+          <div class="description-text" id="job-description">Loading…</div>
+        </div>
+
+        <!-- Skills -->
+        <div class="description-card" id="skills-section">
+          <h3>Skills</h3>
+          <div class="skill-group-title">Required</div>
+          <div class="skills-row" id="required-skills"></div>
+          <div class="skill-group-title" id="nice-label" style="display:none;">Nice to Have</div>
+          <div class="skills-row" id="nice-skills"></div>
+        </div>
+
+        <!-- Pre-screening Questions -->
+        <div class="prescreening-card" id="prescreening-section" style="display:none;">
+          <h3><i data-lucide="help-circle" style="width:15px;height:15px;display:inline;vertical-align:middle;margin-right:6px;color:var(--cta);"></i>Pre-screening Questions</h3>
+          <div id="prescreening-list"></div>
+        </div>
+
+        <!-- Client Trust Card -->
+        <div class="trust-card" id="trust-card">
+          <h3>About the Client</h3>
+          <div id="trust-content">
+            <div class="skeleton skeleton-text" style="width:50%;height:14px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div class="aside-card" id="aside-card">
+          <div id="aside-content">
+            <div class="skeleton skeleton-text" style="width:60%;height:28px;margin-bottom:8px;"></div>
+            <div class="skeleton skeleton-text" style="width:80%;height:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Apply Modal -->
+<div class="modal-overlay" id="apply-modal">
+  <div class="modal">
+    <div class="modal__header">
+      <h2 class="modal__title">Apply for this Job</h2>
+      <button class="modal__close" onclick="closeModal()">
+        <i data-lucide="x" style="width:20px;height:20px;"></i>
+      </button>
+    </div>
+    <div id="modal-job-name" style="font-size:14px;color:var(--text-secondary);margin-bottom:var(--space-4);"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="cover-letter">Cover Letter <span style="color:var(--danger);">*</span></label>
+      <textarea class="form-textarea" id="cover-letter" placeholder="Why are you the best fit for this project?" style="min-height:130px;"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="proposed-price">Your Proposed Price (USD) <span style="color:var(--danger);">*</span></label>
+      <input type="number" class="form-input" id="proposed-price" min="0">
+    </div>
+
+    <div id="prescreening-form"></div>
+
+    <div style="display:flex;gap:var(--space-3);margin-top:var(--space-5);">
+      <button class="btn btn-secondary" onclick="closeModal()" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" onclick="submitApplication()" style="flex:1;">
+        <i data-lucide="send" style="width:15px;height:15px;"></i>
+        Submit Application
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+const EXPERT_ID = getCurrentUser()?.id || 'u1';
+let currentJob = null;
+let currentClient = null;
+let currentApplication = null;
+let currentMatchScore = null;
+let currentExpert = null;
+let screeningAnswers = [];
+
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+function getJobId() {
+  const hash = window.location.hash;
+  const m = hash.match(/\/expert\/job\/([^\/\?]+)/);
+  return m ? m[1] : 'j1';
+}
+
+async function initPage() {
+  const jobId = getJobId();
+
+  // Load job
+  try { currentJob = await dbGet('jobs', jobId); } catch(e) {}
+  if (!currentJob) {
+    document.getElementById('job-content').innerHTML = '<div class="card" style="text-align:center;padding:var(--space-7);color:var(--text-muted);">Job not found.</div>';
+    return;
+  }
+
+  // Load client
+  try { currentClient = await dbGet('clients', currentJob.clientId); } catch(e) {}
+
+  // Check if already applied
+  try {
+    const apps = await dbGetByIndex('applications', 'expertId', EXPERT_ID);
+    currentApplication = apps.find(a => a.jobId === jobId) || null;
+  } catch(e) {}
+
+  // Load expert profile and compute match score
+  try {
+    currentExpert = await dbGet('experts', EXPERT_ID);
+    if (currentExpert) {
+      const scoreObj = computeMatchScore(currentExpert, currentJob);
+      currentMatchScore = scoreObj;
+    }
+  } catch(e) {}
+
+  renderJobDetail();
+  renderSidebar();
+}
+
+function renderJobDetail() {
+  const job = currentJob;
+  const client = currentClient || {};
+
+  // Breadcrumb
+  const bcEl = document.getElementById('breadcrumb-title');
+  if (bcEl) bcEl.textContent = job.title.length > 40 ? job.title.slice(0, 40) + '…' : job.title;
+
+  // Title
+  const titleEl = document.getElementById('job-title');
+  if (titleEl) titleEl.textContent = job.title;
+
+  const indBar = document.getElementById('job-industry-bar');
+  if (indBar) {
+    indBar.innerHTML = `<span style="color:var(--text-muted);">${job.industry}</span>` +
+      (job.subCategories ? ' &nbsp;·&nbsp; ' + job.subCategories.join(' · ') : '');
+  }
+
+  // Quick stats
+  const budgetEl = document.getElementById('qs-budget');
+  if (budgetEl) budgetEl.textContent = budgetDisplay(job);
+  const durEl = document.getElementById('qs-duration');
+  if (durEl) { durEl.textContent = durationLabel(job.duration); durEl.style.fontFamily = 'var(--font-body)'; durEl.style.fontSize = '14px'; durEl.style.color = 'var(--text-primary)'; }
+  const postedEl = document.getElementById('qs-posted');
+  if (postedEl) { postedEl.textContent = timeAgo(job.createdAt); postedEl.className = 'quick-stat__value normal'; }
+  const appEl = document.getElementById('qs-applicants');
+  if (appEl) { appEl.textContent = (job.applicantCount || 0) + ' applied'; appEl.className = 'quick-stat__value normal'; }
+
+  // Match card — compute display score using task formula + show SVG circle + 3 breakdown rows
+  {
+    const card = document.getElementById('match-card');
+    if (card) {
+      const expert = currentExpert || {};
+      const expertSkills = expert.skills || [];
+      const requiredSkills = job.requiredSkills || [];
+      const overlap = requiredSkills.filter(s => expertSkills.map(x => x.toLowerCase()).includes(s.toLowerCase())).length;
+      const tierMatch = job.requiredExpertiseTier && expert.tier ? job.requiredExpertiseTier === expert.tier : false;
+      const displayScore = Math.min(96, 58 + (overlap * 9) + (tierMatch ? 8 : 0));
+
+      // Also update currentMatchScore.score for the sidebar if it was computed
+      if (currentMatchScore) currentMatchScore.displayScore = displayScore;
+
+      const sc = matchClass(displayScore);
+      card.style.display = 'block';
+      card.className = `match-card ${sc}`;
+
+      // SVG circular progress indicator
+      const radius = 42;
+      const circumference = 2 * Math.PI * radius;
+      const dashOffset = circumference - (displayScore / 100) * circumference;
+      const circleColor = displayScore >= 70 ? 'var(--success)' : displayScore >= 50 ? 'var(--warning)' : 'var(--text-muted)';
+      const svgCircle = `<svg width="110" height="110" viewBox="0 0 110 110" style="flex-shrink:0;">
+        <circle cx="55" cy="55" r="${radius}" fill="none" stroke="var(--border-mid)" stroke-width="8"/>
+        <circle cx="55" cy="55" r="${radius}" fill="none" stroke="${circleColor}" stroke-width="8"
+          stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"
+          stroke-linecap="round" transform="rotate(-90 55 55)"
+          style="transition:stroke-dashoffset 0.8s ease;"/>
+        <text x="55" y="60" text-anchor="middle" font-family="var(--font-mono)" font-size="20" font-weight="600" fill="${circleColor}">${displayScore}%</text>
+      </svg>`;
+
+      const numEl = document.getElementById('match-score-num');
+      if (numEl) { numEl.textContent = displayScore + '%'; numEl.className = `match-score-big ${sc}`; }
+      const badgeEl = document.getElementById('match-badge-label');
+      if (badgeEl) {
+        badgeEl.className = `badge-match ${sc}`;
+        badgeEl.textContent = displayScore >= 70 ? 'High Match' : displayScore >= 50 ? 'Medium Match' : 'Low Match';
+      }
+
+      // Replace match-header to include SVG circle
+      const matchHeader = card.querySelector('.match-header');
+      if (matchHeader) {
+        matchHeader.innerHTML = `
+          ${svgCircle}
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:4px;">Your match score for this job</div>
+            <span class="badge-match ${sc}" style="font-size:14px;padding:5px 12px;">${displayScore >= 70 ? 'High Match' : displayScore >= 50 ? 'Medium Match' : 'Low Match'}</span>
+          </div>`;
+      }
+
+      // 3 breakdown rows
+      const skillMatchPct = requiredSkills.length ? Math.round((overlap / requiredSkills.length) * 100) : 0;
+      const tierMatchPct = tierMatch ? 100 : 60;
+      const availPct = 80 + Math.floor(Math.random() * 21); // 80–100
+
+      const barColors = { h: 'var(--success)', m: 'var(--warning)', l: 'var(--text-muted)' };
+      const bc = (p) => p >= 70 ? barColors.h : p >= 50 ? barColors.m : barColors.l;
+
+      const barsEl = document.getElementById('signal-bars');
+      if (barsEl) {
+        barsEl.innerHTML = [
+          ['Skills Match', skillMatchPct],
+          ['Tier Match', tierMatchPct],
+          ['Availability', availPct],
+        ].map(([label, pct]) => `
+          <div class="signal-row">
+            <span class="signal-label">${label}</span>
+            <div class="signal-bar"><div class="signal-bar__fill" style="width:${pct}%;background:${bc(pct)};"></div></div>
+            <span class="signal-pct">${pct}%</span>
+          </div>`).join('');
+      }
+    }
+  }
+
+  // Description
+  const descEl = document.getElementById('job-description');
+  if (descEl) descEl.textContent = job.description || '';
+
+  // Skills
+  const reqEl = document.getElementById('required-skills');
+  if (reqEl) reqEl.innerHTML = (job.requiredSkills || []).map(s => `<span class="skill-tag skill-tag-required">${s}</span>`).join('');
+  const niceEl = document.getElementById('nice-skills');
+  if (niceEl && (job.niceToHaveSkills || []).length) {
+    document.getElementById('nice-label').style.display = 'block';
+    niceEl.innerHTML = job.niceToHaveSkills.map(s => `<span class="skill-tag skill-tag-nice">${s}</span>`).join('');
+  }
+
+  // Pre-screening questions — show as labeled textarea inputs
+  const psSection = document.getElementById('prescreening-section');
+  const psList = document.getElementById('prescreening-list');
+  const questions = job.preScreeningQuestions || [];
+  if (psSection && psList && questions.length) {
+    psSection.style.display = 'block';
+    // Initialise screeningAnswers array
+    screeningAnswers = questions.map(() => '');
+    psList.innerHTML = questions.map((q, i) => `
+      <div class="form-group" style="margin-bottom:var(--space-4);">
+        <label class="form-label" style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">
+          <span style="font-size:11px;font-weight:700;color:var(--cta);margin-right:6px;">Q${i+1}</span>${q}
+        </label>
+        <textarea class="form-textarea" id="screening-answer-${i}" rows="3"
+          placeholder="Your answer…"
+          oninput="screeningAnswers[${i}]=this.value"
+          style="width:100%;padding:10px 14px;background:var(--bg-elevated);border:1px solid var(--border-mid);border-radius:var(--radius-md);color:var(--text-primary);font-size:13px;resize:vertical;min-height:70px;line-height:1.6;box-sizing:border-box;font-family:var(--font-body);"></textarea>
+      </div>`).join('');
+  } else if (psSection) {
+    psSection.style.display = 'none';
+  }
+
+  // Trust card
+  const trustEl = document.getElementById('trust-content');
+  if (trustEl && client.companyName) {
+    const verBadge = client.isPaymentVerified
+      ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--success);"><i data-lucide="shield-check" style="width:12px;height:12px;"></i> Payment Verified</span>`
+      : '';
+    trustEl.innerHTML = `
+    <div class="trust-row">
+      <div class="trust-logo">${initials(client.companyName)}</div>
+      <div class="trust-info">
+        <div class="trust-company">${client.companyName} ${verBadge}</div>
+        <div class="trust-meta">${client.industry || ''} &nbsp;·&nbsp; ${client.companySize || ''}</div>
+      </div>
+    </div>
+    <div class="trust-stats">
+      <span class="trust-stat"><i data-lucide="briefcase" style="width:13px;height:13px;"></i> ${client.totalHires || 0} total hires</span>
+      <span class="trust-stat"><i data-lucide="star" style="width:13px;height:13px;color:var(--gold);"></i> ${client.ratingAvg ? client.ratingAvg.toFixed(1) : '—'} rating</span>
+      ${client.isPaymentVerified ? `<span class="trust-stat" style="color:var(--success);"><i data-lucide="check-circle" style="width:13px;height:13px;"></i> Verified account</span>` : ''}
+    </div>`;
+  }
+
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('page-main')] });
+}
+
+function renderSidebar() {
+  const aside = document.getElementById('aside-content');
+  if (!aside) return;
+
+  if (currentApplication) {
+    const app = currentApplication;
+    const sc = matchClass(app.matchScore || 0);
+    aside.innerHTML = `
+    <div class="applied-state">
+      <div class="applied-state__icon">
+        <i data-lucide="check-circle" style="width:48px;height:48px;color:var(--success);"></i>
+      </div>
+      <div class="applied-state__title">Application Submitted</div>
+      <div class="applied-state__sub">Applied ${timeAgo(app.submittedAt)}</div>
+    </div>
+    <hr class="aside-divider">
+    <div style="margin-bottom:var(--space-3);">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">Your Proposed Price</div>
+      <div style="font-family:var(--font-mono);font-size:20px;color:var(--gold);">${app.proposedPrice ? formatUSD(app.proposedPrice) : '—'}</div>
+    </div>
+    <div style="margin-bottom:var(--space-4);">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Application Status</div>
+      <span class="badge-pipeline ${app.status}">${pipelineStatusLabel(app.status)}</span>
+    </div>
+    ${currentMatchScore ? `
+    <div style="margin-bottom:var(--space-4);">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Your Match Score</div>
+      <span class="badge-match ${sc}">${currentMatchScore.score}% match</span>
+    </div>` : ''}
+    <button class="btn btn-ghost btn-sm" style="width:100%;color:var(--danger);border-color:var(--danger-dim);"
+      onclick="withdrawApplication()">
+      Withdraw Application
+    </button>`;
+  } else {
+    const job = currentJob;
+    const score = currentMatchScore ? currentMatchScore.score : null;
+    const sc = score !== null ? matchClass(score) : 'low';
+    aside.innerHTML = `
+    <div class="aside-budget">${budgetDisplay(job)}</div>
+    <div class="aside-budget-label">${job.budgetType === 'fixed' ? 'Fixed price' : 'Hourly rate'} &nbsp;·&nbsp; ${durationLabel(job.duration)}</div>
+    ${score !== null ? `<div style="margin-bottom:var(--space-4);"><span class="badge-match ${sc}" style="font-size:14px;padding:5px 12px;">${score}% match</span></div>` : ''}
+    <button class="btn btn-primary" style="width:100%;margin-bottom:var(--space-3);" onclick="openApplyModal()">
+      <i data-lucide="send" style="width:15px;height:15px;"></i>
+      Apply Now
+    </button>
+    <button class="btn btn-secondary" style="width:100%;" onclick="saveJob()">
+      <i data-lucide="bookmark" style="width:15px;height:15px;"></i>
+      Save for Later
+    </button>
+    <hr class="aside-divider">
+    <div style="font-size:12px;color:var(--text-muted);line-height:1.6;">
+      ${job.applicantCount || 0} applicants &nbsp;·&nbsp; Posted ${timeAgo(job.createdAt)}
+    </div>
+    ${job.requireVerified5A ? `<div style="font-size:12px;color:var(--warning);margin-top:var(--space-2);display:flex;align-items:center;gap:4px;"><i data-lucide="award" style="width:12px;height:12px;"></i> Requires verified badge</div>` : ''}`;
+  }
+
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('aside-card')] });
+}
+
+function openApplyModal() {
+  const modal = document.getElementById('apply-modal');
+  if (!modal || !currentJob) return;
+
+  document.getElementById('modal-job-name').textContent = currentJob.title;
+
+  // Pre-fill price
+  const priceInput = document.getElementById('proposed-price');
+  if (priceInput) priceInput.value = currentJob.budgetAmount || '';
+
+  // Build pre-screening form in modal, pre-filling from any answers already entered in the prescreening section
+  const psForm = document.getElementById('prescreening-form');
+  if (psForm) {
+    const qs = currentJob.preScreeningQuestions || [];
+    if (qs.length) {
+      psForm.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:var(--space-3);">
+        <i data-lucide="help-circle" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:5px;color:var(--cta);"></i>
+        Pre-screening Questions
+      </div>` +
+        qs.map((q, i) => `
+        <div class="form-group">
+          <label class="form-label" for="ps-${i}">
+            <span style="font-size:11px;font-weight:700;color:var(--cta);margin-right:5px;">Q${i+1}</span>${q}
+          </label>
+          <textarea class="form-textarea" id="ps-${i}" style="min-height:70px;">${(screeningAnswers[i]||'')}</textarea>
+        </div>`).join('');
+    } else {
+      psForm.innerHTML = '';
+    }
+  }
+
+  modal.classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+
+function closeModal() {
+  document.getElementById('apply-modal').classList.remove('open');
+}
+
+async function submitApplication() {
+  const coverLetter = document.getElementById('cover-letter').value.trim();
+  const proposedPrice = parseFloat(document.getElementById('proposed-price').value);
+
+  if (!coverLetter) { showToast('Please write a cover letter', 'error'); return; }
+  if (!proposedPrice || isNaN(proposedPrice)) { showToast('Please enter your proposed price', 'error'); return; }
+
+  // Collect answers from modal form fields (ps-N) and merge with screeningAnswers
+  const questions = currentJob.preScreeningQuestions || [];
+  const qs = questions.map((q, i) => {
+    const modalEl = document.getElementById(`ps-${i}`);
+    const modalAnswer = modalEl ? modalEl.value.trim() : '';
+    // prefer modal answer, fall back to pre-filled screeningAnswers from the section
+    const answer = modalAnswer || (screeningAnswers[i] || '');
+    return { question: q, answer };
+  });
+
+  // Update screeningAnswers with final values
+  screeningAnswers = qs.map(q => q.answer);
+
+  const expert = currentExpert || await dbGet('experts', EXPERT_ID).catch(() => null);
+  const scoreObj = expert ? computeMatchScore(expert, currentJob) : { score: 0, signals: {} };
+
+  const newApp = {
+    id: uid(),
+    jobId: currentJob.id,
+    expertId: EXPERT_ID,
+    clientId: currentJob.clientId,
+    coverLetter,
+    proposedPrice,
+    preScreeningAnswers: qs,
+    screeningAnswers: screeningAnswers,
+    matchScore: scoreObj.score,
+    matchSignals: scoreObj.signals,
+    status: 'submitted',
+    clientNotes: '',
+    interviewMeetLink: null,
+    interviewScheduledAt: null,
+    contractFileUrl: null,
+    contractOfferedAt: null,
+    submittedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  try {
+    await dbAdd('applications', newApp);
+    currentApplication = newApp;
+    // Notify the client that a new application arrived
+    if (window.createNotification && currentJob.clientId) {
+      createNotification({
+        userId: currentJob.clientId,
+        type: 'new_application',
+        title: 'New application received',
+        body: 'An expert applied to your job: ' + currentJob.title,
+        link: '#/client/job/' + currentJob.id,
+      });
+    }
+    closeModal();
+    showToast('Application submitted successfully!', 'success');
+    renderSidebar();
+  } catch(e) {
+    showToast('Error submitting application', 'error');
+    console.error(e);
+  }
+}
+
+async function withdrawApplication() {
+  if (!currentApplication) return;
+  try {
+    currentApplication.status = 'withdrawn';
+    currentApplication.updatedAt = new Date().toISOString();
+    await dbPut('applications', currentApplication);
+    showToast('Application withdrawn', 'info');
+    currentApplication = null;
+    renderSidebar();
+  } catch(e) {
+    showToast('Error withdrawing application', 'error');
+  }
+}
+
+function saveJob() {
+  showToast('Job saved to your list', 'success');
+}
+
+loadShell();
+</script>
+</body>
+</html>

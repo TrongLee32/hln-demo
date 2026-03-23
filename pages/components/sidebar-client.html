@@ -1,0 +1,84 @@
+<aside class="sidebar" id="main-sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Main</div>
+    <a class="nav-item" onclick="navigate('#/client/dashboard')">
+      <i data-lucide="layout-dashboard" class="nav-icon"></i>
+      <span class="nav-text">Dashboard</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/client/search')">
+      <i data-lucide="search" class="nav-icon"></i>
+      <span class="nav-text">Find Experts</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/client/favorites')">
+      <i data-lucide="heart" class="nav-icon"></i>
+      <span class="nav-text">Saved Experts</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Hiring</div>
+    <a class="nav-item" onclick="navigate('#/client/jobs')">
+      <i data-lucide="briefcase" class="nav-icon"></i>
+      <span class="nav-text">My Jobs</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/client/job-create')">
+      <i data-lucide="plus-circle" class="nav-icon"></i>
+      <span class="nav-text">Post a Job</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/client/wallet')">
+      <i data-lucide="wallet" class="nav-icon"></i>
+      <span class="nav-text">Wallet</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Learn</div>
+    <a class="nav-item" onclick="navigate('#/client/courses')">
+      <i data-lucide="graduation-cap" class="nav-icon"></i>
+      <span class="nav-text">Courses</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/projects')">
+      <i data-lucide="folder-kanban" class="nav-icon"></i>
+      <span class="nav-text">Projects Hub</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Connect</div>
+    <a class="nav-item" onclick="navigate('#/messages')">
+      <i data-lucide="message-circle" class="nav-icon"></i>
+      <span class="nav-text">Messages</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/notifications')">
+      <i data-lucide="bell" class="nav-icon"></i>
+      <span class="nav-text">Notifications</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Company</div>
+    <a class="nav-item" onclick="navigate('#/about')">
+      <i data-lucide="info" class="nav-icon"></i>
+      <span class="nav-text">About Us</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/resources')">
+      <i data-lucide="book-open" class="nav-icon"></i>
+      <span class="nav-text">Resources</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/faq')">
+      <i data-lucide="help-circle" class="nav-icon"></i>
+      <span class="nav-text">FAQ</span>
+    </a>
+  </div>
+
+</aside>
+<script>
+(function() {
+  const hash = window.location.hash;
+  document.querySelectorAll('#main-sidebar .nav-item').forEach(el => {
+    const onclick = el.getAttribute('onclick') || '';
+    const route = (onclick.match(/'([^']+)'/) || [])[1] || '';
+    if (route && hash.startsWith(route)) el.classList.add('active');
+  });
+})();
+</script>

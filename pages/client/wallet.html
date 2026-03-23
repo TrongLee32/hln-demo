@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Wallet &amp; Billing — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* Wallet cards */
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    .wallet-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      position: relative; overflow: hidden;
+      transition: border-color var(--transition-base);
+    }
+    .wallet-card:hover { border-color: var(--border-mid); }
+    .wallet-card--balance {
+      background: linear-gradient(135deg, rgba(61,127,255,0.08) 0%, var(--bg-surface) 70%);
+      border-color: rgba(61,127,255,0.2);
+    }
+    .wallet-card--escrow {
+      background: linear-gradient(135deg, rgba(245,158,11,0.08) 0%, var(--bg-surface) 70%);
+      border-color: rgba(245,158,11,0.2);
+    }
+    .wallet-card--total {
+      background: linear-gradient(135deg, rgba(201,168,76,0.1) 0%, var(--bg-surface) 70%);
+      border-color: rgba(201,168,76,0.25);
+    }
+    .wallet-card__glow { position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; border-radius: 50%; opacity: 0.07; pointer-events: none; }
+    .wallet-card__icon { width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-3); }
+    .wallet-card__value { font-family: var(--font-mono); font-size: 36px; font-weight: 500; line-height: 1; margin-bottom: var(--space-1); }
+    .wallet-card__label { font-size: 13px; color: var(--text-secondary); }
+    .wallet-card__sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .wallet-card__action { margin-top: var(--space-3); }
+
+    /* Section layout */
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex; gap: 4px;
+      background: var(--bg-surface); border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md); padding: 4px;
+      width: fit-content; margin-bottom: var(--space-4);
+    }
+    .filter-tab {
+      padding: 6px 14px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      border: none; background: none; color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .filter-tab:hover { color: var(--text-primary); }
+    .filter-tab.active { background: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+
+    /* Transaction table */
+    .tx-table {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: var(--space-6);
+    }
+    .tx-table__header {
+      display: grid;
+      grid-template-columns: 140px 1fr 120px 110px;
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 1px solid var(--border-dim);
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+    }
+    .tx-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 120px 110px;
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--border-dim);
+      align-items: center;
+      transition: background var(--transition-fast);
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-row:hover { background: rgba(255,255,255,0.02); }
+    .tx-date { font-size: 13px; color: var(--text-muted); }
+    .tx-desc { font-size: 14px; font-weight: 500; }
+    .tx-type-badge { font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-full); text-transform: uppercase; letter-spacing: 0.04em; display: inline-flex; width: fit-content; }
+    .tx-type-badge--payment { background: var(--danger-dim); color: var(--danger); }
+    .tx-type-badge--escrow  { background: var(--warning-dim); color: var(--warning); }
+    .tx-type-badge--refund  { background: var(--success-dim); color: var(--success); }
+    .tx-type-badge--deposit { background: var(--cta-dim); color: var(--cta); }
+    .tx-amount { font-family: var(--font-mono); font-size: 15px; font-weight: 600; text-align: right; }
+    .tx-amount--positive { color: var(--success); }
+    .tx-amount--negative { color: var(--danger); }
+    .tx-amount--neutral  { color: var(--warning); }
+
+    /* Payment methods card */
+    .payment-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+    .card-on-file {
+      display: flex; align-items: center; gap: var(--space-4);
+      padding: var(--space-4);
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md); margin-bottom: var(--space-4);
+    }
+    .card-logo {
+      width: 48px; height: 30px; background: white; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 900; color: #1a1f71;
+      letter-spacing: 0.02em; flex-shrink: 0;
+    }
+    .card-details { flex: 1; }
+    .card-number { font-family: var(--font-mono); font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+    .card-expiry { font-size: 12px; color: var(--text-muted); }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); background: var(--bg-elevated); border: 1px solid var(--border-dim); border-radius: var(--radius-md); margin-top: var(--space-4); }
+    .toggle-switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border-strong); border-radius: 12px; transition: background var(--transition-fast); }
+    .toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform var(--transition-fast); }
+    input:checked + .toggle-slider { background: var(--cta); }
+    input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; opacity: 0; pointer-events: none;
+      transition: opacity var(--transition-base);
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--bg-surface); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-xl); padding: var(--space-6);
+      width: 100%; max-width: 460px;
+      transform: translateY(20px); transition: transform var(--transition-base);
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
+    .modal__title { font-family: var(--font-display); font-size: 22px; }
+    .modal__close { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; }
+    .modal__close:hover { color: var(--text-primary); }
+    .form-group { margin-bottom: var(--space-4); }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .form-input { width: 100%; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border-mid); border-radius: var(--radius-md); color: var(--text-primary); font-size: 14px; font-family: var(--font-mono); transition: border-color var(--transition-fast); }
+    .form-input:focus { outline: none; border-color: var(--cta); }
+    .quick-amounts { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
+    .quick-amt { flex: 1; padding: 8px; background: var(--bg-elevated); border: 1px solid var(--border-dim); border-radius: var(--radius-md); font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; text-align: center; transition: all var(--transition-fast); border: none; font-family: var(--font-body); }
+    .quick-amt:hover { background: var(--cta-dim); color: var(--cta); }
+    .card-display { background: var(--bg-elevated); border: 1px solid var(--border-dim); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); display: flex; align-items: center; gap: var(--space-3); font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-4); }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+    /* Empty state */
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <h1 class="page-header__title" style="margin-bottom:4px;">Wallet &amp; Billing</h1>
+      <p class="page-header__sub">Manage your balance, transactions, and payment methods</p>
+    </div>
+
+    <!-- Wallet cards -->
+    <div class="wallet-grid">
+      <div class="wallet-card wallet-card--balance">
+        <div class="wallet-card__glow" style="background:var(--cta);"></div>
+        <div class="wallet-card__icon" style="background:var(--cta-dim);color:var(--cta);">
+          <i data-lucide="wallet" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="wallet-card__value" style="color:var(--cta);">$2,450.00</div>
+        <div class="wallet-card__label">Available Balance</div>
+        <div class="wallet-card__sub">Ready to spend</div>
+        <div class="wallet-card__action">
+          <button class="btn btn-primary btn-sm" onclick="openAddFundsModal()">
+            <i data-lucide="plus-circle" style="width:13px;height:13px;"></i> Add Funds
+          </button>
+        </div>
+      </div>
+      <div class="wallet-card wallet-card--escrow">
+        <div class="wallet-card__glow" style="background:var(--warning);"></div>
+        <div class="wallet-card__icon" style="background:var(--warning-dim);color:var(--warning);">
+          <i data-lucide="lock" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="wallet-card__value" style="color:var(--warning);">$3,200.00</div>
+        <div class="wallet-card__label">
+          In Escrow
+          <span title="Funds held securely for active contracts, released upon completion" style="cursor:help;margin-left:4px;color:var(--text-muted);">
+            <i data-lucide="info" style="width:12px;height:12px;display:inline;vertical-align:-1px;"></i>
+          </span>
+        </div>
+        <div class="wallet-card__sub">Held for active contracts</div>
+      </div>
+      <div class="wallet-card wallet-card--total">
+        <div class="wallet-card__glow" style="background:var(--gold);"></div>
+        <div class="wallet-card__icon" style="background:var(--gold-dim);color:var(--gold);">
+          <i data-lucide="trending-up" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="wallet-card__value" style="color:var(--gold);">$18,750.00</div>
+        <div class="wallet-card__label">Total Spent</div>
+        <div class="wallet-card__sub">Across 12 projects</div>
+      </div>
+    </div>
+
+    <!-- Transaction history -->
+    <div class="section-header">
+      <h2 class="section-title">Transaction History</h2>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-type="all"     onclick="setTxTab('all')">All</button>
+      <button class="filter-tab" data-type="payment"       onclick="setTxTab('payment')">Payments</button>
+      <button class="filter-tab" data-type="escrow"        onclick="setTxTab('escrow')">Escrow</button>
+      <button class="filter-tab" data-type="refund"        onclick="setTxTab('refund')">Refunds</button>
+    </div>
+
+    <div class="tx-table">
+      <div class="tx-table__header">
+        <div>Date</div>
+        <div>Description</div>
+        <div>Type</div>
+        <div style="text-align:right;">Amount</div>
+      </div>
+      <div id="tx-body">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Payment methods -->
+    <div class="section-header">
+      <h2 class="section-title">Payment Methods</h2>
+      <button class="btn btn-secondary btn-sm" onclick="openAddCardModal()">
+        <i data-lucide="plus" style="width:13px;height:13px;"></i> Add New Card
+      </button>
+    </div>
+    <div class="payment-card">
+      <div class="card-on-file">
+        <div class="card-logo">VISA</div>
+        <div class="card-details">
+          <div class="card-number">**** **** **** 4242</div>
+          <div class="card-expiry">Expires 12/26</div>
+        </div>
+        <span class="badge-status success" style="font-size:11px;padding:3px 10px;border-radius:9999px;background:var(--success-dim);color:var(--success);">Default</span>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:14px;font-weight:500;">Auto-Refill</div>
+          <div style="font-size:12px;color:var(--text-muted);">Automatically add $1,000 when balance drops below $500</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggle-autorefill" checked onchange="onAutoRefillToggle()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Add Funds Modal -->
+<div class="modal-overlay" id="modal-add-funds">
+  <div class="modal">
+    <div class="modal__header">
+      <h2 class="modal__title">Add Funds</h2>
+      <button class="modal__close" onclick="closeAddFundsModal()">
+        <i data-lucide="x" style="width:20px;height:20px;"></i>
+      </button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Amount (USD)</label>
+      <div class="quick-amounts">
+        <button class="quick-amt" onclick="setAmount(500)">$500</button>
+        <button class="quick-amt" onclick="setAmount(1000)">$1,000</button>
+        <button class="quick-amt" onclick="setAmount(2500)">$2,500</button>
+        <button class="quick-amt" onclick="setAmount(5000)">$5,000</button>
+      </div>
+      <input type="number" class="form-input" id="inp-add-amount" placeholder="Enter amount" min="10" oninput="updateAddBtn()">
+    </div>
+
+    <div class="card-display">
+      <div class="card-logo" style="width:36px;height:22px;font-size:8px;">VISA</div>
+      <span>**** **** **** 4242</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--success);">Active</span>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label">Card Number</label>
+        <input type="text" class="form-input" value="**** **** **** 4242" readonly style="color:var(--text-muted);">
+      </div>
+      <div class="form-group">
+        <label class="form-label">CVC</label>
+        <input type="password" class="form-input" id="inp-cvc" placeholder="•••" maxlength="4">
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:var(--space-4);">
+      <i data-lucide="shield-check" style="width:12px;height:12px;display:inline;vertical-align:-1px;color:var(--success);"></i>
+      Secured by Stripe. Funds appear instantly.
+    </div>
+
+    <div style="display:flex;gap:var(--space-3);">
+      <button class="btn btn-secondary" onclick="closeAddFundsModal()" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" id="btn-add-funds" onclick="processAddFunds()" style="flex:1;" disabled>
+        <i data-lucide="plus-circle" style="width:15px;height:15px;"></i>
+        <span id="btn-add-label">Add Funds</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let allTransactions = [];
+let activeTxTab = 'all';
+
+const mockTransactions = [
+  { id: 't1', date: new Date(Date.now() - 86400000*1).toISOString(),  desc: 'Payment to Alex Chen — AI Strategy',        type: 'payment', amount: -2400  },
+  { id: 't2', date: new Date(Date.now() - 86400000*3).toISOString(),  desc: 'Escrow held — ML Pipeline Project',          type: 'escrow',  amount: -3200  },
+  { id: 't3', date: new Date(Date.now() - 86400000*7).toISOString(),  desc: 'Refund — Cancelled consultation',            type: 'refund',  amount:  180   },
+  { id: 't4', date: new Date(Date.now() - 86400000*14).toISOString(), desc: 'Payment to Priya Sharma — NLP Model',        type: 'payment', amount: -4800  },
+  { id: 't5', date: new Date(Date.now() - 86400000*21).toISOString(), desc: 'Funds added',                                type: 'deposit', amount:  5000  },
+  { id: 't6', date: new Date(Date.now() - 86400000*30).toISOString(), desc: 'Payment to Jordan Lee — Data Audit',         type: 'payment', amount: -1200  },
+  { id: 't7', date: new Date(Date.now() - 86400000*35).toISOString(), desc: 'Escrow released — Strategy Workshop',        type: 'refund',  amount:  3600  },
+  { id: 't8', date: new Date(Date.now() - 86400000*45).toISOString(), desc: 'Funds added',                                type: 'deposit', amount:  10000 },
+];
+
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-client.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initClientSidebar) initClientSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  if (window.guardRole && !guardRole('client')) return;
+  await loadShell();
+  await initPage();
+};
+
+async function initPage() {
+  const user = window.getCurrentUser ? getCurrentUser() : null;
+  const clientId = (user && user.role === 'client') ? user.id : 'u5';
+
+  try {
+    let dbTx = [];
+    if (window.dbGetByIndex) dbTx = await dbGetByIndex('transactions', 'clientId', clientId);
+    allTransactions = dbTx.length ? dbTx : mockTransactions;
+  } catch(e) {
+    allTransactions = mockTransactions;
+  }
+
+  allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+  renderTransactions();
+}
+
+function setTxTab(type) {
+  activeTxTab = type;
+  document.querySelectorAll('.filter-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.type === type));
+  renderTransactions();
+}
+
+function renderTransactions() {
+  const body = document.getElementById('tx-body');
+  const filtered = activeTxTab === 'all' ? allTransactions : allTransactions.filter(t => t.type === activeTxTab);
+
+  if (!filtered.length) {
+    body.innerHTML = '<div class="empty-state">No transactions in this category.</div>';
+    return;
+  }
+
+  const typeLabels = { payment: 'Payment', escrow: 'Escrow', refund: 'Refund', deposit: 'Deposit' };
+  const typeCls    = { payment: 'tx-type-badge--payment', escrow: 'tx-type-badge--escrow', refund: 'tx-type-badge--refund', deposit: 'tx-type-badge--deposit' };
+
+  body.innerHTML = filtered.map(tx => {
+    const dateStr = new Date(tx.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    const isPositive = tx.amount > 0;
+    const isNeutral  = tx.type === 'escrow';
+    const amtClass   = isNeutral ? 'tx-amount--neutral' : (isPositive ? 'tx-amount--positive' : 'tx-amount--negative');
+    const amtSign    = isNeutral ? '~' : (isPositive ? '+' : '');
+    const fmtAmt     = window.formatUSD ? formatUSD(Math.abs(tx.amount)) : '$' + Math.abs(tx.amount).toLocaleString();
+    const label      = typeLabels[tx.type] || tx.type;
+    const cls        = typeCls[tx.type] || '';
+
+    return `
+    <div class="tx-row">
+      <div class="tx-date">${dateStr}</div>
+      <div class="tx-desc">${tx.desc || tx.description || ''}</div>
+      <div><span class="tx-type-badge ${cls}">${label}</span></div>
+      <div class="tx-amount ${amtClass}">${amtSign}${fmtAmt}</div>
+    </div>`;
+  }).join('');
+}
+
+function openAddFundsModal() {
+  document.getElementById('modal-add-funds').classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('modal-add-funds')] });
+}
+
+function closeAddFundsModal() {
+  document.getElementById('modal-add-funds').classList.remove('open');
+  document.getElementById('inp-add-amount').value = '';
+  document.getElementById('inp-cvc').value = '';
+  updateAddBtn();
+}
+
+function setAmount(val) {
+  document.getElementById('inp-add-amount').value = val;
+  updateAddBtn();
+}
+
+function updateAddBtn() {
+  const amt = parseFloat(document.getElementById('inp-add-amount').value);
+  const btn = document.getElementById('btn-add-funds');
+  const lbl = document.getElementById('btn-add-label');
+  const valid = !isNaN(amt) && amt >= 10;
+  btn.disabled = !valid;
+  lbl.textContent = valid ? `Add $${amt.toLocaleString()}` : 'Add Funds';
+}
+
+async function processAddFunds() {
+  const amt = parseFloat(document.getElementById('inp-add-amount').value);
+  if (!amt || isNaN(amt) || amt < 10) { showToast('Minimum deposit is $10', 'error'); return; }
+
+  // Add mock transaction
+  const newTx = {
+    id: window.uid ? uid() : `t_${Date.now()}`,
+    date: new Date().toISOString(),
+    desc: 'Funds added',
+    type: 'deposit',
+    amount: amt,
+  };
+  try { if (window.dbAdd) await dbAdd('transactions', newTx); } catch(e) {}
+  allTransactions.unshift(newTx);
+
+  closeAddFundsModal();
+  renderTransactions();
+  showToast(`$${amt.toLocaleString()} added to your wallet!`, 'success');
+}
+
+function onAutoRefillToggle() {
+  const on = document.getElementById('toggle-autorefill').checked;
+  showToast(on ? 'Auto-refill enabled — we\'ll top up when balance drops below $500' : 'Auto-refill disabled', on ? 'success' : 'info');
+}
+
+function openAddCardModal() {
+  document.getElementById('add-card-modal').classList.add('open');
+  document.getElementById('ac-number').value = '';
+  document.getElementById('ac-name').value   = '';
+  document.getElementById('ac-expiry').value = '';
+  document.getElementById('ac-cvv').value    = '';
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('add-card-modal')] });
+}
+function closeAddCardModal() {
+  document.getElementById('add-card-modal').classList.remove('open');
+}
+function saveAddCard() {
+  var num    = document.getElementById('ac-number').value.replace(/\s/g,'');
+  var name   = document.getElementById('ac-name').value.trim();
+  var expiry = document.getElementById('ac-expiry').value.trim();
+  var cvv    = document.getElementById('ac-cvv').value.trim();
+  if (num.length < 13 || !name || !expiry || cvv.length < 3) {
+    showToast('Please fill in all card fields correctly.', 'error');
+    return;
+  }
+  var last4 = num.slice(-4);
+  showToast('Card ending in ' + last4 + ' added successfully!', 'success');
+  closeAddCardModal();
+}
+// Format card number with spaces
+document.addEventListener('input', function(e) {
+  if (e.target && e.target.id === 'ac-number') {
+    var v = e.target.value.replace(/\D/g,'').substring(0,16);
+    e.target.value = v.replace(/(.{4})/g,'$1 ').trim();
+  }
+  if (e.target && e.target.id === 'ac-expiry') {
+    var v2 = e.target.value.replace(/\D/g,'').substring(0,4);
+    if (v2.length > 2) v2 = v2.substring(0,2) + '/' + v2.substring(2);
+    e.target.value = v2;
+  }
+});
+
+loadShell();
+</script>
+
+<!-- Add Card Modal -->
+<div class="modal-overlay" id="add-card-modal" onclick="if(event.target===this)closeAddCardModal()">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal__header">
+      <h2 class="modal__title">Add Payment Card</h2>
+      <button class="modal__close" onclick="closeAddCardModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Card Number</label>
+      <input type="text" id="ac-number" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" style="font-family:var(--font-mono);letter-spacing:.05em;">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Cardholder Name</label>
+      <input type="text" id="ac-name" class="form-control" placeholder="Name as on card">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="form-group">
+        <label class="form-label">Expiry</label>
+        <input type="text" id="ac-expiry" class="form-control" placeholder="MM/YY" maxlength="5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">CVV</label>
+        <input type="password" id="ac-cvv" class="form-control" placeholder="•••" maxlength="4">
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+      <i data-lucide="lock" style="width:12px;height:12px;"></i>
+      Your card details are encrypted and never stored on our servers.
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn-ghost" onclick="closeAddCardModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAddCard()">
+        <i data-lucide="credit-card" style="width:14px;height:14px;"></i> Add Card
+      </button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

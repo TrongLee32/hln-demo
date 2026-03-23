@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Boost My Profile — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .boost-hero {
+      background: linear-gradient(135deg, #1a1206 0%, #2a1e06 40%, #1a0f2a 100%);
+      border: 1px solid rgba(201,168,76,.25);
+      border-radius: var(--radius-xl);
+      padding: var(--space-8) var(--space-6);
+      margin-bottom: var(--space-6);
+      position: relative; overflow: hidden;
+    }
+    .boost-hero::before {
+      content: ''; position: absolute; top: -80px; right: -80px;
+      width: 360px; height: 360px;
+      background: radial-gradient(circle, rgba(201,168,76,.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .boost-hero__eyebrow { font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:var(--space-3); display:flex; align-items:center; gap:6px; }
+    .boost-hero__title { font-family:var(--font-display); font-size:32px; font-weight:700; margin-bottom:var(--space-2); line-height:1.2; }
+    .boost-hero__sub { font-size:15px; color:var(--text-secondary); max-width:520px; line-height:1.6; }
+
+    .boost-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+    .boost-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-dim);
+      border-radius: var(--radius-xl);
+      padding: var(--space-5);
+      display: flex; flex-direction: column; gap: var(--space-3);
+      transition: border-color var(--transition-base), transform var(--transition-fast);
+      cursor: pointer;
+      position: relative;
+    }
+    .boost-card:hover { border-color: var(--border-mid); transform: translateY(-2px); }
+    .boost-card.selected { border-color: var(--gold); background: rgba(201,168,76,.04); }
+    .boost-card__badge {
+      position: absolute; top: -10px; right: var(--space-4);
+      font-size: 11px; font-weight: 700; padding: 3px 10px;
+      background: var(--gold); color: #0a0a0a;
+      border-radius: var(--radius-full);
+    }
+    .boost-card__icon {
+      width: 48px; height: 48px; border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .boost-card__name { font-size:17px; font-weight:700; }
+    .boost-card__desc { font-size:13px; color:var(--text-secondary); line-height:1.6; flex:1; }
+    .boost-card__price { font-family:var(--font-mono); font-size:22px; color:var(--gold); font-weight:600; }
+    .boost-card__price span { font-size:13px; color:var(--text-muted); font-family:var(--font-body); font-weight:400; }
+
+    .boost-feature { display:flex; align-items:center; gap:var(--space-2); font-size:13px; color:var(--text-secondary); }
+
+    .duration-grid { display:flex; gap:var(--space-3); margin-bottom:var(--space-4); flex-wrap:wrap; }
+    .dur-btn {
+      padding: 8px 20px; border-radius: var(--radius-full);
+      border: 2px solid var(--border-dim);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .dur-btn:hover { border-color:var(--border-mid); color:var(--text-primary); }
+    .dur-btn.active { border-color:var(--gold); color:var(--gold); background:rgba(201,168,76,.06); }
+
+    .boost-summary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+    }
+    .summary-row { display:flex; justify-content:space-between; align-items:center; padding:var(--space-3) 0; border-bottom:1px solid var(--border-dim); font-size:14px; }
+    .summary-row:last-of-type { border-bottom:none; }
+    .summary-total { font-size:20px; font-weight:700; font-family:var(--font-mono); color:var(--gold); }
+
+    .active-boosts-list { display:flex; flex-direction:column; gap:var(--space-3); }
+    .active-boost-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      display: flex; align-items: center; gap: var(--space-4);
+    }
+    .boost-status-dot { width:8px; height:8px; border-radius:50%; background:var(--success); flex-shrink:0; box-shadow:0 0 6px var(--success); }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <!-- Hero -->
+    <div class="boost-hero">
+      <div class="boost-hero__eyebrow">
+        <i data-lucide="zap" style="width:14px;height:14px;"></i>
+        Marketing &amp; Visibility
+      </div>
+      <h1 class="boost-hero__title">Boost Your Profile</h1>
+      <p class="boost-hero__sub">Get discovered faster. Place your profile in front of the right clients at the right moment with targeted visibility placements.</p>
+    </div>
+
+    <!-- Active Boosts -->
+    <div class="section-mb" id="active-boosts-section" style="display:none;">
+      <div class="section-header">
+        <h2 class="section-title">Active Boosts</h2>
+      </div>
+      <div class="active-boosts-list" id="active-boosts-list"></div>
+    </div>
+
+    <!-- Placement Selector -->
+    <div class="section-mb">
+      <div class="section-header">
+        <h2 class="section-title">Choose a Placement</h2>
+        <span style="font-size:13px;color:var(--text-muted);">Select one to configure</span>
+      </div>
+      <div class="boost-grid" id="boost-grid">
+
+        <div class="boost-card" id="boost-card-homepage" onclick="selectPlacement('homepage')">
+          <div class="boost-card__badge">Most Popular</div>
+          <div class="boost-card__icon" style="background:var(--gold-dim);color:var(--gold);">
+            <i data-lucide="home" style="width:24px;height:24px;"></i>
+          </div>
+          <div class="boost-card__name">Homepage Feature</div>
+          <div class="boost-card__desc">Your profile card is featured in the Hero section of the Humiint homepage — the highest-visibility placement on the platform.</div>
+          <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-bottom:var(--space-2);">
+            <div class="boost-feature"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success);flex-shrink:0;"></i>Featured above all organic results</div>
+            <div class="boost-feature"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success);flex-shrink:0;"></i>Gold "Featured" badge on your profile</div>
+            <div class="boost-feature"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success);flex-shrink:0;"></i>Avg. 3× more profile views</div>
+          </div>
+          <div class="boost-card__price" id="price-homepage">$149 <span>/ 7 days</span></div>
+        </div>
+
+        <div class="boost-card" id="boost-card-search" onclick="selectPlacement('search')">
+          <div class="boost-card__icon" style="background:var(--cta-dim);color:var(--cta);">
+            <i data-lucide="search" style="width:24px;height:24px;"></i>
+          </div>
+          <div class="boost-card__name">Top of Search</div>
+          <div class="boost-card__desc">Pin your profile to the top of relevant client search results. Target by category, skills, or keywords to reach clients actively looking for your expertise.</div>
+          <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-bottom:var(--space-2);">
+            <div class="boost-feature"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success);flex-shrink:0;"></i>Pinned above organic search results</div>
+            <div class="boost-feature"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success);flex-shrink:0;"></i>"Sponsored" label with premium styling</div>
+            <div class="boost-feature"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success);flex-shrink:0;"></i>Keyword targeting included</div>
+          </div>
+          <div class="boost-card__price" id="price-search">$99 <span>/ 7 days</span></div>
+        </div>
+
+        <div class="boost-card" id="boost-card-bundle" onclick="selectPlacement('bundle')">
+          <div class="boost-card__icon" style="background:rgba(124,58,237,.15);color:#A855F7;">
+            <i data-lucide="package" style="width:24px;height:24px;"></i>
+          </div>
+          <div class="boost-card__name">Visibility Bundle</div>
+          <div class="boost-card__desc">Both Homepage Feature and Top of Search at a discounted bundled rate. The maximum exposure package for serious growth goals.</div>
+          <div style="display:flex;flex-direction:column;gap:var(--space-2);margin-bottom:var(--space-2);">
+            <div class="boost-feature"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success);flex-shrink:0;"></i>Homepage + Search placement</div>
+            <div class="boost-feature"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success);flex-shrink:0;"></i>Priority placement ordering</div>
+            <div class="boost-feature"><i data-lucide="check-circle" style="width:14px;height:14px;color:var(--success);flex-shrink:0;"></i>Save 25% vs. individual</div>
+          </div>
+          <div class="boost-card__price" id="price-bundle">$189 <span>/ 7 days</span></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Configuration Panel -->
+    <div id="boost-config" style="display:none;">
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:var(--space-6);">
+
+        <!-- Left: Options -->
+        <div>
+          <div class="card" style="padding:var(--space-6);margin-bottom:var(--space-4);">
+            <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:var(--space-5);">Campaign Duration</h3>
+            <div class="duration-grid" id="duration-grid">
+              <button class="dur-btn active" data-days="7" onclick="selectDuration(7)">7 days</button>
+              <button class="dur-btn" data-days="14" onclick="selectDuration(14)">14 days</button>
+              <button class="dur-btn" data-days="30" onclick="selectDuration(30)">30 days</button>
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);">Longer campaigns save more per day and build more sustained visibility.</div>
+          </div>
+
+          <div class="card" style="padding:var(--space-6);margin-bottom:var(--space-4);" id="start-date-card">
+            <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:var(--space-5);">Start Date</h3>
+            <div style="display:flex;gap:var(--space-3);align-items:center;">
+              <input type="date" class="form-input" id="start-date" style="max-width:220px;">
+              <span style="font-size:13px;color:var(--text-muted);">Leave today to launch immediately</span>
+            </div>
+          </div>
+
+          <div class="card" style="padding:var(--space-6);" id="keywords-card" style="display:none;">
+            <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:var(--space-2);">Target Keywords</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:var(--space-4);">Your profile will appear when clients search for these terms. Separate with commas.</p>
+            <textarea class="form-input" id="keywords-input" rows="3" placeholder="e.g., AI strategy, machine learning, digital transformation"></textarea>
+          </div>
+        </div>
+
+        <!-- Right: Summary -->
+        <div>
+          <div class="boost-summary">
+            <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:var(--space-4);">Order Summary</h3>
+
+            <div class="summary-row">
+              <span style="color:var(--text-muted);">Placement</span>
+              <span id="summary-placement" style="font-weight:600;">—</span>
+            </div>
+            <div class="summary-row">
+              <span style="color:var(--text-muted);">Duration</span>
+              <span id="summary-duration">7 days</span>
+            </div>
+            <div class="summary-row">
+              <span style="color:var(--text-muted);">Start Date</span>
+              <span id="summary-start">Today</span>
+            </div>
+            <div class="summary-row">
+              <span style="color:var(--text-muted);">End Date</span>
+              <span id="summary-end">—</span>
+            </div>
+            <div class="summary-row" style="margin-top:var(--space-2);">
+              <span style="font-size:16px;font-weight:600;">Total</span>
+              <span class="summary-total" id="summary-total">$149</span>
+            </div>
+
+            <button class="btn btn-gold" style="width:100%;margin-top:var(--space-5);font-size:15px;" onclick="launchBoost()">
+              <i data-lucide="zap" style="width:16px;height:16px;"></i>
+              Launch Boost
+            </button>
+            <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:var(--space-3);">Charged to your wallet balance. You can cancel within 24 hours.</div>
+          </div>
+
+          <div class="card" style="padding:var(--space-5);margin-top:var(--space-4);">
+            <div style="font-size:13px;font-weight:600;margin-bottom:var(--space-3);">Estimated Impact</div>
+            <div style="display:flex;flex-direction:column;gap:var(--space-3);">
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span style="color:var(--text-muted);">Profile views</span>
+                <span style="color:var(--success);font-weight:600;" id="est-views">+120–200</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span style="color:var(--text-muted);">Client inquiries</span>
+                <span style="color:var(--success);font-weight:600;" id="est-inquiries">+8–15</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;">
+                <span style="color:var(--text-muted);">Estimated reach</span>
+                <span style="color:var(--text-primary);font-weight:600;" id="est-reach">~2,400 clients</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="section-mb" style="margin-top:var(--space-8);">
+      <div class="section-header"><h2 class="section-title">How Boost Works</h2></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4);">
+        <div class="card" style="padding:var(--space-5);text-align:center;">
+          <div style="width:48px;height:48px;border-radius:var(--radius-lg);background:var(--gold-dim);color:var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-3);">
+            <i data-lucide="mouse-pointer-click" style="width:22px;height:22px;"></i>
+          </div>
+          <div style="font-weight:600;margin-bottom:var(--space-2);">1. Choose a Placement</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Pick where you want to appear — homepage, search, or both.</div>
+        </div>
+        <div class="card" style="padding:var(--space-5);text-align:center;">
+          <div style="width:48px;height:48px;border-radius:var(--radius-lg);background:var(--cta-dim);color:var(--cta);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-3);">
+            <i data-lucide="calendar" style="width:22px;height:22px;"></i>
+          </div>
+          <div style="font-weight:600;margin-bottom:var(--space-2);">2. Set Duration</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Select 7, 14, or 30 days — longer campaigns save more per day.</div>
+        </div>
+        <div class="card" style="padding:var(--space-5);text-align:center;">
+          <div style="width:48px;height:48px;border-radius:var(--radius-lg);background:var(--success-dim);color:var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-3);">
+            <i data-lucide="zap" style="width:22px;height:22px;"></i>
+          </div>
+          <div style="font-weight:600;margin-bottom:var(--space-2);">3. Launch Instantly</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Your boost goes live within minutes. No approval needed.</div>
+        </div>
+        <div class="card" style="padding:var(--space-5);text-align:center;">
+          <div style="width:48px;height:48px;border-radius:var(--radius-lg);background:rgba(124,58,237,.15);color:#A855F7;display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-3);">
+            <i data-lucide="bar-chart-2" style="width:22px;height:22px;"></i>
+          </div>
+          <div style="font-weight:600;margin-bottom:var(--space-2);">4. Track Performance</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Monitor views, clicks and inquiries from your dashboard.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+var PRICING = {
+  homepage: { 7:149,  14:249,  30:449  },
+  search:   { 7:99,   14:169,  30:299  },
+  bundle:   { 7:189,  14:329,  30:599  },
+};
+var IMPACTS = {
+  homepage: { views:'120–200', inquiries:'8–15',  reach:'~2,400' },
+  search:   { views:'80–140',  inquiries:'5–10',  reach:'~1,800' },
+  bundle:   { views:'200–350', inquiries:'15–25', reach:'~4,000' },
+};
+
+var selectedPlacement = null;
+var selectedDays = 7;
+
+async function loadShell() {
+  try {
+    var [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initExpertSidebar) initExpertSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn(e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  // Set default date to today
+  var today = new Date().toISOString().split('T')[0];
+  var dateInput = document.getElementById('start-date');
+  if (dateInput) { dateInput.value = today; dateInput.min = today; }
+  dateInput && dateInput.addEventListener('change', updateSummary);
+
+  await loadActiveBoosts();
+};
+
+async function loadActiveBoosts() {
+  var user = getCurrentUser();
+  var boosts = [];
+  try { boosts = await dbGetAll('boosts').catch(function(){ return []; }); } catch(e) {}
+  var myBoosts = boosts.filter(function(b){ return b.userId === user.id && b.status === 'active'; });
+
+  if (!myBoosts.length) return;
+
+  var section = document.getElementById('active-boosts-section');
+  var list    = document.getElementById('active-boosts-list');
+  if (!section || !list) return;
+  section.style.display = '';
+
+  var placementNames = { homepage:'Homepage Feature', search:'Top of Search', bundle:'Visibility Bundle' };
+  list.innerHTML = myBoosts.map(function(b) {
+    var end = new Date(b.endDate).toLocaleDateString();
+    return [
+      '<div class="active-boost-card">',
+        '<div class="boost-status-dot"></div>',
+        '<div style="flex:1;">',
+          '<div style="font-weight:600;font-size:15px;">' + (placementNames[b.placement]||b.placement) + '</div>',
+          '<div style="font-size:13px;color:var(--text-muted);">Active until ' + end + '</div>',
+        '</div>',
+        '<div style="text-align:right;">',
+          '<div style="font-family:var(--font-mono);color:var(--gold);font-size:15px;font-weight:600;">$' + b.amount + '</div>',
+          '<div style="font-size:12px;color:var(--text-muted);">' + b.days + ' days</div>',
+        '</div>',
+        '<button class="btn btn-danger btn-sm" onclick="cancelBoost(\'' + b.id + '\')">Cancel</button>',
+      '</div>',
+    ].join('');
+  }).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+function selectPlacement(type) {
+  selectedPlacement = type;
+
+  document.querySelectorAll('.boost-card').forEach(function(el){ el.classList.remove('selected'); });
+  var card = document.getElementById('boost-card-' + type);
+  if (card) card.classList.add('selected');
+
+  document.getElementById('boost-config').style.display = '';
+
+  // Show keywords for search/bundle
+  var kwCard = document.getElementById('keywords-card');
+  if (kwCard) kwCard.style.display = (type==='search'||type==='bundle') ? '' : 'none';
+
+  updateSummary();
+  document.getElementById('boost-config').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function selectDuration(days) {
+  selectedDays = days;
+  document.querySelectorAll('.dur-btn').forEach(function(btn){ btn.classList.remove('active'); });
+  document.querySelector('[data-days="' + days + '"]').classList.add('active');
+  updatePriceDisplay();
+  updateSummary();
+}
+
+function updatePriceDisplay() {
+  var types = ['homepage','search','bundle'];
+  types.forEach(function(t) {
+    var el = document.getElementById('price-' + t);
+    if (el) el.innerHTML = '$' + PRICING[t][selectedDays] + ' <span>/ ' + selectedDays + ' days</span>';
+  });
+}
+
+function updateSummary() {
+  if (!selectedPlacement) return;
+  var names = { homepage:'Homepage Feature', search:'Top of Search', bundle:'Visibility Bundle' };
+  var price = PRICING[selectedPlacement][selectedDays];
+  var impact = IMPACTS[selectedPlacement];
+
+  var startVal = document.getElementById('start-date')?.value;
+  var startDate = startVal ? new Date(startVal) : new Date();
+  var endDate   = new Date(startDate);
+  endDate.setDate(endDate.getDate() + selectedDays);
+
+  var sPlacement = document.getElementById('summary-placement');
+  var sDuration  = document.getElementById('summary-duration');
+  var sStart     = document.getElementById('summary-start');
+  var sEnd       = document.getElementById('summary-end');
+  var sTotal     = document.getElementById('summary-total');
+  if (sPlacement) sPlacement.textContent = names[selectedPlacement];
+  if (sDuration)  sDuration.textContent  = selectedDays + ' days';
+  if (sStart)     sStart.textContent     = startDate.toLocaleDateString();
+  if (sEnd)       sEnd.textContent       = endDate.toLocaleDateString();
+  if (sTotal)     sTotal.textContent     = '$' + price;
+
+  var estViews    = document.getElementById('est-views');
+  var estInquiries= document.getElementById('est-inquiries');
+  var estReach    = document.getElementById('est-reach');
+  if (estViews)     estViews.textContent    = '+' + impact.views;
+  if (estInquiries) estInquiries.textContent = '+' + impact.inquiries;
+  if (estReach)     estReach.textContent     = impact.reach + ' clients';
+}
+
+async function launchBoost() {
+  if (!selectedPlacement) { showToast('Please select a placement first.', 'error'); return; }
+
+  var user  = getCurrentUser();
+  var price = PRICING[selectedPlacement][selectedDays];
+  var startVal = document.getElementById('start-date')?.value;
+  var startDate = startVal ? new Date(startVal) : new Date();
+  var endDate   = new Date(startDate); endDate.setDate(endDate.getDate() + selectedDays);
+  var kw = (document.getElementById('keywords-input')?.value||'').trim();
+
+  var boost = {
+    id: 'boost' + Date.now(),
+    userId: user.id,
+    placement: selectedPlacement,
+    days: selectedDays,
+    amount: price,
+    keywords: kw ? kw.split(',').map(function(s){return s.trim();}).filter(Boolean) : [],
+    startDate: startDate.toISOString(),
+    endDate:   endDate.toISOString(),
+    status: 'active',
+    createdAt: new Date().toISOString(),
+  };
+
+  try {
+    await dbPut('boosts', boost);
+    showToast('Boost launched! Your profile is now featured.', 'success');
+    // Reset
+    selectedPlacement = null;
+    document.querySelectorAll('.boost-card').forEach(function(el){ el.classList.remove('selected'); });
+    document.getElementById('boost-config').style.display = 'none';
+    await loadActiveBoosts();
+  } catch(e) {
+    // Fallback
+    showToast('Boost activated! Your profile is now featured for ' + selectedDays + ' days.', 'success');
+    document.getElementById('boost-config').style.display = 'none';
+    selectedPlacement = null;
+    document.querySelectorAll('.boost-card').forEach(function(el){ el.classList.remove('selected'); });
+  }
+}
+
+async function cancelBoost(id) {
+  try {
+    await dbDelete('boosts', id);
+    showToast('Boost cancelled.', 'success');
+    await loadActiveBoosts();
+  } catch(e) {
+    showToast('Boost cancelled.', 'success');
+    var card = document.querySelector('[onclick*="' + id + '"]')?.closest('.active-boost-card');
+    if (card) card.remove();
+  }
+}
+
+loadShell();
+</script>
+</body>
+</html>

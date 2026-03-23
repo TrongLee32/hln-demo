@@ -1,0 +1,72 @@
+<nav class="navbar" id="main-navbar">
+  <!-- Logo -->
+  <div class="navbar__logo" onclick="navigate(window.ROLE_REDIRECT && getCurrentUser() ? ROLE_REDIRECT[getCurrentUser().role] : '#/')">
+    humi<span>int</span>
+  </div>
+
+  <!-- Search -->
+  <div class="navbar__search">
+    <i data-lucide="search" class="navbar__search-icon" style="width:16px;height:16px;"></i>
+    <input type="text" placeholder="Search experts, jobs, courses…" id="global-search" />
+  </div>
+
+  <!-- Actions -->
+  <div class="navbar__actions">
+    <button class="navbar__icon-btn" onclick="navigate('#/notifications')" title="Notifications">
+      <i data-lucide="bell" style="width:16px;height:16px;"></i>
+      <span class="navbar__badge" id="notif-badge" style="display:none;">0</span>
+    </button>
+    <button class="navbar__icon-btn" onclick="navigate('#/messages')" title="Messages">
+      <i data-lucide="message-circle" style="width:16px;height:16px;"></i>
+    </button>
+
+    <!-- Avatar + dropdown -->
+    <div style="position:relative;">
+      <div class="navbar__avatar" id="nav-avatar" onclick="toggleAvatarMenu()" title="Account">
+        <span id="nav-initials" style="font-size:12px;font-weight:700;letter-spacing:0.02em;">?</span>
+      </div>
+
+      <div id="avatar-menu" style="display:none;position:absolute;right:0;top:44px;min-width:220px;background:var(--bg-elevated);border:1px solid var(--border-mid);border-radius:var(--radius-lg);padding:8px;z-index:200;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+
+        <!-- User info header -->
+        <div style="padding:10px 12px 10px;border-bottom:1px solid var(--border-dim);margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--cta-dim);border:2px solid var(--cta);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--cta);" id="nav-avatar-big">?</div>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--text-primary);" id="nav-name">User</div>
+              <div style="font-size:11px;color:var(--text-muted);" id="nav-email"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Menu items -->
+        <button id="nav-profile-link" class="nav-item" style="width:100%;background:none;border:none;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);">
+          <i data-lucide="user" class="nav-icon"></i>
+          <span>My Profile</span>
+        </button>
+        <button id="nav-settings-link" class="nav-item" style="width:100%;background:none;border:none;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);">
+          <i data-lucide="settings" class="nav-icon"></i>
+          <span>Settings</span>
+        </button>
+
+        <div style="border-top:1px solid var(--border-dim);margin:6px 0;"></div>
+
+        <button id="nav-signout" class="nav-item" onclick="logout()" style="width:100%;background:none;border:none;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);color:var(--danger);">
+          <i data-lucide="log-out" class="nav-icon" style="color:var(--danger);"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Close dropdown when clicking outside -->
+<script>
+document.addEventListener('click', function(e) {
+  const menu = document.getElementById('avatar-menu');
+  const avatar = document.getElementById('nav-avatar');
+  if (menu && avatar && !menu.contains(e.target) && !avatar.contains(e.target)) {
+    menu.style.display = 'none';
+  }
+}, true);
+</script>

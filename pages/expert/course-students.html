@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Course Students — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .student-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-4); margin-bottom:var(--space-6); }
+    .student-table { background:var(--bg-surface); border:1px solid var(--border-dim); border-radius:var(--radius-lg); overflow:hidden; }
+    .table-head { display:grid; grid-template-columns:1fr 120px 100px 120px 80px; padding:var(--space-3) var(--space-5); background:var(--bg-elevated); border-bottom:1px solid var(--border-dim); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); }
+    .table-row  { display:grid; grid-template-columns:1fr 120px 100px 120px 80px; padding:var(--space-3) var(--space-5); border-bottom:1px solid var(--border-dim); align-items:center; font-size:13px; transition:background var(--transition-fast); }
+    .table-row:hover  { background:var(--bg-elevated); }
+    .table-row:last-child { border-bottom:none; }
+    .student-name { display:flex; align-items:center; gap:var(--space-3); }
+    .student-avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--cta),#7C3AED); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; flex-shrink:0; }
+    .progress-mini { display:flex; align-items:center; gap:var(--space-2); }
+    .prog-bar { flex:1; height:5px; background:var(--bg-base); border-radius:3px; overflow:hidden; min-width:60px; }
+    .prog-fill { height:100%; background:var(--cta); border-radius:3px; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:var(--space-3);">
+        <button class="btn btn-ghost btn-sm" onclick="navigate('#/expert/courses')">
+          <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+        </button>
+        <div>
+          <h1 class="page-header__title" style="margin-bottom:0;" id="page-title">Students</h1>
+          <p class="page-header__sub" id="course-sub"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="student-stats">
+      <div class="stat-card">
+        <div class="stat-card__glow" style="background:var(--cta);"></div>
+        <div class="stat-card__value" style="color:var(--cta);" id="stat-enrolled">—</div>
+        <div class="stat-card__label">Total Enrolled</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__glow" style="background:var(--success);"></div>
+        <div class="stat-card__value" style="color:var(--success);" id="stat-completed">—</div>
+        <div class="stat-card__label">Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__glow" style="background:var(--warning);"></div>
+        <div class="stat-card__value" style="color:var(--warning);" id="stat-inprog">—</div>
+        <div class="stat-card__label">In Progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__glow" style="background:var(--gold);"></div>
+        <div class="stat-card__value" style="color:var(--gold);" id="stat-rating">—</div>
+        <div class="stat-card__label">Avg Rating</div>
+      </div>
+    </div>
+
+    <div id="students-table">
+      <div class="empty-state">
+        <div class="empty-state__icon"><i data-lucide="users" style="width:48px;height:48px;"></i></div>
+        <div class="empty-state__title">Loading students…</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+/* Mock student data for demo — in production this comes from enrollments table */
+var MOCK_STUDENTS = [
+  { name:'Jordan Kim',    initials:'JK', enrolledAt:'2024-11-12', progress:100, completed:true,  rating:5 },
+  { name:'Priya Sharma',  initials:'PS', enrolledAt:'2024-11-18', progress:78,  completed:false, rating:null },
+  { name:'Michael Torres',initials:'MT', enrolledAt:'2024-12-01', progress:45,  completed:false, rating:null },
+  { name:'Emma Davis',    initials:'ED', enrolledAt:'2024-12-05', progress:100, completed:true,  rating:4 },
+  { name:'Luca Romano',   initials:'LR', enrolledAt:'2024-12-10', progress:22,  completed:false, rating:null },
+  { name:'Yuna Park',     initials:'YP', enrolledAt:'2024-12-14', progress:67,  completed:false, rating:5 },
+  { name:'Carlos Vega',   initials:'CV', enrolledAt:'2024-12-20', progress:100, completed:true,  rating:4 },
+  { name:'Fatima Al-Hassan',initials:'FA',enrolledAt:'2025-01-03',progress:12,  completed:false, rating:null },
+];
+
+async function loadShell() {
+  try {
+    var [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initExpertSidebar) initExpertSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn(e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  var id = window.getRouteParam ? getRouteParam('id') : null;
+  var course = null;
+  if (id) { try { course = await dbGet('courses', id); } catch(e) {} }
+
+  if (course) {
+    document.getElementById('page-title').textContent = 'Students — ' + (course.title||'Course');
+    document.getElementById('course-sub').textContent  = (course.enrolledCount||0) + ' enrolled · ' + (course.ratingAvg||0).toFixed(1) + '★';
+  }
+
+  var enrolled   = course ? (course.enrolledCount || MOCK_STUDENTS.length) : MOCK_STUDENTS.length;
+  var completed  = MOCK_STUDENTS.filter(function(s){return s.completed;}).length;
+  var inprog     = MOCK_STUDENTS.filter(function(s){return !s.completed && s.progress>0;}).length;
+  var rated      = MOCK_STUDENTS.filter(function(s){return s.rating;});
+  var avgRating  = rated.length ? (rated.reduce(function(s,r){return s+r.rating;},0)/rated.length).toFixed(1) : (course?course.ratingAvg||'—':'—');
+
+  document.getElementById('stat-enrolled').textContent  = enrolled;
+  document.getElementById('stat-completed').textContent = completed;
+  document.getElementById('stat-inprog').textContent    = inprog;
+  document.getElementById('stat-rating').textContent    = avgRating + '★';
+
+  var rows = MOCK_STUDENTS.map(function(s) {
+    var statusBadge = s.completed
+      ? '<span style="font-size:11px;font-weight:600;color:var(--success);background:var(--success-dim);padding:2px 8px;border-radius:9999px;">Completed</span>'
+      : (s.progress > 0
+        ? '<span style="font-size:11px;font-weight:600;color:var(--cta);background:var(--cta-dim);padding:2px 8px;border-radius:9999px;">In Progress</span>'
+        : '<span style="font-size:11px;font-weight:600;color:var(--text-muted);background:var(--bg-elevated);padding:2px 8px;border-radius:9999px;">Not Started</span>');
+
+    return [
+      '<div class="table-row">',
+        '<div class="student-name">',
+          '<div class="student-avatar">' + s.initials + '</div>',
+          '<div>',
+            '<div style="font-weight:500;">' + s.name + '</div>',
+            '<div style="font-size:11px;color:var(--text-muted);">Enrolled ' + new Date(s.enrolledAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) + '</div>',
+          '</div>',
+        '</div>',
+        '<div>' + statusBadge + '</div>',
+        '<div class="progress-mini">',
+          '<div class="prog-bar"><div class="prog-fill" style="width:' + s.progress + '%;"></div></div>',
+          '<span style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);flex-shrink:0;">' + s.progress + '%</span>',
+        '</div>',
+        '<div style="font-size:12px;color:var(--text-muted);">' + new Date(s.enrolledAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) + '</div>',
+        '<div>' + (s.rating ? '<span style="color:var(--gold);">★</span> ' + s.rating : '<span style="color:var(--text-muted);">—</span>') + '</div>',
+      '</div>',
+    ].join('');
+  }).join('');
+
+  document.getElementById('students-table').innerHTML = [
+    '<div class="student-table">',
+      '<div class="table-head">',
+        '<div>Student</div><div>Status</div><div>Progress</div><div>Enrolled</div><div>Rating</div>',
+      '</div>',
+      rows,
+    '</div>',
+  ].join('');
+
+  if (window.lucide) lucide.createIcons();
+};
+
+loadShell();
+</script>
+</body>
+</html>

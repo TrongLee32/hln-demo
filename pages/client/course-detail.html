@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Course Detail — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .course-hero {
+      background: linear-gradient(135deg,#0d0f1a 0%,#1a1f3a 50%,#0d1a2a 100%);
+      border: 1px solid rgba(61,127,255,.2); border-radius: var(--radius-xl);
+      padding: var(--space-8) var(--space-6); margin-bottom: var(--space-6);
+      position: relative; overflow: hidden;
+    }
+    .course-hero::before { content:''; position:absolute; top:-60px; right:-60px; width:300px; height:300px; background:radial-gradient(circle,rgba(61,127,255,.12) 0%,transparent 70%); pointer-events:none; }
+    .hero-eyebrow { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:var(--space-3); }
+    .hero-title   { font-family:var(--font-display); font-size:32px; font-weight:700; margin-bottom:var(--space-2); line-height:1.2; max-width:640px; }
+    .hero-sub     { font-size:16px; color:var(--text-secondary); margin-bottom:var(--space-4); max-width:560px; }
+    .hero-meta    { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; }
+    .hero-meta-item { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-secondary); }
+
+    .course-layout { display:grid; grid-template-columns:1fr 340px; gap:var(--space-6); align-items:start; }
+
+    .enroll-card {
+      position:sticky; top:var(--space-5);
+      background:var(--bg-surface); border:1px solid var(--border-mid);
+      border-radius:var(--radius-xl); overflow:hidden;
+    }
+    .enroll-card__thumb { height:180px; background:linear-gradient(135deg,#1a1f3a,#2d1f5e); display:flex; align-items:center; justify-content:center; position:relative; cursor:pointer; }
+    .enroll-card__play { width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,.15); display:flex; align-items:center; justify-content:center; border:2px solid rgba(255,255,255,.3); }
+    .enroll-card__body { padding:var(--space-5); }
+    .enroll-card__price { font-family:var(--font-mono); font-size:28px; color:var(--gold); font-weight:700; margin-bottom:var(--space-4); }
+
+    .progress-bar-wrap { height:8px; background:var(--bg-elevated); border-radius:var(--radius-full); overflow:hidden; margin-bottom:6px; }
+    .progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--cta),#7C3AED); border-radius:var(--radius-full); transition:width .5s ease; }
+    .progress-label { font-size:12px; color:var(--text-muted); margin-bottom:var(--space-4); display:flex; justify-content:space-between; }
+
+    .section-accordion { margin-bottom:var(--space-3); border:1px solid var(--border-dim); border-radius:var(--radius-md); overflow:hidden; }
+    .section-acc-header { display:flex; justify-content:space-between; align-items:center; padding:var(--space-3) var(--space-4); background:var(--bg-elevated); cursor:pointer; }
+    .section-acc-header:hover { background:var(--bg-surface); }
+    .section-acc-title { font-size:14px; font-weight:600; }
+    .section-acc-meta  { font-size:12px; color:var(--text-muted); }
+    .section-acc-body  { display:none; }
+    .section-acc-body.open { display:block; }
+    .lesson-row { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) var(--space-4); border-top:1px solid var(--border-dim); font-size:13px; color:var(--text-secondary); }
+    .lesson-row--locked { opacity:.55; }
+    .lesson-row__icon { flex-shrink:0; color:var(--text-muted); }
+    .lesson-row__title { flex:1; }
+    .lesson-row__dur   { font-size:11px; color:var(--text-muted); font-family:var(--font-mono); }
+    .preview-tag { font-size:11px; font-weight:600; color:var(--success); border:1px solid rgba(34,197,94,.3); border-radius:var(--radius-full); padding:1px 7px; }
+
+    .rating-stars { color:var(--gold); font-size:16px; }
+    .instructor-card { display:flex; align-items:center; gap:var(--space-4); padding:var(--space-4); background:var(--bg-elevated); border:1px solid var(--border-dim); border-radius:var(--radius-lg); margin-top:var(--space-4); cursor:pointer; transition:border-color var(--transition-fast); }
+    .instructor-card:hover { border-color:var(--border-mid); }
+    .instructor-avatar { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,var(--cta),#7C3AED); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:#fff; flex-shrink:0; }
+    .desc-content { font-size:14px; color:var(--text-secondary); line-height:1.8; }
+
+    .what-you-learn { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-2); }
+    .learn-item { display:flex; align-items:flex-start; gap:var(--space-2); font-size:13px; color:var(--text-secondary); }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:var(--space-3);">
+        <button class="btn btn-ghost btn-sm" onclick="navigate('#/client/courses')">
+          <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+        </button>
+        <h1 class="page-header__title" style="margin-bottom:0;" id="page-title">Course Detail</h1>
+      </div>
+    </div>
+
+    <div id="course-content">
+      <div class="empty-state">
+        <div class="empty-state__icon"><i data-lucide="loader" style="width:48px;height:48px;"></i></div>
+        <div class="empty-state__title">Loading course…</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+var MOCK_COURSES = [
+  { id:'cs1', title:'Applied AI for Business Leaders', subtitle:'A practical guide for non-technical executives', description:'Learn to evaluate, implement and manage AI projects in your organization. Covers AI strategy, vendor selection, ROI measurement, and change management for AI adoption.', level:'Intermediate', modules:8, hours:6, students:124, rating:4.8, price:299, instructor:'Alex Chen', instructorId:'u1', icon:'brain', thumb:1, topic:'ai-ml', category:'AI & ML', sections:[{title:'Module 1: AI Fundamentals',lessons:[{type:'video',title:'What is AI? A Business Perspective',durationMins:18,isPreview:true},{type:'text',title:'AI vs. ML vs. Deep Learning',durationMins:8,isPreview:true},{type:'video',title:'AI Use Cases Across Industries',durationMins:22,isPreview:false}]},{title:'Module 2: AI Strategy',lessons:[{type:'video',title:'Building Your AI Roadmap',durationMins:25,isPreview:false},{type:'text',title:'Identifying High-Value AI Opportunities',durationMins:12,isPreview:false}]},{title:'Module 3: Implementation',lessons:[{type:'video',title:'Vendor Selection Framework',durationMins:30,isPreview:false},{type:'video',title:'Managing AI Projects',durationMins:28,isPreview:false},{type:'quiz',title:'Implementation Assessment',durationMins:15,isPreview:false}]}] },
+  { id:'cs2', title:'ML Pipeline Engineering', subtitle:'Build production-grade pipelines end-to-end', description:'Comprehensive deep-dive into building, deploying and monitoring machine learning pipelines. From feature stores to model registries.', level:'Advanced', modules:12, hours:9, students:67, rating:4.9, price:449, instructor:'Alex Chen', instructorId:'u1', icon:'cpu', thumb:2, topic:'ai-ml', category:'AI & ML', sections:[{title:'Module 1: Data Ingestion',lessons:[{type:'video',title:'Data Pipeline Architecture',durationMins:35,isPreview:true},{type:'video',title:'Feature Engineering',durationMins:42,isPreview:false}]},{title:'Module 2: Model Training',lessons:[{type:'video',title:'Experiment Tracking with MLflow',durationMins:28,isPreview:false},{type:'video',title:'Hyperparameter Tuning at Scale',durationMins:33,isPreview:false}]},{title:'Module 3: Deployment',lessons:[{type:'video',title:'Containerizing ML Models',durationMins:25,isPreview:false},{type:'video',title:'Serving with FastAPI',durationMins:31,isPreview:false}]}] },
+  { id:'cs3', title:'Financial Modeling Masterclass', subtitle:'Industry-standard models from scratch', description:'Build robust financial models used by investment banks, PE firms and corporate finance teams. Covers 3-statement models, DCF, LBO and M&A modeling.', level:'Intermediate', modules:10, hours:7, students:201, rating:4.7, price:349, instructor:'Jordan Lee', instructorId:'u2', icon:'bar-chart-2', thumb:3, topic:'finance', category:'Finance', sections:[{title:'Module 1: Excel Foundations',lessons:[{type:'video',title:'Power User Shortcuts',durationMins:20,isPreview:true},{type:'video',title:'Dynamic Named Ranges',durationMins:15,isPreview:false}]},{title:'Module 2: 3-Statement Model',lessons:[{type:'video',title:'Income Statement Build',durationMins:45,isPreview:false},{type:'video',title:'Balance Sheet Mechanics',durationMins:40,isPreview:false},{type:'video',title:'Cash Flow Statement',durationMins:38,isPreview:false}]}] },
+  { id:'cs4', title:'Strategic Leadership in the AI Era', subtitle:'Lead high-performance teams through transformation', description:'Navigate organizational change and lead high-performance teams through digital transformation. For senior managers and executives driving change.', level:'Beginner', modules:6, hours:4, students:315, rating:4.6, price:199, instructor:'Sam Rivera', instructorId:'u3', icon:'target', thumb:4, topic:'leadership', category:'Leadership', sections:[{title:'Module 1: Transformation Mindset',lessons:[{type:'video',title:'The Leader\'s AI Mindset',durationMins:22,isPreview:true},{type:'text',title:'Change Management Frameworks',durationMins:10,isPreview:true}]},{title:'Module 2: Team & Culture',lessons:[{type:'video',title:'Building AI-Ready Teams',durationMins:28,isPreview:false},{type:'video',title:'Creating a Learning Culture',durationMins:24,isPreview:false}]},{title:'Module 3: Execution',lessons:[{type:'video',title:'OKRs for Digital Initiatives',durationMins:20,isPreview:false},{type:'quiz',title:'Leadership Assessment',durationMins:12,isPreview:false}]}] },
+];
+
+var courseData = null;
+var enrollmentData = null;
+
+async function loadShell() {
+  try {
+    var [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-client.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initClientSidebar) initClientSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn(e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  var id = window.getRouteParam ? getRouteParam('id') : null;
+  if (!id) { navigate('#/client/courses'); return; }
+
+  // Try DB first, then mock
+  try { courseData = await dbGet('courses', id); } catch(e) {}
+  if (!courseData) courseData = MOCK_COURSES.find(function(c){ return c.id === id; });
+  if (!courseData) { navigate('#/client/courses'); return; }
+
+  // Check enrollment
+  var user = getCurrentUser();
+  try {
+    var enrollments = await dbGetAll('enrollments').catch(function(){ return []; });
+    enrollmentData = enrollments.find(function(e){ return e.courseId === id && e.userId === user.id; }) || null;
+  } catch(e) {}
+
+  // Also check mock enrolled flag
+  if (!enrollmentData && courseData.enrolled) {
+    enrollmentData = { courseId: id, userId: user.id, progress: courseData.progress || 0, completedLessons: [] };
+  }
+
+  var titleEl = document.getElementById('page-title');
+  if (titleEl) titleEl.textContent = courseData.title;
+
+  render();
+};
+
+function render() {
+  var c = courseData;
+  var isEnrolled = !!enrollmentData;
+  var progress = isEnrolled ? (enrollmentData.progress || 0) : 0;
+
+  var sections = c.sections || [];
+  var totalLessons = sections.reduce(function(s,sec){ return s+(sec.lessons||[]).length; }, 0);
+  var totalMins    = sections.reduce(function(s,sec){ return s+(sec.lessons||[]).reduce(function(ss,l){return ss+(parseInt(l.durationMins)||0);},0);},0);
+  var levelLabel   = { beginner:'Beginner', intermediate:'Intermediate', advanced:'Advanced', pro:'Pro/Expert' }[c.level] || c.level || c.level;
+  var stars = renderStars(c.ratingAvg || c.rating || 0);
+
+  var sectionsHtml = sections.map(function(sec, si) {
+    var lessonRows = (sec.lessons||[]).map(function(l, li) {
+      var locked = !isEnrolled && !l.isPreview;
+      var icon = l.type==='video'?'play-circle':l.type==='quiz'?'help-circle':'file-text';
+      var dur  = l.durationMins ? l.durationMins + ' min' : '';
+      return [
+        '<div class="lesson-row' + (locked?' lesson-row--locked':'') + '">',
+          '<div class="lesson-row__icon">',
+            locked ? '<i data-lucide="lock" style="width:15px;height:15px;"></i>' : '<i data-lucide="' + icon + '" style="width:15px;height:15px;"></i>',
+          '</div>',
+          '<div class="lesson-row__title">' + esc(l.title||'Untitled') + '</div>',
+          l.isPreview ? '<span class="preview-tag">Preview</span>' : '',
+          '<div class="lesson-row__dur">' + dur + '</div>',
+        '</div>',
+      ].join('');
+    }).join('');
+    return [
+      '<div class="section-accordion">',
+        '<div class="section-acc-header" onclick="toggleSection(this)">',
+          '<span class="section-acc-title">' + esc(sec.title||'Section '+(si+1)) + '</span>',
+          '<span class="section-acc-meta">' + (sec.lessons||[]).length + ' lessons' + (totalMins ? ' · ' + (sec.lessons||[]).reduce(function(s,l){return s+(parseInt(l.durationMins)||0);},0) + ' min' : '') + '</span>',
+        '</div>',
+        '<div class="section-acc-body' + (si===0?' open':'') + '">' + lessonRows + '</div>',
+      '</div>',
+    ].join('');
+  }).join('');
+
+  var learnItems = [
+    'Practical, real-world case studies',
+    'Frameworks you can apply immediately',
+    'Q&A from industry practitioners',
+    'Downloadable resources & templates',
+    'Certificate of completion',
+    'Lifetime access to course materials',
+  ];
+
+  var enrollCard = isEnrolled ? [
+    '<div class="enroll-card__body">',
+      '<div style="margin-bottom:var(--space-3);">',
+        '<div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Your Progress</div>',
+        '<div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:' + progress + '%;"></div></div>',
+        '<div class="progress-label"><span>' + progress + '% complete</span><span>' + Math.round(totalLessons*progress/100) + '/' + totalLessons + ' lessons</span></div>',
+      '</div>',
+      '<button class="btn btn-primary" style="width:100%;margin-bottom:var(--space-3);" onclick="navigate(\'#/client/course/' + c.id + '/resume\')">',
+        '<i data-lucide="play" style="width:16px;height:16px;"></i> Resume Learning',
+      '</button>',
+      '<div style="font-size:12px;color:var(--text-muted);text-align:center;">You\'re enrolled — keep going!</div>',
+    '</div>',
+  ].join('') : [
+    '<div class="enroll-card__body">',
+      '<div class="enroll-card__price">$' + (c.price || 0) + '</div>',
+      '<button class="btn btn-primary" style="width:100%;margin-bottom:var(--space-2);" onclick="enrollNow()">',
+        '<i data-lucide="graduation-cap" style="width:16px;height:16px;"></i> Enroll Now',
+      '</button>',
+      '<button class="btn btn-secondary" style="width:100%;margin-bottom:var(--space-4);" onclick="previewLesson()">',
+        '<i data-lucide="play-circle" style="width:15px;height:15px;"></i> Preview Free Lessons',
+      '</button>',
+      '<div style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:var(--space-4);">30-day money-back guarantee</div>',
+      '<div style="display:flex;flex-direction:column;gap:var(--space-2);">',
+        totalLessons ? '<div style="font-size:13px;color:var(--text-secondary);display:flex;gap:var(--space-2);"><i data-lucide="check" style="width:15px;height:15px;color:var(--success);flex-shrink:0;"></i>' + totalLessons + ' lessons</div>' : '',
+        totalMins    ? '<div style="font-size:13px;color:var(--text-secondary);display:flex;gap:var(--space-2);"><i data-lucide="check" style="width:15px;height:15px;color:var(--success);flex-shrink:0;"></i>' + Math.round(totalMins/60*10)/10 + 'h on-demand content</div>' : '',
+        '<div style="font-size:13px;color:var(--text-secondary);display:flex;gap:var(--space-2);"><i data-lucide="check" style="width:15px;height:15px;color:var(--success);flex-shrink:0;"></i>Certificate of completion</div>',
+        '<div style="font-size:13px;color:var(--text-secondary);display:flex;gap:var(--space-2);"><i data-lucide="check" style="width:15px;height:15px;color:var(--success);flex-shrink:0;"></i>Lifetime access</div>',
+      '</div>',
+    '</div>',
+  ].join('');
+
+  var instrName  = c.instructor || 'Instructor';
+  var instrInit  = instrName.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
+
+  document.getElementById('course-content').innerHTML = [
+    '<div class="course-hero">',
+      '<div class="hero-eyebrow">' + esc(c.category || c.topic || 'Course') + '</div>',
+      '<h1 class="hero-title">' + esc(c.title||'Untitled Course') + '</h1>',
+      (c.subtitle||c.description) ? '<p class="hero-sub">' + esc(c.subtitle || (c.description||'').substring(0,120) + '…') + '</p>' : '',
+      '<div class="hero-meta">',
+        '<div class="hero-meta-item"><span class="rating-stars">' + stars + '</span> <strong style="color:var(--text-primary);">' + ((c.ratingAvg||c.rating||0).toFixed(1)) + '</strong> <span>(' + (c.ratingCount||c.students||0).toLocaleString() + ' ratings)</span></div>',
+        '<div class="hero-meta-item"><i data-lucide="users" style="width:14px;height:14px;"></i> ' + (c.enrolledCount||c.students||0).toLocaleString() + ' students</div>',
+        totalLessons ? '<div class="hero-meta-item"><i data-lucide="layers" style="width:14px;height:14px;"></i> ' + totalLessons + ' lessons</div>' : '',
+        totalMins    ? '<div class="hero-meta-item"><i data-lucide="clock" style="width:14px;height:14px;"></i> ' + Math.round(totalMins/60*10)/10 + 'h total</div>' : '',
+        levelLabel   ? '<div class="hero-meta-item"><span style="font-size:12px;font-weight:600;padding:2px 9px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--text-primary);">' + esc(levelLabel) + '</span></div>' : '',
+      '</div>',
+      '<div style="margin-top:var(--space-4);display:flex;align-items:center;gap:var(--space-3);">',
+        '<div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--cta),#7C3AED);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;">' + instrInit + '</div>',
+        '<div style="font-size:13px;color:var(--text-secondary);">Created by <strong style="color:var(--text-primary);">' + esc(instrName) + '</strong></div>',
+      '</div>',
+    '</div>',
+
+    '<div class="course-layout">',
+      '<div>',
+        // What you'll learn
+        '<div class="wizard-card" style="margin-bottom:var(--space-5);">',
+          '<h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:var(--space-4);">What you\'ll learn</h3>',
+          '<div class="what-you-learn">',
+            learnItems.map(function(item){return '<div class="learn-item"><i data-lucide="check-circle" style="width:15px;height:15px;color:var(--success);flex-shrink:0;margin-top:2px;"></i><span>' + item + '</span></div>';}).join(''),
+          '</div>',
+        '</div>',
+
+        // Description
+        c.description ? [
+          '<div class="wizard-card" style="margin-bottom:var(--space-5);">',
+            '<h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:var(--space-4);">About this course</h3>',
+            '<div class="desc-content">' + esc(c.description) + '</div>',
+          '</div>',
+        ].join('') : '',
+
+        // Curriculum
+        '<div class="wizard-card">',
+          '<h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:var(--space-4);">Curriculum' + (totalLessons ? ' (' + totalLessons + ' lessons)' : '') + '</h3>',
+          sectionsHtml || '<div style="font-size:13px;color:var(--text-muted);">Curriculum coming soon.</div>',
+        '</div>',
+
+        // Instructor
+        '<div class="instructor-card" style="margin-top:var(--space-5);" onclick="navigate(\'#/client/expert/' + (c.expertId||c.instructorId||'') + '\')" >',
+          '<div class="instructor-avatar">' + instrInit + '</div>',
+          '<div style="flex:1;">',
+            '<div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;">Your Instructor</div>',
+            '<div style="font-size:16px;font-weight:600;margin-bottom:3px;">' + esc(instrName) + '</div>',
+            '<div style="font-size:13px;color:var(--text-secondary);">View full profile &amp; other courses →</div>',
+          '</div>',
+        '</div>',
+      '</div>',
+
+      '<div>',
+        '<div class="enroll-card">',
+          '<div class="enroll-card__thumb">',
+            '<div class="enroll-card__play"><i data-lucide="play" style="width:24px;height:24px;color:#fff;"></i></div>',
+            isEnrolled ? '<div style="position:absolute;top:10px;right:10px;background:var(--success-dim);color:var(--success);font-size:11px;font-weight:700;padding:3px 10px;border-radius:9999px;border:1px solid rgba(34,197,94,.3);">✓ Enrolled</div>' : '',
+          '</div>',
+          enrollCard,
+        '</div>',
+      '</div>',
+    '</div>',
+  ].join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('course-content')] });
+}
+
+async function enrollNow() {
+  var user = getCurrentUser();
+  var c = courseData;
+  var btn = document.querySelector('.enroll-card .btn-primary');
+  if (btn) { btn.disabled = true; btn.textContent = 'Processing…'; }
+
+  try {
+    var enrollment = {
+      id: 'enr' + Date.now(),
+      courseId: c.id,
+      userId: user.id,
+      progress: 0,
+      completedLessons: [],
+      enrolledAt: new Date().toISOString(),
+    };
+    await dbPut('enrollments', enrollment);
+    enrollmentData = enrollment;
+    showToast('Enrolled in "' + c.title + '"! Start learning now.', 'success');
+    render();
+  } catch(e) {
+    // fallback for mock courses
+    enrollmentData = { courseId: c.id, userId: user.id, progress: 0, completedLessons: [] };
+    showToast('Enrolled in "' + c.title + '"!', 'success');
+    render();
+  }
+}
+
+function previewLesson() {
+  var c = courseData;
+  var firstPreview = null;
+  for (var i=0; i<(c.sections||[]).length; i++) {
+    var sec = c.sections[i];
+    for (var j=0; j<(sec.lessons||[]).length; j++) {
+      if (sec.lessons[j].isPreview) { firstPreview = sec.lessons[j]; break; }
+    }
+    if (firstPreview) break;
+  }
+  if (firstPreview) {
+    showToast('Previewing: ' + firstPreview.title, 'info');
+  } else {
+    showToast('No preview lessons available.', 'info');
+  }
+}
+
+function toggleSection(header) {
+  var body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function renderStars(r) {
+  var s = '';
+  for (var i=1;i<=5;i++) s += i<=Math.floor(r)?'★':(i-r<1&&i-r>0?'½':'☆');
+  return s;
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+loadShell();
+</script>
+</body>
+</html>

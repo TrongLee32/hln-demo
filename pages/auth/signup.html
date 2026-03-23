@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — Humiint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href='https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap' rel='stylesheet'>
+  <script src="../../assets/js/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: 'Roboto', system-ui, sans-serif;
+      background: #0E1117;
+      color: #E8EDF5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 24px 24px 40px;
+    }
+
+    /* ── Layout ── */
+    .onboarding-layout {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    /* ── Header ── */
+    .onb-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .onb-logo {
+      font-family: 'Roboto', sans-serif;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      color: #E8EDF5;
+      margin-bottom: 28px;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .onb-logo span { color: #C9A84C; }
+
+    /* Progress dots */
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 0;
+    }
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      transition: all 0.25s ease;
+    }
+    .progress-dot.active {
+      background: #C9A84C;
+      width: 24px;
+      border-radius: 4px;
+    }
+    .progress-dot.done {
+      background: rgba(201,168,76,0.4);
+    }
+
+    /* ── Card ── */
+    .onboarding-card {
+      background: #151C2C;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 32px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .onboarding-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #C9A84C, rgba(201,168,76,0.2));
+      border-radius: 20px 20px 0 0;
+    }
+
+    /* Step panels */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    .step-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #C9A84C;
+      margin-bottom: 8px;
+    }
+    .step-title {
+      font-family: 'Roboto', sans-serif;
+      font-size: 28px;
+      color: #E8EDF5;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+    .step-subtitle {
+      font-size: 14px;
+      color: #8A94A8;
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+
+    /* ── Role cards (Step 1) ── */
+    .role-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .role-card {
+      background: #1E2740;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 28px 20px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+    .role-card:hover {
+      border-color: rgba(255,255,255,0.20);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .role-card.selected {
+      border-color: #C9A84C;
+      background: rgba(201,168,76,0.06);
+      box-shadow: 0 0 0 1px rgba(201,168,76,0.2), 0 8px 32px rgba(201,168,76,0.08);
+    }
+    .role-card__icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: #8A94A8;
+      transition: all 0.18s ease;
+    }
+    .role-card__icon svg { width: 26px; height: 26px; }
+    .role-card.selected .role-card__icon {
+      background: rgba(201,168,76,0.12);
+      color: #C9A84C;
+    }
+    .role-card__title {
+      font-weight: 600;
+      font-size: 15px;
+      color: #E8EDF5;
+      margin-bottom: 6px;
+    }
+    .role-card__desc {
+      font-size: 12px;
+      color: #8A94A8;
+      line-height: 1.5;
+    }
+    .role-card__check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.15);
+      margin: 12px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+    .role-card.selected .role-card__check {
+      background: #C9A84C;
+      border-color: #C9A84C;
+      color: #0E1117;
+    }
+    .role-card__check svg { width: 12px; height: 12px; }
+
+    /* ── Two-column form layout ── */
+    .form-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 28px;
+    }
+    .form-cols .form-group { margin-bottom: 16px; }
+
+    /* ── Form elements ── */
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #8A94A8;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .form-input {
+      width: 100%;
+      background: #1E2740;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      color: #E8EDF5;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.12s ease;
+    }
+    .form-input::placeholder { color: #4A5568; }
+    .form-input:focus { border-color: #3D7FFF; }
+    .form-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .form-select {
+      appearance: none;
+      background: #1E2740 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A94A8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      color: #E8EDF5;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      padding: 11px 36px 11px 14px;
+      outline: none;
+      cursor: pointer;
+      width: 100%;
+      transition: border-color 0.12s ease;
+    }
+    .form-select:focus { border-color: #3D7FFF; }
+
+    /* Username availability */
+    .input-with-status {
+      position: relative;
+    }
+    .input-status {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      font-weight: 500;
+      pointer-events: none;
+    }
+    .input-status.available { color: #22C55E; }
+    .input-status.taken { color: #EF4444; }
+    .input-status.checking { color: #8A94A8; }
+
+    /* Char counter */
+    .char-counter {
+      font-size: 11px;
+      color: #4A5568;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    /* ── Skill tags (Step 3) ── */
+    .skill-tags-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .skill-tag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #1E2740;
+      color: #8A94A8;
+      font-family: 'Roboto', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .skill-tag-btn:hover {
+      border-color: rgba(255,255,255,0.25);
+      color: #E8EDF5;
+    }
+    .skill-tag-btn.selected {
+      border-color: #C9A84C;
+      background: rgba(201,168,76,0.10);
+      color: #C9A84C;
+    }
+    .skill-tag-btn svg { width: 13px; height: 13px; }
+
+    /* Slider */
+    .slider-group { margin-bottom: 24px; }
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .slider-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #8A94A8;
+    }
+    .slider-value {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: #C9A84C;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #C9A84C;
+      height: 4px;
+      cursor: pointer;
+    }
+    .slider-range {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #4A5568;
+      margin-top: 4px;
+    }
+
+    /* ── Avatar upload (Step 4) ── */
+    .avatar-upload-area {
+      border: 2px dashed rgba(255,255,255,0.15);
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .avatar-upload-area:hover, .avatar-upload-area.dragover {
+      border-color: rgba(201,168,76,0.5);
+      background: rgba(201,168,76,0.04);
+    }
+    .avatar-upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .avatar-upload-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      color: #8A94A8;
+    }
+    .avatar-upload-icon svg { width: 24px; height: 24px; }
+    .avatar-upload-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #E8EDF5;
+      margin-bottom: 4px;
+    }
+    .avatar-upload-hint {
+      font-size: 12px;
+      color: #4A5568;
+    }
+    .avatar-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #C9A84C;
+      margin: 0 auto 8px;
+      display: none;
+    }
+
+    /* Theme selector */
+    .theme-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .theme-card {
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .theme-card:hover {
+      border-color: rgba(255,255,255,0.2);
+      transform: translateY(-1px);
+    }
+    .theme-card.selected {
+      border-color: #C9A84C;
+      background: rgba(201,168,76,0.06);
+    }
+    .theme-preview {
+      height: 48px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .theme-preview--default {
+      background: linear-gradient(135deg, #1E2740 0%, #151C2C 100%);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .theme-preview--minimal {
+      background: #0A0F1A;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .theme-preview--bold {
+      background: linear-gradient(135deg, #1a1040 0%, #0d1a3a 100%);
+      border: 1px solid rgba(61,127,255,0.2);
+    }
+    .theme-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #E8EDF5;
+    }
+
+    /* ── Step 5: Complete ── */
+    .complete-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: rgba(201,168,76,0.12);
+      border: 2px solid rgba(201,168,76,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      animation: completePulse 2s ease infinite;
+    }
+    @keyframes completePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.2); }
+      50% { box-shadow: 0 0 0 16px rgba(201,168,76,0); }
+    }
+    .complete-icon svg { width: 40px; height: 40px; color: #C9A84C; }
+    .complete-title {
+      font-family: 'Roboto', sans-serif;
+      font-size: 30px;
+      color: #E8EDF5;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .complete-subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: #8A94A8;
+      margin-bottom: 32px;
+    }
+
+    /* Completion tracker */
+    .completion-tracker {
+      background: #1E2740;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+    .completion-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .completion-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #E8EDF5;
+    }
+    .completion-pct {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: #F59E0B;
+    }
+    .completion-bar-track {
+      height: 6px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 3px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .completion-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F59E0B, #C9A84C);
+      border-radius: 3px;
+      width: 75%;
+      transition: width 1s ease;
+    }
+    .completion-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .completion-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #8A94A8;
+    }
+    .completion-item--done { color: #22C55E; }
+    .completion-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 8px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 11px 20px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn svg { width: 16px; height: 16px; }
+    .btn-primary { background: #3D7FFF; color: #fff; }
+    .btn-primary:hover { background: #5B94FF; }
+    .btn-gold { background: #C9A84C; color: #0E1117; font-weight: 700; }
+    .btn-gold:hover { opacity: 0.9; }
+    .btn-ghost {
+      background: transparent;
+      color: #8A94A8;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .btn-ghost:hover { color: #E8EDF5; border-color: rgba(255,255,255,0.12); }
+    .btn-lg { padding: 13px 28px; font-size: 15px; }
+    .btn-full { width: 100%; }
+    .btn-disabled { opacity: 0.4; pointer-events: none; }
+
+    /* Step footer nav */
+    .step-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .step-footer--right { justify-content: flex-end; }
+
+    /* Auth link */
+    .auth-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #8A94A8;
+    }
+    .auth-link a {
+      color: #3D7FFF;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .auth-link a:hover { color: #5B94FF; }
+
+    /* Section label */
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #4A5568;
+      margin-bottom: 12px;
+      margin-top: 24px;
+    }
+    .section-label:first-child { margin-top: 0; }
+  </style>
+</head>
+<body>
+
+<div class="onboarding-layout">
+
+  <!-- Header with logo + progress -->
+  <div class="onb-header">
+    <div class="onb-logo" onclick="navigate('#/login')">humi<span>int</span></div>
+    <div class="progress-dots" id="progress-dots">
+      <div class="progress-dot active" data-step="1"></div>
+      <div class="progress-dot" data-step="2"></div>
+      <div class="progress-dot" data-step="3"></div>
+      <div class="progress-dot" data-step="4"></div>
+      <div class="progress-dot" data-step="5"></div>
+    </div>
+  </div>
+
+  <!-- Onboarding card -->
+  <div class="onboarding-card">
+
+    <!-- ── STEP 1: Role Selection ── -->
+    <div class="step-panel active" id="step-1">
+      <div class="step-label">Step 1 of 5</div>
+      <h2 class="step-title">Join Humiint</h2>
+      <p class="step-subtitle">How will you be using Humiint? You can always switch roles later.</p>
+
+      <div class="role-cards">
+        <div class="role-card" id="role-expert" onclick="selectRole('expert')">
+          <div class="role-card__icon"><i data-lucide="user-check"></i></div>
+          <div class="role-card__title">Expert / Professional</div>
+          <div class="role-card__desc">Showcase your expertise, find matched opportunities, and grow your career.</div>
+          <div class="role-card__check" id="check-expert">
+            <i data-lucide="check"></i>
+          </div>
+        </div>
+
+        <div class="role-card" id="role-client" onclick="selectRole('client')">
+          <div class="role-card__icon"><i data-lucide="building-2"></i></div>
+          <div class="role-card__title">Client / Business</div>
+          <div class="role-card__desc">Find top-tier vetted professionals matched to your exact requirements.</div>
+          <div class="role-card__check" id="check-client">
+            <i data-lucide="check"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer step-footer--right">
+        <button class="btn btn-primary btn-disabled" id="step1-next" onclick="goToStep(2)">
+          Continue <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: A1 — Account & Attributes ── -->
+    <div class="step-panel" id="step-2">
+      <div class="step-label">Step A1 of 5</div>
+      <h2 class="step-title">Account &amp; Attributes</h2>
+      <p class="step-subtitle">Set up your public identity on Humiint.</p>
+
+      <div class="form-cols">
+        <div>
+          <div class="form-group">
+            <label class="form-label">Username <span style="color:#4A5568;font-weight:400;">— your public URL</span></label>
+            <div class="input-with-status">
+              <input class="form-input" type="text" id="username-input" placeholder="e.g. alexchen"
+                oninput="checkUsername(this.value)" style="padding-right:100px;" />
+              <span class="input-status" id="username-status"></span>
+            </div>
+            <div style="font-size:11px;color:#4A5568;margin-top:4px;">humiint.com/ii/<span id="username-preview" style="color:#8A94A8;">yourname</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Display Name</label>
+            <input class="form-input" type="text" id="display-name" placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Professional Title</label>
+            <input class="form-input" type="text" id="prof-title" placeholder="e.g. Senior AI Consultant" />
+          </div>
+        </div>
+        <div>
+          <div class="form-group">
+            <label class="form-label">Bio</label>
+            <textarea class="form-input form-textarea" id="bio-input"
+              placeholder="Tell clients what you do and why you're exceptional at it..."
+              maxlength="2000" oninput="updateBioCounter(this)" rows="8"
+              style="min-height:178px;"></textarea>
+            <div class="char-counter"><span id="bio-count">0</span> / 2000</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn btn-ghost" onclick="goToStep(1)">
+          <i data-lucide="arrow-left"></i> Back
+        </button>
+        <button class="btn btn-primary" onclick="goToStep(3)">
+          Continue <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: A2 — Skills & Expertise ── -->
+    <div class="step-panel" id="step-3">
+      <div class="step-label">Step A2 of 5</div>
+      <h2 class="step-title">Skills &amp; Expertise</h2>
+      <p class="step-subtitle">Select your top skills — this powers your AI match score.</p>
+
+      <div class="form-cols" style="align-items:start;">
+        <div>
+          <div class="section-label" style="margin-top:0;">Skills (select all that apply)</div>
+          <div class="skill-tags-grid" id="skill-tags-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+        <div>
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-label">Years of Experience</span>
+              <span class="slider-value" id="exp-value">5 years</span>
+            </div>
+            <input type="range" id="exp-slider" min="1" max="20" value="5"
+              oninput="document.getElementById('exp-value').textContent = this.value + (this.value==20?' years+':' years')" />
+            <div class="slider-range">
+              <span>1 yr</span>
+              <span>20+ yrs</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Education Level</label>
+            <select class="form-select" id="education-select">
+              <option value="">Select education level...</option>
+              <option value="high_school">High School Diploma</option>
+              <option value="associate">Associate Degree</option>
+              <option value="bachelor">Bachelor's Degree</option>
+              <option value="master">Master's Degree</option>
+              <option value="phd">PhD / Doctorate</option>
+              <option value="bootcamp">Bootcamp / Self-taught</option>
+              <option value="other">Other / Professional Certification</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn btn-ghost" onclick="goToStep(2)">
+          <i data-lucide="arrow-left"></i> Back
+        </button>
+        <button class="btn btn-primary" onclick="goToStep(4)">
+          Continue <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: A3 — Assets & Profile Theme ── -->
+    <div class="step-panel" id="step-4">
+      <div class="step-label">Step A3 of 5</div>
+      <h2 class="step-title">Assets &amp; Aesthetics</h2>
+      <p class="step-subtitle">Upload a photo and choose your profile style.</p>
+
+      <div class="form-cols" style="align-items:start;">
+        <div>
+          <div class="section-label" style="margin-top:0;">Profile Photo</div>
+          <div class="avatar-upload-area" id="upload-area">
+            <input type="file" accept="image/*" onchange="handleAvatarUpload(this)" />
+            <img class="avatar-preview" id="avatar-preview" alt="Avatar preview" />
+            <div class="avatar-upload-icon" id="upload-icon">
+              <i data-lucide="camera"></i>
+            </div>
+            <div class="avatar-upload-title">Drop your photo here</div>
+            <div class="avatar-upload-hint">PNG or JPG, max 5MB — or click to browse</div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label" style="margin-top:0;">Profile Theme</div>
+          <div class="theme-cards">
+            <div class="theme-card selected" id="theme-default" onclick="selectTheme('default')">
+              <div class="theme-preview theme-preview--default"></div>
+              <div class="theme-name">Default</div>
+            </div>
+            <div class="theme-card" id="theme-minimal" onclick="selectTheme('minimal')">
+              <div class="theme-preview theme-preview--minimal"></div>
+              <div class="theme-name">Minimal</div>
+            </div>
+            <div class="theme-card" id="theme-bold" onclick="selectTheme('bold')">
+              <div class="theme-preview theme-preview--bold"></div>
+              <div class="theme-name">Bold</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn btn-ghost" onclick="goToStep(3)">
+          <i data-lucide="arrow-left"></i> Back
+        </button>
+        <button class="btn btn-primary" onclick="completeSignup()">
+          Finish &amp; Create Profile <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── STEP 5: Complete ── -->
+    <div class="step-panel" id="step-5">
+      <div class="complete-icon">
+        <i data-lucide="check-circle-2"></i>
+      </div>
+      <h2 class="complete-title">You're all set, <span id="complete-name">there</span>!</h2>
+      <p class="complete-subtitle">Your Humiint profile is live. Here's a quick look at your completion score.</p>
+
+      <div class="completion-tracker">
+        <div class="completion-header">
+          <span class="completion-label">Profile Completion</span>
+          <span class="completion-pct">75%</span>
+        </div>
+        <div class="completion-bar-track">
+          <div class="completion-bar-fill"></div>
+        </div>
+        <div class="completion-items">
+          <div class="completion-item completion-item--done">
+            <i data-lucide="check-circle-2"></i>
+            Basic info &amp; bio complete
+          </div>
+          <div class="completion-item completion-item--done">
+            <i data-lucide="check-circle-2"></i>
+            Skills &amp; experience added
+          </div>
+          <div class="completion-item">
+            <i data-lucide="circle"></i>
+            Add a portfolio case study
+          </div>
+          <div class="completion-item">
+            <i data-lucide="circle"></i>
+            Upload a verification document
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-gold btn-lg btn-full" id="go-dashboard-btn" onclick="goDashboard()">
+        <i data-lucide="layout-dashboard"></i>
+        View My Dashboard
+      </button>
+      <div style="text-align:center;margin-top:12px;">
+        <button class="btn btn-ghost" id="go-profile-btn" onclick="goPublicProfile()">
+          View Public Profile
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /onboarding-card -->
+
+  <div class="auth-link">
+    Already have an account? <a onclick="navigate('#/login')">Sign in</a>
+  </div>
+
+</div><!-- /onboarding-layout -->
+
+<script>
+// ── State ─────────────────────────────────────────────────
+let currentStep = 1;
+let selectedRole = null;
+let selectedSkills = new Set();
+let selectedTheme = 'default';
+
+const SKILL_LIST = [
+  'Python', 'JavaScript', 'React', 'Node.js', 'Machine Learning',
+  'Data Science', 'Product Strategy', 'Financial Modeling', 'SQL',
+  'AWS', 'LLM / AI', 'UX Design', 'Copywriting', 'Marketing Strategy',
+  'SEO', 'DevOps', 'Blockchain', 'Go', 'Rust', 'Figma',
+];
+
+// ── Init ──────────────────────────────────────────────────
+window.__pageInit = function() {
+  renderSkillTags();
+  lucide.createIcons();
+
+  // Drag & drop for avatar
+  const uploadArea = document.getElementById('upload-area');
+  if (uploadArea) {
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      const file = e.dataTransfer?.files[0];
+      if (file && file.type.startsWith('image/')) previewAvatar(file);
+    });
+  }
+};
+
+// ── Step navigation ───────────────────────────────────────
+function goToStep(n) {
+  const from = document.getElementById(`step-${currentStep}`);
+  const to   = document.getElementById(`step-${n}`);
+  if (!to) return;
+  if (from) from.classList.remove('active');
+  to.classList.add('active');
+  currentStep = n;
+  updateProgressDots();
+  lucide.createIcons();
+}
+
+function updateProgressDots() {
+  const dots = document.querySelectorAll('.progress-dot');
+  dots.forEach((dot, i) => {
+    const step = i + 1;
+    dot.classList.remove('active', 'done');
+    if (step === currentStep) dot.classList.add('active');
+    else if (step < currentStep) dot.classList.add('done');
+  });
+}
+
+// ── Role selection ────────────────────────────────────────
+function selectRole(role) {
+  selectedRole = role;
+  ['expert', 'client'].forEach(r => {
+    document.getElementById(`role-${r}`)?.classList.toggle('selected', r === role);
+  });
+  const nextBtn = document.getElementById('step1-next');
+  if (nextBtn) nextBtn.classList.remove('btn-disabled');
+  setTimeout(() => goToStep(2), 280);
+}
+
+// ── Username check (simulated) ────────────────────────────
+let usernameTimer = null;
+function checkUsername(val) {
+  const preview = document.getElementById('username-preview');
+  const status  = document.getElementById('username-status');
+  if (preview) preview.textContent = val || 'yourname';
+  if (!status) return;
+  clearTimeout(usernameTimer);
+  if (!val) { status.textContent = ''; return; }
+  status.textContent = 'Checking…';
+  status.className = 'input-status checking';
+  usernameTimer = setTimeout(() => {
+    const taken = ['admin', 'humiint', 'test', 'user', 'alexchen'].includes(val.toLowerCase());
+    if (taken) {
+      status.textContent = '✗ Taken';
+      status.className = 'input-status taken';
+    } else {
+      status.textContent = '✓ Available';
+      status.className = 'input-status available';
+    }
+  }, 600);
+}
+
+// ── Bio counter ───────────────────────────────────────────
+function updateBioCounter(el) {
+  const counter = document.getElementById('bio-count');
+  if (counter) counter.textContent = el.value.length;
+}
+
+// ── Skills ────────────────────────────────────────────────
+function renderSkillTags() {
+  const grid = document.getElementById('skill-tags-grid');
+  if (!grid) return;
+  grid.innerHTML = SKILL_LIST.map(skill => `
+    <button class="skill-tag-btn" onclick="toggleSkill('${skill}', this)">
+      <i data-lucide="plus"></i>
+      ${skill}
+    </button>
+  `).join('');
+}
+
+function toggleSkill(skill, el) {
+  if (selectedSkills.has(skill)) {
+    selectedSkills.delete(skill);
+    el.classList.remove('selected');
+    el.querySelector('i')?.setAttribute('data-lucide', 'plus');
+  } else {
+    selectedSkills.add(skill);
+    el.classList.add('selected');
+    el.querySelector('i')?.setAttribute('data-lucide', 'check');
+  }
+  lucide.createIcons({ nodes: [el] });
+}
+
+// ── Theme ─────────────────────────────────────────────────
+function selectTheme(theme) {
+  selectedTheme = theme;
+  ['default', 'minimal', 'bold'].forEach(t => {
+    document.getElementById(`theme-${t}`)?.classList.toggle('selected', t === theme);
+  });
+}
+
+// ── Avatar upload ─────────────────────────────────────────
+function handleAvatarUpload(input) {
+  const file = input.files[0];
+  if (file) previewAvatar(file);
+}
+
+function previewAvatar(file) {
+  const preview = document.getElementById('avatar-preview');
+  const icon    = document.getElementById('upload-icon');
+  const reader  = new FileReader();
+  reader.onload = (e) => {
+    if (preview) { preview.src = e.target.result; preview.style.display = 'block'; }
+    if (icon) icon.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Post-signup navigation ─────────────────────────────────
+var _newUsername = '';
+function goDashboard() {
+  var dest = selectedRole === 'client' ? '#/client/dashboard' : '#/expert/dashboard';
+  navigate(dest);
+}
+function goPublicProfile() {
+  if (_newUsername) navigate('#/profile/' + _newUsername);
+}
+
+// ── Complete signup & seed new expert ─────────────────────
+async function completeSignup() {
+  const displayName = document.getElementById('display-name')?.value.trim() || 'New Expert';
+  const username    = document.getElementById('username-input')?.value.trim() || uid();
+  const title       = document.getElementById('prof-title')?.value.trim() || 'Professional';
+  const bio         = document.getElementById('bio-input')?.value.trim() || '';
+  const expYears    = parseInt(document.getElementById('exp-slider')?.value || '5');
+  const education   = document.getElementById('education-select')?.value || 'bachelor';
+
+  const newId = 'u_' + uid();
+  _newUsername = username;
+
+  try {
+    // Create user record
+    await dbPut('users', {
+      id: newId,
+      email: username + '@demo.humiint.com',
+      passwordHash: 'demo',
+      role: selectedRole || 'expert',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      isEmailVerified: true,
+      isActive: true,
+      avatarUrl: null,
+      coverUrl: null,
+    });
+
+    // Create expert record
+    await dbPut('experts', {
+      userId: newId,
+      username: username,
+      publicUrl: `humiint.com/ii/${username}`,
+      displayName: displayName,
+      title: title,
+      bio: bio,
+      location: 'Global',
+      skills: Array.from(selectedSkills),
+      certifications: [],
+      yearsExperience: expYears,
+      educationLevel: education,
+      portfolioFiles: [],
+      profileTheme: selectedTheme,
+      tier: 'professional',
+      isVerified: false,
+      pricingModel: ['hourly'],
+      hourlyRate: 100,
+      availability: 'actively_available',
+      workTypes: ['full_time', 'part_time'],
+      remotePref: 'remote_only',
+      countries: ['GLOBAL'],
+      industries: [],
+      ratingAvg: 0,
+      jobsCompleted: 0,
+      responseTimeHrs: 24,
+      featuredTier: null,
+      updatedAt: new Date().toISOString(),
+    });
+
+    // Set session
+    sessionStorage.setItem('humiint_user', JSON.stringify({
+      id: newId,
+      name: displayName,
+      role: selectedRole || 'expert',
+      initials: initials(displayName),
+    }));
+
+  } catch (err) {
+    console.warn('[Signup] DB write error (non-fatal):', err);
+  }
+
+  // Update complete screen
+  const nameEl = document.getElementById('complete-name');
+  if (nameEl) nameEl.textContent = displayName.split(' ')[0];
+
+  goToStep(5);
+}
+</script>
+
+</body>
+</html>

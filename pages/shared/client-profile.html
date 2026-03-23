@@ -1,0 +1,877 @@
+<!-- client-profile.html — Humiint Public Client/Company Profile Page -->
+<div class="page-layout" id="client-profile-layout">
+
+  <!-- Navbar injected here -->
+  <div id="navbar-slot"></div>
+
+  <!-- Sidebar injected here -->
+  <div id="sidebar-slot"></div>
+
+  <!-- ═══════════════════════════════ MAIN CONTENT ═══════════════════════════════ -->
+  <main class="main-content cp-main" id="cp-main" style="padding:0;overflow-y:auto;">
+
+    <!-- Loading skeleton -->
+    <div id="cp-loading" style="padding:32px 32px 0;">
+      <div style="height:200px;background:var(--bg-elevated);border-radius:var(--radius-lg);margin-bottom:24px;animation:cpShimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-surface) 50%,var(--bg-elevated) 75%);"></div>
+      <div style="display:flex;gap:24px;">
+        <div style="flex:1;display:flex;flex-direction:column;gap:16px;">
+          <div style="height:28px;background:var(--bg-elevated);border-radius:6px;width:55%;animation:cpShimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-surface) 50%,var(--bg-elevated) 75%);"></div>
+          <div style="height:16px;background:var(--bg-elevated);border-radius:6px;width:35%;animation:cpShimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-surface) 50%,var(--bg-elevated) 75%);"></div>
+          <div style="height:16px;background:var(--bg-elevated);border-radius:6px;width:80%;animation:cpShimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-surface) 50%,var(--bg-elevated) 75%);"></div>
+        </div>
+        <div style="width:260px;height:220px;background:var(--bg-elevated);border-radius:var(--radius-lg);animation:cpShimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-surface) 50%,var(--bg-elevated) 75%);flex-shrink:0;"></div>
+      </div>
+    </div>
+
+    <!-- Actual profile content (hidden until loaded) -->
+    <div id="cp-content" style="display:none;">
+
+      <!-- ── HERO SECTION ── -->
+      <div class="cp-hero" id="cp-hero">
+        <div class="cp-cover" id="cp-cover"></div>
+
+        <div class="cp-hero-footer">
+          <div class="cp-hero-left">
+            <div class="cp-logo-wrap">
+              <div class="cp-logo-circle" id="cp-logo-el"></div>
+              <div class="cp-verified-badge" id="cp-verified-badge" style="display:none;">
+                <i data-lucide="shield-check"></i>
+              </div>
+            </div>
+            <div class="cp-hero-badges" id="cp-hero-badges"></div>
+          </div>
+          <div class="cp-hero-actions-top" id="cp-hero-actions-top"></div>
+        </div>
+      </div>
+
+      <!-- ── PROFILE BODY ── -->
+      <div class="cp-body">
+
+        <!-- ── LEFT COLUMN ── -->
+        <div class="cp-body-left">
+
+          <!-- Name & meta block -->
+          <div class="cp-name-block">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 class="cp-name" id="cp-name">—</h1>
+                <div class="cp-meta-line" id="cp-meta-line"></div>
+              </div>
+            </div>
+            <div class="cp-inline-stats" id="cp-inline-stats"></div>
+          </div>
+
+          <!-- About section -->
+          <div class="cp-section" id="cp-about-section">
+            <div class="cp-section-title">
+              <i data-lucide="building-2"></i> About
+            </div>
+            <p class="cp-description" id="cp-description"></p>
+          </div>
+
+          <!-- Open Jobs section -->
+          <div class="cp-section" id="cp-jobs-section">
+            <div class="cp-section-title" style="margin-bottom:18px;">
+              <i data-lucide="briefcase"></i> Open Positions
+              <span class="cp-jobs-count" id="cp-jobs-count"></span>
+            </div>
+            <div id="cp-jobs-list"></div>
+          </div>
+
+        </div><!-- /cp-body-left -->
+
+        <!-- ── RIGHT STICKY SIDEBAR ── -->
+        <aside class="cp-sidebar-right">
+          <div class="cp-sidebar-card" id="cp-sidebar-card">
+
+            <!-- CTA buttons -->
+            <div class="cp-cta-stack">
+              <button class="btn btn-primary btn-full" id="cp-btn-message" style="margin-bottom:10px;">
+                <i data-lucide="message-circle"></i> Send Message
+              </button>
+              <button class="btn btn-gold btn-full" id="cp-btn-view-jobs">
+                <i data-lucide="briefcase"></i> View Open Jobs
+              </button>
+            </div>
+
+            <div class="cp-sidebar-divider"></div>
+
+            <!-- Hire stats -->
+            <div class="cp-sidebar-section-label">Hiring Stats</div>
+            <div class="cp-mini-stats" id="cp-mini-stats"></div>
+
+            <div class="cp-sidebar-divider"></div>
+
+            <!-- Member since -->
+            <div class="cp-mini-stats" id="cp-member-since"></div>
+
+          </div>
+        </aside>
+
+      </div><!-- /cp-body -->
+    </div><!-- /cp-content -->
+
+    <!-- ── STICKY MOBILE ACTION BAR ── -->
+    <div class="cp-action-bar" id="cp-action-bar" style="display:none;">
+      <button class="btn btn-secondary" id="cp-mobile-message">
+        <i data-lucide="message-circle"></i> Message
+      </button>
+      <button class="btn btn-gold" style="flex:1;" id="cp-mobile-jobs">
+        <i data-lucide="briefcase"></i> View Jobs
+      </button>
+    </div>
+
+  </main>
+
+</div><!-- /page-layout -->
+
+<!-- ════════════════════════════════ STYLES ════════════════════════════════ -->
+<style>
+/* ── Hero ── */
+.cp-hero {
+  position: relative;
+  margin-bottom: 0;
+}
+.cp-cover {
+  height: 200px;
+  background: linear-gradient(135deg, #111B2E 0%, #0E1827 40%, #0E1117 100%);
+  position: relative;
+  overflow: hidden;
+}
+.cp-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 80% at 15% 50%, rgba(61,127,255,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 85% 25%, rgba(201,168,76,0.05) 0%, transparent 55%);
+}
+.cp-cover::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 80px;
+  background: linear-gradient(to bottom, transparent, rgba(14,17,23,0.65));
+}
+.cp-hero-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 32px 0;
+  margin-top: -58px;
+  position: relative;
+  z-index: 2;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.cp-hero-left {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+/* Logo circle */
+.cp-logo-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.cp-logo-circle {
+  width: 116px;
+  height: 116px;
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  border: 4px solid var(--bg-base);
+  box-shadow: 0 0 0 3px rgba(61,127,255,0.35), 0 8px 32px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  color: #3D7FFF;
+  overflow: hidden;
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+.cp-logo-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cp-verified-badge {
+  position: absolute;
+  bottom: 2px;
+  right: -4px;
+  width: 28px;
+  height: 28px;
+  background: #22C55E;
+  border: 2px solid var(--bg-base);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.cp-verified-badge svg { width: 14px; height: 14px; }
+
+.cp-hero-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+.cp-payment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(135deg, rgba(34,197,94,0.15), rgba(34,197,94,0.06));
+  border: 1px solid rgba(34,197,94,0.35);
+  border-radius: 9999px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #22C55E;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.cp-payment-badge svg { width: 12px; height: 12px; }
+.cp-industry-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(61,127,255,0.1);
+  border: 1px solid rgba(61,127,255,0.25);
+  border-radius: 9999px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #3D7FFF;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cp-hero-actions-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+/* ── Body ── */
+.cp-body {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 28px;
+  padding: 28px 32px 80px;
+  align-items: start;
+}
+.cp-body-left { min-width: 0; }
+
+/* Name block */
+.cp-name-block {
+  margin-bottom: 24px;
+}
+.cp-name {
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+.cp-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.cp-meta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #3D7FFF;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.12s;
+}
+.cp-meta-link:hover { color: #5B94FF; }
+.cp-meta-link svg { width: 12px; height: 12px; }
+
+.cp-inline-stats {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.cp-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.cp-stat-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.cp-stat--gold .cp-stat-value { color: var(--gold); }
+.cp-stat-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-mid);
+  flex-shrink: 0;
+}
+
+/* Section */
+.cp-section {
+  margin-bottom: 32px;
+}
+.cp-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.cp-section-title svg { width: 15px; height: 15px; }
+.cp-description {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+/* Jobs count pill */
+.cp-jobs-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(61,127,255,0.12);
+  border: 1px solid rgba(61,127,255,0.25);
+  color: #3D7FFF;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  border-radius: 9999px;
+  padding: 1px 8px;
+  min-width: 22px;
+  margin-left: 6px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Job card */
+.cp-job-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 14px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+  cursor: pointer;
+}
+.cp-job-card:hover {
+  border-color: rgba(61,127,255,0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+.cp-job-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.cp-job-card__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+.cp-job-card__budget {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.cp-job-card__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.cp-job-card__skill {
+  display: inline-block;
+  background: rgba(61,127,255,0.08);
+  border: 1px solid rgba(61,127,255,0.2);
+  border-radius: 9999px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #3D7FFF;
+}
+.cp-job-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cp-job-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.cp-job-card__meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cp-job-card__meta-item svg { width: 13px; height: 13px; }
+.cp-jobs-empty {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  border: 1px dashed var(--border-dim);
+  border-radius: var(--radius-lg);
+}
+.cp-jobs-empty svg { width: 36px; height: 36px; opacity: 0.25; margin: 0 auto 10px; display: block; }
+.cp-jobs-empty p { font-size: 14px; }
+
+/* ── Right sidebar ── */
+.cp-sidebar-right {
+  position: sticky;
+  top: 88px;
+}
+.cp-sidebar-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+}
+.cp-cta-stack {}
+.cp-sidebar-divider {
+  border: none;
+  border-top: 1px solid var(--border-dim);
+  margin: 18px 0;
+}
+.cp-sidebar-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.cp-mini-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cp-mini-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.cp-mini-stat__label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+}
+.cp-mini-stat__label svg { width: 14px; height: 14px; }
+.cp-mini-stat__value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.cp-mini-stat__value--gold { color: var(--gold); }
+
+/* ── Mobile action bar ── */
+.cp-action-bar {
+  position: fixed;
+  bottom: 0; left: 240px; right: 0;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-dim);
+  padding: 12px 24px;
+  display: flex;
+  gap: 10px;
+  z-index: 200;
+  backdrop-filter: blur(8px);
+}
+
+/* Shimmer */
+@keyframes cpShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Page enter */
+.cp-main.page-enter { animation: cpFadeSlide 0.3s ease; }
+@keyframes cpFadeSlide {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .cp-body { grid-template-columns: 1fr; }
+  .cp-sidebar-right { display: none; }
+  .cp-action-bar { display: flex !important; left: 0; }
+  .cp-hero-footer { padding: 0 20px 0; }
+  .cp-body { padding: 20px 20px 100px; }
+  .cp-cover { height: 140px; }
+  .cp-logo-circle { width: 84px; height: 84px; font-size: 24px; border-radius: 12px; }
+  .cp-hero-footer { margin-top: -42px; }
+  .cp-name { font-size: 24px; }
+}
+</style>
+
+<!-- ════════════════════════════════ SCRIPT ════════════════════════════════ -->
+<script>
+(async function initClientProfile() {
+  'use strict';
+
+  // ── 1. Inject shell components ────────────────────────────
+  async function injectComponent(slotId, filePath) {
+    try {
+      const res = await fetch(filePath);
+      if (!res.ok) return;
+      const slot = document.getElementById(slotId);
+      if (slot) slot.outerHTML = await res.text();
+    } catch (e) {
+      console.warn('[ClientProfile] Component inject failed:', filePath, e);
+    }
+  }
+
+  await injectComponent('navbar-slot', 'pages/components/navbar.html');
+
+  const user = getCurrentUser();
+  if (user) {
+    const sidebarMap = {
+      expert: 'pages/components/sidebar-expert.html',
+      client: 'pages/components/sidebar-client.html',
+      admin:  'pages/components/sidebar-admin.html',
+    };
+    const sidebarFile = sidebarMap[user.role];
+    if (sidebarFile) await injectComponent('sidebar-slot', sidebarFile);
+  }
+
+  lucide.createIcons();
+
+  // ── 2. Determine which client to load ─────────────────────
+  const clientId = getRouteParam('id') || 'u5';
+
+  let client   = null;
+  let clientUser = null;
+
+  client     = await dbGet('clients', clientId);
+  clientUser = await dbGet('users', clientId);
+
+  if (!client) {
+    // fallback to u5
+    client     = await dbGet('clients', 'u5');
+    clientUser = await dbGet('users', 'u5');
+  }
+
+  if (!client) {
+    document.getElementById('cp-loading').innerHTML = `
+      <div style="padding:80px 32px;text-align:center;color:var(--text-muted);">
+        <p style="font-size:16px;">Company not found.</p>
+      </div>`;
+    return;
+  }
+
+  // ── 3. Load jobs for this client ──────────────────────────
+  const allJobs  = await dbGetByIndex('jobs', 'clientId', client.userId);
+  const openJobs = allJobs.filter(j => j.status === 'published' || j.status === 'open');
+
+  // ── 4. Render ──────────────────────────────────────────────
+  renderClientProfile(client, clientUser, openJobs);
+
+  // ── 5. Wire buttons ────────────────────────────────────────
+  function wireButtons() {
+    const scrollToJobs = () => {
+      const jobsSection = document.getElementById('cp-jobs-section');
+      if (jobsSection) jobsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const messageHandler = () => {
+      if (user) {
+        navigate('#/messages/' + client.userId);
+      } else {
+        showToast('Sign in to message this company.', 'info');
+      }
+    };
+
+    document.getElementById('cp-btn-message')?.addEventListener('click', messageHandler);
+    document.getElementById('cp-btn-view-jobs')?.addEventListener('click', scrollToJobs);
+    document.getElementById('cp-mobile-message')?.addEventListener('click', messageHandler);
+    document.getElementById('cp-mobile-jobs')?.addEventListener('click', scrollToJobs);
+  }
+
+  // ── Render ─────────────────────────────────────────────────
+  function renderClientProfile(c, cUser, jobs) {
+
+    // Company name for page title
+    document.title = `${c.companyName} — Humiint`;
+
+    // Logo / initials
+    const logoEl = document.getElementById('cp-logo-el');
+    if (logoEl) {
+      if (c.companyLogoUrl) {
+        logoEl.innerHTML = `<img src="${c.companyLogoUrl}" alt="${escHtml(c.companyName)}" />`;
+      } else {
+        logoEl.textContent = cpInitials(c.companyName);
+      }
+    }
+
+    // Payment verified badge
+    if (c.isPaymentVerified) {
+      const badge = document.getElementById('cp-verified-badge');
+      if (badge) badge.style.display = 'flex';
+    }
+
+    // Hero badges
+    const badgesEl = document.getElementById('cp-hero-badges');
+    if (badgesEl) {
+      let html = '';
+      if (c.isPaymentVerified) {
+        html += `<div class="cp-payment-badge"><i data-lucide="shield-check"></i> Payment Verified</div>`;
+      }
+      if (c.industry) {
+        html += `<div class="cp-industry-tag">${escHtml(c.industry)}</div>`;
+      }
+      badgesEl.innerHTML = html;
+    }
+
+    // Website link in hero actions
+    const actionsTop = document.getElementById('cp-hero-actions-top');
+    if (actionsTop && c.website) {
+      actionsTop.innerHTML = `
+        <a class="btn btn-ghost btn-sm" href="https://${c.website}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+          <i data-lucide="external-link"></i> ${escHtml(c.website)}
+        </a>
+      `;
+    }
+
+    // Company name
+    const nameEl = document.getElementById('cp-name');
+    if (nameEl) nameEl.textContent = c.companyName;
+
+    // Meta line (industry · size · website)
+    const metaEl = document.getElementById('cp-meta-line');
+    if (metaEl) {
+      const parts = [];
+      if (c.industry) parts.push(`<span>${escHtml(c.industry)}</span>`);
+      if (c.companySize) parts.push(`<span>${escHtml(c.companySize)} employees</span>`);
+      if (c.website) {
+        parts.push(`<a class="cp-meta-link" href="https://${c.website}" target="_blank" rel="noopener noreferrer"><i data-lucide="globe"></i>${escHtml(c.website)}</a>`);
+      }
+      metaEl.innerHTML = parts.join('<span style="color:var(--border-mid);margin:0 2px;">·</span>');
+    }
+
+    // Inline stats
+    const statsEl = document.getElementById('cp-inline-stats');
+    if (statsEl) {
+      const ratingStars = c.ratingAvg ? renderStars(c.ratingAvg) : '';
+      statsEl.innerHTML = `
+        ${c.totalHires > 0 ? `
+          <div class="cp-stat">
+            <i data-lucide="users" style="width:14px;height:14px;"></i>
+            <span class="cp-stat-value">${c.totalHires}</span>
+            <span>total hires</span>
+          </div>
+          <div class="cp-stat-sep"></div>` : ''}
+        ${c.ratingAvg > 0 ? `
+          <div class="cp-stat cp-stat--gold">
+            ${ratingStars}
+            <span class="cp-stat-value" style="margin-left:4px;">${c.ratingAvg.toFixed(1)}</span>
+            <span>avg rating</span>
+          </div>
+          <div class="cp-stat-sep"></div>` : ''}
+        ${c.companySize ? `
+          <div class="cp-stat">
+            <i data-lucide="building-2" style="width:14px;height:14px;"></i>
+            <span class="cp-stat-value">${escHtml(c.companySize)}</span>
+            <span>employees</span>
+          </div>` : ''}
+      `;
+    }
+
+    // Description
+    const descEl = document.getElementById('cp-description');
+    if (descEl) {
+      descEl.textContent = c.description || 'No description provided.';
+    }
+
+    // Jobs section
+    const jobsSection = document.getElementById('cp-jobs-section');
+    const jobsList    = document.getElementById('cp-jobs-list');
+    const jobsCount   = document.getElementById('cp-jobs-count');
+
+    if (jobsCount) jobsCount.textContent = jobs.length;
+
+    if (jobsList) {
+      if (jobs.length > 0) {
+        jobsList.innerHTML = jobs.map(j => renderJobCard(j)).join('');
+      } else {
+        jobsList.innerHTML = `
+          <div class="cp-jobs-empty">
+            <i data-lucide="briefcase"></i>
+            <p>No open positions right now.</p>
+          </div>
+        `;
+      }
+    }
+
+    // Right sidebar: hire stats
+    const miniStatsEl = document.getElementById('cp-mini-stats');
+    if (miniStatsEl) {
+      const stats = [
+        { icon: 'users',       label: 'Total Hires',        value: c.totalHires != null ? String(c.totalHires) : '—' },
+        { icon: 'star',        label: 'Avg Expert Rating',  value: c.ratingAvg > 0 ? c.ratingAvg.toFixed(1) + ' / 5' : '—', gold: true },
+        { icon: 'building-2',  label: 'Company Size',       value: c.companySize || '—' },
+        { icon: 'layers',      label: 'Industry',           value: c.industry || '—' },
+      ];
+      miniStatsEl.innerHTML = stats.map(s => `
+        <div class="cp-mini-stat">
+          <span class="cp-mini-stat__label">
+            <i data-lucide="${s.icon}"></i>
+            ${s.label}
+          </span>
+          <span class="cp-mini-stat__value${s.gold ? ' cp-mini-stat__value--gold' : ''}">${escHtml(s.value)}</span>
+        </div>
+      `).join('');
+    }
+
+    // Member since
+    const memberEl = document.getElementById('cp-member-since');
+    if (memberEl) {
+      const since = cUser?.createdAt ? formatDate(cUser.createdAt) : '—';
+      memberEl.innerHTML = `
+        <div class="cp-mini-stat">
+          <span class="cp-mini-stat__label">
+            <i data-lucide="calendar"></i>
+            Member Since
+          </span>
+          <span class="cp-mini-stat__value">${since}</span>
+        </div>
+      `;
+    }
+
+    // Show mobile action bar
+    const actionBar = document.getElementById('cp-action-bar');
+    if (actionBar) actionBar.style.display = 'flex';
+
+    // Hide loading, show content
+    document.getElementById('cp-loading').style.display = 'none';
+    document.getElementById('cp-content').style.display = 'block';
+
+    // Re-run Lucide on injected content
+    lucide.createIcons();
+
+    wireButtons();
+
+    // Wire job card clicks
+    document.querySelectorAll('.cp-job-card[data-job-id]').forEach(card => {
+      card.addEventListener('click', () => {
+        navigate('#/expert/job/' + card.dataset.jobId);
+      });
+    });
+  }
+
+  // ── Job card renderer ──────────────────────────────────────
+  function renderJobCard(job) {
+    const budgetText = job.budgetType === 'fixed'
+      ? formatUSD(job.budgetAmount)
+      : `${formatUSD(job.hourlyRateMin)}–${formatUSD(job.hourlyRateMax)}/hr`;
+
+    const skillTags = (job.requiredSkills || []).slice(0, 5).map(s =>
+      `<span class="cp-job-card__skill">${escHtml(s)}</span>`
+    ).join('');
+
+    const durationLabel = { short: '< 1 month', medium: '1–3 months', long: '3+ months' }[job.duration] || job.duration || '—';
+
+    return `
+      <div class="cp-job-card" data-job-id="${job.id}" role="button" tabindex="0">
+        <div class="cp-job-card__header">
+          <div class="cp-job-card__title">${escHtml(job.title)}</div>
+          <div class="cp-job-card__budget">${budgetText}</div>
+        </div>
+        ${skillTags ? `<div class="cp-job-card__skills">${skillTags}</div>` : ''}
+        <div class="cp-job-card__footer">
+          <div class="cp-job-card__meta">
+            <span class="cp-job-card__meta-item">
+              <i data-lucide="clock"></i>
+              ${durationLabel}
+            </span>
+            ${job.applicantCount ? `
+              <span class="cp-job-card__meta-item">
+                <i data-lucide="users"></i>
+                ${job.applicantCount} applicants
+              </span>` : ''}
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();navigate('#/expert/job/${job.id}')">
+            <i data-lucide="arrow-right"></i> Apply
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ── Helpers ────────────────────────────────────────────────
+  function cpInitials(name) {
+    if (!name) return '?';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function renderStars(rating) {
+    const full  = Math.floor(rating);
+    const half  = rating % 1 >= 0.5 ? 1 : 0;
+    let html = '';
+    for (let i = 0; i < full; i++) html += `<span style="color:var(--gold);font-size:14px;">★</span>`;
+    if (half) html += `<span style="color:var(--gold);font-size:14px;opacity:0.6;">★</span>`;
+    return html;
+  }
+
+  function formatDate(isoStr) {
+    if (!isoStr) return '—';
+    try {
+      const d = new Date(isoStr);
+      return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    } catch (e) {
+      return '—';
+    }
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+})();
+</script>

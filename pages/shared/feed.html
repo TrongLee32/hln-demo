@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Feed — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/app.css" />
+  <script src="../../assets/js/lucide.min.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/state.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/db/index.js" defer></script>
+</head>
+<body>
+
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-area">
+    <div id="navbar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">Social Feed</h1>
+          <p class="page-header__sub">Curated insights, milestones, and updates from your network.</p>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <div class="card mb-6" style="padding: 20px;">
+        <div class="flex gap-3 mb-3">
+          <div class="avatar" id="feed-composer-avatar" style="width:40px;height:40px;"></div>
+          <textarea class="form-input" id="feed-composer-text" placeholder="Share an insight, milestone, or announcement..." rows="2" style="resize:none;"></textarea>
+        </div>
+        <div class="flex items-center justify-between">
+          <select class="form-select" id="feed-composer-type" style="width:200px;">
+            <option value="" disabled selected>Select Category</option>
+            <option value="Insight">Insight</option>
+            <option value="Milestone">Milestone</option>
+            <option value="Announcement">Announcement</option>
+            <option value="Question">Question</option>
+          </select>
+          <button class="btn btn-primary" onclick="window.feedCreatePost()">Post</button>
+        </div>
+      </div>
+
+      <!-- Feed Container -->
+      <div id="feed-container" class="flex-col gap-4">
+        <!-- Posts will be injected here via JS -->
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+.post-card {
+  padding: 24px;
+}
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.post-author-info h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.post-author-info p { margin: 2px 0 0; font-size: 13px; color: var(--text-secondary); }
+.post-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.post-content {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+.post-actions {
+  display: flex;
+  gap: 16px;
+  border-top: 1px solid var(--border-dim);
+  padding-top: 12px;
+}
+.post-action-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+.post-action-btn:hover { color: var(--cta); }
+.post-action-btn.liked { color: var(--cta); font-weight: 600; }
+.post-action-btn svg { width: 18px; height: 18px; }
+</style>
+
+<script>
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  const user = getCurrentUser();
+  
+  // Layout logic
+  const sidebarFile = user.role === 'expert'
+    ? 'pages/components/sidebar-expert.html'
+    : user.role === 'client'
+    ? 'pages/components/sidebar-client.html'
+    : 'pages/components/sidebar-admin.html';
+
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch(sidebarFile).then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+
+  // Feed initialization logic
+  const avatarEl = document.getElementById('feed-composer-avatar');
+  if (avatarEl) {
+    avatarEl.textContent = user.initials || user.email.substring(0,2).toUpperCase();
+  }
+
+  await loadFeed();
+};
+
+async function loadFeed() {
+  const container = document.getElementById('feed-container');
+  if (!container) return;
+
+  try {
+    const posts = await dbGetAll('posts');
+    const sorted = posts.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+    
+    // Fetch users mapping
+    const users = await dbGetAll('users');
+    const experts = await dbGetAll('experts');
+    const userMap = {};
+    for (const u of users) {
+      let displayName = u.email;
+      let title = u.role;
+      if (u.role === 'expert') {
+        const profile = experts.find(e => e.userId === u.id);
+        if (profile) { displayName = profile.displayName; title = profile.title; }
+      }
+      userMap[u.id] = { displayName, title, initials: displayName.substring(0,2).toUpperCase() };
+    }
+
+    if (sorted.length === 0) {
+      container.innerHTML = `<div class="empty-state">No posts yet framework to show in feed.</div>`;
+      return;
+    }
+
+    // Pre-load reactions and comments counts
+    const allReactions = await dbGetAll('reactions').catch(() => []);
+    const allComments  = await dbGetAll('comments').catch(() => []);
+    const me = getCurrentUser();
+
+    container.innerHTML = sorted.map(post => {
+      const author = userMap[post.authorId] || { displayName: 'Unknown', title: '', initials: '?' };
+      const likeCount = allReactions.filter(r => r.postId === post.id && r.type === 'like').length;
+      const commentCount = allComments.filter(c => c.postId === post.id).length;
+      const myLike = allReactions.find(r => r.postId === post.id && r.type === 'like' && r.userId === me.id);
+      return `
+        <div class="card post-card" id="post-${post.id}">
+          <div class="post-header">
+            <div class="post-author" style="cursor:pointer;" onclick="navigate('#/social/profile/${post.authorId}')">
+              <div class="avatar" style="width:44px;height:44px;">${author.initials}</div>
+              <div class="post-author-info">
+                <h3>${author.displayName}</h3>
+                <p>${author.title}</p>
+                <p style="font-size:11px; margin-top:2px; color: var(--text-muted);">${new Date(post.createdAt).toLocaleDateString()}</p>
+              </div>
+            </div>
+            <div class="post-meta">
+              <span class="badge ${post.type === 'Milestone' ? 'badge-gold' : 'badge-blue'}">${post.type}</span>
+              ${post.aiScore ? `<span class="badge" title="AI Relevance Score"><i data-lucide="zap" style="width:10px;height:10px;margin-right:4px;"></i>${post.aiScore}% Match</span>` : ''}
+            </div>
+          </div>
+          <div class="post-content">${escapeHtml(post.content)}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;display:flex;gap:14px;">
+            <span id="like-count-${post.id}">${likeCount} likes</span>
+            <span>${commentCount} comments</span>
+          </div>
+          <div class="post-actions">
+            <button class="post-action-btn ${myLike ? 'liked' : ''}" id="like-btn-${post.id}" onclick="toggleLike('${post.id}')">
+              <i data-lucide="thumbs-up"></i> <span id="like-label-${post.id}">${myLike ? 'Liked' : 'Like'}</span>
+            </button>
+            <button class="post-action-btn" onclick="toggleComments('${post.id}')">
+              <i data-lucide="message-square"></i> Comment
+            </button>
+            <button class="post-action-btn" style="margin-left:auto" onclick="sharePost('${post.id}')">
+              <i data-lucide="share-2"></i> Share
+            </button>
+          </div>
+          <div class="comments-section" id="comments-${post.id}" style="display:none;border-top:1px solid var(--border-dim);margin-top:12px;padding-top:12px;">
+            <div id="comments-list-${post.id}" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;"></div>
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <div class="avatar" style="width:32px;height:32px;flex-shrink:0;">${me.initials || me.email.substring(0,2).toUpperCase()}</div>
+              <div style="flex:1;display:flex;gap:8px;">
+                <input type="text" id="comment-input-${post.id}" class="form-control" style="flex:1;font-size:13px;" placeholder="Write a comment…" onkeydown="if(event.key==='Enter')submitComment('${post.id}')">
+                <button class="btn btn-secondary btn-sm" onclick="submitComment('${post.id}')">Post</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+  } catch (err) {
+    console.error('Feed load error', err);
+    container.innerHTML = `<div class="text-danger">Failed to load feed. Check DB version.</div>`;
+  }
+}
+
+window.feedCreatePost = async function() {
+  const textEl = document.getElementById('feed-composer-text');
+  const typeEl = document.getElementById('feed-composer-type');
+  const content = textEl.value.trim();
+  const type = typeEl.value;
+
+  if (!content) return showToast('Please enter some text.', 'error');
+  if (!type) return showToast('Please select a category.', 'error');
+
+  const user = getCurrentUser();
+  const post = {
+    id: 'p' + Date.now(),
+    authorId: user.id,
+    type,
+    content,
+    media: [],
+    aiScore: 99,
+    createdAt: new Date().toISOString()
+  };
+
+  try {
+    await dbPut('posts', post);
+    showToast('Post created successfully!', 'success');
+    textEl.value = '';
+    typeEl.value = '';
+    await loadFeed();
+  } catch (err) {
+    showToast('Failed to create post.', 'error');
+    console.error(err);
+  }
+};
+async function toggleLike(postId) {
+  const me = getCurrentUser();
+  const reactions = await dbGetAll('reactions').catch(() => []);
+  const existing = reactions.find(r => r.postId === postId && r.type === 'like' && r.userId === me.id);
+  if (existing) {
+    await dbDelete('reactions', existing.id).catch(() => {});
+  } else {
+    await dbPut('reactions', { id: 'r' + Date.now(), postId, userId: me.id, type: 'like', createdAt: new Date().toISOString() });
+  }
+  // Update UI immediately
+  const allR = await dbGetAll('reactions').catch(() => []);
+  const count = allR.filter(r => r.postId === postId && r.type === 'like').length;
+  const myNew = allR.find(r => r.postId === postId && r.type === 'like' && r.userId === me.id);
+  const countEl = document.getElementById('like-count-' + postId);
+  const labelEl = document.getElementById('like-label-' + postId);
+  const btnEl   = document.getElementById('like-btn-' + postId);
+  if (countEl) countEl.textContent = count + ' likes';
+  if (labelEl) labelEl.textContent = myNew ? 'Liked' : 'Like';
+  if (btnEl)   btnEl.classList.toggle('liked', !!myNew);
+}
+
+async function toggleComments(postId) {
+  const section = document.getElementById('comments-' + postId);
+  if (!section) return;
+  const isOpen = section.style.display !== 'none';
+  if (isOpen) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  await loadComments(postId);
+  const inp = document.getElementById('comment-input-' + postId);
+  if (inp) inp.focus();
+}
+
+async function loadComments(postId) {
+  const listEl = document.getElementById('comments-list-' + postId);
+  if (!listEl) return;
+  const comments = await dbGetAll('comments').catch(() => []);
+  const users    = await dbGetAll('users').catch(() => []);
+  const experts  = await dbGetAll('experts').catch(() => []);
+  const postComments = comments.filter(c => c.postId === postId).sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
+  if (!postComments.length) {
+    listEl.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:4px 0;">No comments yet. Be the first!</div>';
+    return;
+  }
+  listEl.innerHTML = postComments.map(c => {
+    const u = users.find(u => u.id === c.authorId);
+    let name = u ? (u.name || u.email) : 'User';
+    const ex = u ? experts.find(e => e.userId === u.id) : null;
+    if (ex) name = ex.displayName || name;
+    const initials = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    return `<div style="display:flex;gap:10px;">
+      <div class="avatar" style="width:30px;height:30px;font-size:11px;flex-shrink:0;">${initials}</div>
+      <div style="background:var(--bg-elevated);border-radius:var(--radius-md);padding:8px 12px;flex:1;">
+        <div style="font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:3px;">${escapeHtml(name)}</div>
+        <div style="font-size:13px;color:var(--text-secondary);">${escapeHtml(c.content || c.text || '')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function submitComment(postId) {
+  const inp = document.getElementById('comment-input-' + postId);
+  if (!inp) return;
+  const text = inp.value.trim();
+  if (!text) return;
+  const me = getCurrentUser();
+  await dbPut('comments', {
+    id: 'cm' + Date.now(),
+    postId,
+    authorId: me.id,
+    content: text,
+    createdAt: new Date().toISOString(),
+  });
+  inp.value = '';
+  await loadComments(postId);
+}
+
+function sharePost(postId) {
+  const url = window.location.href.split('#')[0] + '#/social/feed';
+  navigator.clipboard?.writeText(url).then(() => showToast('Post link copied!', 'success'))
+    .catch(() => showToast('Share link: ' + url, 'info', 4000));
+}
+
+function escapeHtml(str) { return String(str).replace(/[&<>'"]/g, match => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[match])); }
+</script>
+</body>
+</html>

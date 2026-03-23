@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Courses — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .page-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-6);
+    }
+    /* Stats */
+    .course-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    /* Tabs */
+    .filter-tabs {
+      display: flex; gap: 4px;
+      background: var(--bg-elevated); border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md); padding: 4px;
+      width: fit-content; margin-bottom: var(--space-5);
+    }
+    .filter-tab {
+      padding: 7px 18px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      border: none; background: none; color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .filter-tab:hover { color: var(--text-primary); }
+    .filter-tab.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+    /* Course grid */
+    .course-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+    }
+    .course-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color var(--transition-base), transform var(--transition-fast), box-shadow var(--transition-base);
+    }
+    .course-card:hover {
+      border-color: var(--border-mid);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    }
+    .course-thumb {
+      height: 160px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .course-thumb--brain   { background: linear-gradient(135deg, #1a1f3a 0%, #2d1f5e 100%); }
+    .course-thumb--cpu     { background: linear-gradient(135deg, #0f2a1a 0%, #1a4a2e 100%); }
+    .course-thumb--book    { background: linear-gradient(135deg, #2a1a0f 0%, #4a2e1a 100%); }
+    .course-thumb--chart   { background: linear-gradient(135deg, #0f1f3a 0%, #1a3a5e 100%); }
+    .course-thumb__icon { color: rgba(255,255,255,0.15); }
+    .course-thumb__badge {
+      position: absolute; top: 12px; left: 12px;
+      font-size: 11px; font-weight: 600; padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+    .badge-published { background: var(--success-dim); color: var(--success); border: 1px solid rgba(34,197,94,0.3); }
+    .badge-draft     { background: var(--warning-dim); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+    .badge-archived  { background: rgba(74,85,104,0.3); color: var(--text-muted); border: 1px solid rgba(74,85,104,0.3); }
+    .course-body { padding: var(--space-5); }
+    .course-body__title { font-weight: 600; font-size: 16px; margin-bottom: var(--space-2); line-height: 1.4; }
+    .course-body__desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: var(--space-3); }
+    .course-meta-row { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); flex-wrap: wrap; }
+    .level-badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+    .level-beginner     { background: var(--success-dim); color: var(--success); }
+    .level-intermediate { background: var(--cta-dim); color: var(--cta); }
+    .level-advanced     { background: var(--warning-dim); color: var(--warning); }
+    .course-duration { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .rating-row {
+      display: flex; align-items: center; gap: var(--space-4);
+      margin-bottom: var(--space-3); font-size: 13px; color: var(--text-secondary);
+    }
+    .rating-stars { color: var(--gold); font-size: 14px; }
+    .rating-val { font-family: var(--font-mono); font-weight: 500; color: var(--text-primary); }
+    .price-tag { font-family: var(--font-mono); font-size: 18px; color: var(--gold); font-weight: 500; }
+    .course-footer {
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--border-dim);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--space-3);
+      background: var(--bg-elevated);
+    }
+    .revenue-tag { font-size: 13px; color: var(--text-secondary); }
+    .revenue-val { font-family: var(--font-mono); font-size: 15px; color: var(--success); font-weight: 500; }
+    .card-actions { display: flex; gap: var(--space-2); }
+    .empty-state__icon { margin: 0 auto var(--space-4); opacity: 0.4; }
+    .empty-state__desc { font-size: 14px; max-width: 320px; margin: 0 auto var(--space-5); }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <!-- Page Header -->
+    <div class="page-top">
+      <div>
+        <div class="page-header__eyebrow">Expert Portal</div>
+        <h1 class="page-header__title" style="margin-bottom:0;">Courses</h1>
+      </div>
+      <button class="btn btn-primary" onclick="navigate('#/expert/course-create')">
+        <i data-lucide="plus" style="width:16px;height:16px;"></i>
+        Create New Course
+      </button>
+    </div>
+
+    <!-- Primary tab bar -->
+    <div style="display:flex;gap:4px;background:var(--bg-elevated);border:1px solid var(--border-dim);border-radius:var(--radius-md);padding:4px;width:fit-content;margin-bottom:var(--space-5);">
+      <button id="ptab-browse" style="padding:7px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text-secondary);" onclick="switchPrimaryTab('browse')">Browse All</button>
+      <button id="ptab-mine" style="padding:7px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;background:var(--bg-surface);color:var(--text-primary);box-shadow:var(--shadow-sm);" onclick="switchPrimaryTab('mine')">My Courses</button>
+    </div>
+
+    <!-- Browse All Tab -->
+    <div id="primary-tab-browse" style="display:none;">
+      <div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-4);">
+        <button class="filter-tab active" data-browse="all" onclick="filterBrowse('all')">All</button>
+        <button class="filter-tab" data-browse="saved" onclick="filterBrowse('saved')">Saved</button>
+        <button class="filter-tab" data-browse="in-progress" onclick="filterBrowse('in-progress')">In Progress</button>
+      </div>
+      <div class="course-grid" id="browse-grid">
+        <div class="empty-state" style="grid-column:1/-1;padding:var(--space-10);">
+          <div class="empty-state__icon"><i data-lucide="graduation-cap" style="width:48px;height:48px;"></i></div>
+          <div class="empty-state__title">No courses yet</div>
+          <div class="empty-state__desc">Courses published by other experts will appear here.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Courses Tab -->
+    <div id="primary-tab-mine">
+
+    <!-- Stats Row -->
+    <div class="course-stats" id="course-stats">
+      <div class="stat-card">
+        <div class="stat-card__glow" style="background:var(--cta);"></div>
+        <div class="stat-card__icon" style="background:var(--cta-dim);color:var(--cta);">
+          <i data-lucide="graduation-cap" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-card__value" id="stat-published">2</div>
+        <div class="stat-card__label">Published Courses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__glow" style="background:var(--success);"></div>
+        <div class="stat-card__icon" style="background:var(--success-dim);color:var(--success);">
+          <i data-lucide="users" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-card__value" id="stat-students">191</div>
+        <div class="stat-card__label">Total Students Enrolled</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(201,168,76,0.2);">
+        <div class="stat-card__glow" style="background:var(--gold);"></div>
+        <div class="stat-card__icon" style="background:var(--gold-dim);color:var(--gold);">
+          <i data-lucide="dollar-sign" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-card__value" style="color:var(--gold);" id="stat-revenue">$53,959</div>
+        <div class="stat-card__label">Revenue from Courses</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="filter-tabs" id="course-tabs">
+      <button class="filter-tab active" data-filter="all">All</button>
+      <button class="filter-tab" data-filter="published">Published</button>
+      <button class="filter-tab" data-filter="draft">Draft</button>
+      <button class="filter-tab" data-filter="archived">Archived</button>
+    </div>
+
+    <!-- Course Grid -->
+    <div class="course-grid" id="course-grid">
+      <!-- Populated by JS -->
+    </div>
+
+    </div><!-- end primary-tab-mine -->
+
+  </main>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+const MOCK_COURSES = [
+  {
+    id: 'cs1',
+    title: 'Applied AI for Business Leaders',
+    description: 'Learn to evaluate, implement and manage AI projects in your organization with real-world frameworks.',
+    level: 'Intermediate',
+    modules: 8, hours: 6,
+    students: 124, rating: 4.8,
+    price: 299, revenue: 23876,
+    status: 'published', icon: 'Brain'
+  },
+  {
+    id: 'cs2',
+    title: 'ML Pipeline Engineering',
+    description: 'Build production-grade machine learning pipelines from data ingestion to deployment.',
+    level: 'Advanced',
+    modules: 12, hours: 9,
+    students: 67, rating: 4.9,
+    price: 449, revenue: 30083,
+    status: 'published', icon: 'Cpu'
+  },
+  {
+    id: 'co5',
+    title: 'Applied NLP for Business Analysts',
+    description: 'Use natural language processing to extract insights from text data — without a PhD. Practical Python examples, no deep math.',
+    level: 'Intermediate',
+    modules: 7, hours: 5.5,
+    students: 0, rating: 0,
+    price: 249, revenue: 0,
+    status: 'draft', icon: 'MessageSquare'
+  },
+];
+
+let allCourses = [];
+let allPublishedCourses = [];
+let activeFilter = 'all';
+
+function switchPrimaryTab(tab) {
+  document.getElementById('primary-tab-browse').style.display = tab === 'browse' ? '' : 'none';
+  document.getElementById('primary-tab-mine').style.display = tab === 'mine' ? '' : 'none';
+  const browseBtn = document.getElementById('ptab-browse');
+  const mineBtn = document.getElementById('ptab-mine');
+  if (browseBtn && mineBtn) {
+    browseBtn.style.background = tab === 'browse' ? 'var(--bg-surface)' : 'none';
+    browseBtn.style.color = tab === 'browse' ? 'var(--text-primary)' : 'var(--text-secondary)';
+    browseBtn.style.boxShadow = tab === 'browse' ? 'var(--shadow-sm)' : 'none';
+    mineBtn.style.background = tab === 'mine' ? 'var(--bg-surface)' : 'none';
+    mineBtn.style.color = tab === 'mine' ? 'var(--text-primary)' : 'var(--text-secondary)';
+    mineBtn.style.boxShadow = tab === 'mine' ? 'var(--shadow-sm)' : 'none';
+  }
+  if (tab === 'browse') filterBrowse('all');
+}
+
+function filterBrowse(filter) {
+  document.querySelectorAll('[data-browse]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.browse === filter);
+  });
+  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+  const myId = user ? user.id : null;
+  const courses = allPublishedCourses.filter(c => c.expertId !== myId && c.authorId !== myId && c.createdBy !== myId);
+  const filtered = filter === 'saved'
+    ? courses.filter(c => c.savedBy && myId && c.savedBy.includes(myId))
+    : filter === 'in-progress'
+    ? courses.filter(c => c.enrollmentStatus === 'in-progress')
+    : courses;
+  const grid = document.getElementById('browse-grid');
+  if (!grid) return;
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;padding:var(--space-10);"><div class="empty-state__icon"><i data-lucide="graduation-cap" style="width:48px;height:48px;"></i></div><div class="empty-state__title">No courses found</div></div>';
+    if (window.lucide) lucide.createIcons({ nodes: [grid] });
+    return;
+  }
+  grid.innerHTML = filtered.map(c => {
+    const iconName = iconForCourse(c.icon);
+    const tc = thumbClass(c.icon);
+    const lvlCls = levelClass(c.level);
+    const price = c.isFree ? 'Free' : (typeof c.price === 'number' ? '$' + c.price : (c.price || '—'));
+    const students = getCourseStudents(c).toLocaleString();
+    const modules = getCourseModules(c);
+    const hours = getCourseHours(c);
+    const rating = getCourseRating(c);
+    return `
+    <div class="course-card">
+      <div class="course-thumb ${tc}">
+        <i data-lucide="${iconName}" class="course-thumb__icon" style="width:72px;height:72px;"></i>
+        ${statusBadge(c.status)}
+      </div>
+      <div class="course-body">
+        <h3 class="course-body__title">${c.title}</h3>
+        <p class="course-body__desc">${c.description || c.subtitle || ''}</p>
+        <div class="course-meta-row">
+          <span class="level-badge ${lvlCls}">${c.level || 'Beginner'}</span>
+          ${modules ? `<span class="course-duration"><i data-lucide="layers" style="width:13px;height:13px;"></i> ${modules} sections</span>` : ''}
+          ${hours ? `<span class="course-duration"><i data-lucide="clock" style="width:13px;height:13px;"></i> ${hours} hrs</span>` : ''}
+        </div>
+        <div class="rating-row">
+          <span class="rating-stars">${renderStarsHtml(rating)}</span>
+          <span class="rating-val">${(+rating).toFixed(1)}</span>
+          <span style="margin-left:auto;" class="price-tag">${price}</span>
+        </div>
+      </div>
+      <div class="course-footer">
+        <div><div class="revenue-tag">${students} enrolled</div></div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm" onclick="navigate('#/client/course/${c.id}')">
+            <i data-lucide="eye" style="width:13px;height:13px;"></i> View
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [grid] });
+}
+
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initExpertSidebar) initExpertSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+async function initPage() {
+  let myCourses = [];
+  try {
+    const user = window.getCurrentUser ? getCurrentUser() : null;
+    if (user && window.dbGetByIndex) {
+      myCourses = await dbGetByIndex('courses', 'expertId', user.id);
+    }
+  } catch(e) { myCourses = []; }
+
+  allCourses = myCourses.length ? myCourses : MOCK_COURSES;
+
+  // Load all published courses for Browse All tab
+  try {
+    const allFromDb = await dbGetAll('courses');
+    allPublishedCourses = allFromDb.filter(c => c.status === 'published');
+  } catch(e) {
+    allPublishedCourses = allCourses.filter(c => c.status === 'published');
+  }
+
+  updateStats(allCourses);
+  renderCourses(allCourses);
+  initTabs();
+}
+
+function updateStats(courses) {
+  const published = courses.filter(c => c.status === 'published');
+  const totalStudents = courses.reduce((s, c) => s + (c.students || c.enrolledCount || 0), 0);
+  const totalRevenue = courses.reduce((s, c) => s + (c.revenue || 0), 0);
+  const el = (id) => document.getElementById(id);
+  if (el('stat-published')) el('stat-published').textContent = published.length;
+  if (el('stat-students')) el('stat-students').textContent = totalStudents.toLocaleString();
+  if (el('stat-revenue')) el('stat-revenue').textContent = '$' + totalRevenue.toLocaleString();
+}
+
+function getCourseModules(c) {
+  if (c.modules) return c.modules;
+  return (c.sections || []).length;
+}
+function getCourseHours(c) {
+  if (c.hours) return c.hours;
+  var mins = (c.sections||[]).reduce(function(s,sec){
+    return s + (sec.lessons||[]).reduce(function(ss,l){return ss+(parseInt(l.durationMins)||0);},0);
+  },0);
+  return mins ? (Math.round(mins/6)/10) : 0;
+}
+function getCourseStudents(c) { return c.students || c.enrolledCount || 0; }
+function getCourseRating(c)   { return c.rating || c.ratingAvg || 0; }
+
+function initTabs() {
+  document.querySelectorAll('#course-tabs .filter-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#course-tabs .filter-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      const filtered = activeFilter === 'all' ? allCourses : allCourses.filter(c => c.status === activeFilter);
+      renderCourses(filtered);
+    });
+  });
+}
+
+function iconForCourse(icon) {
+  const icons = {
+    Brain: 'brain', Cpu: 'cpu', BookOpen: 'book-open', BarChart: 'bar-chart-2',
+    Target: 'target', Globe: 'globe', Code: 'code', Layers: 'layers'
+  };
+  return icons[icon] || 'graduation-cap';
+}
+
+function thumbClass(icon) {
+  const map = { Brain: 'brain', Cpu: 'cpu', BookOpen: 'book', BarChart: 'chart' };
+  return 'course-thumb--' + (map[icon] || 'book');
+}
+
+function levelClass(level) {
+  const map = { Beginner: 'level-beginner', Intermediate: 'level-intermediate', Advanced: 'level-advanced' };
+  return map[level] || 'level-beginner';
+}
+
+function statusBadge(status) {
+  const map = {
+    published: ['badge-published', 'Published'],
+    draft: ['badge-draft', 'Draft'],
+    archived: ['badge-archived', 'Archived'],
+  };
+  const [cls, label] = map[status] || map.draft;
+  return `<span class="course-thumb__badge ${cls}">${label}</span>`;
+}
+
+function renderStarsHtml(rating) {
+  let stars = '';
+  for (let i = 1; i <= 5; i++) {
+    if (i <= Math.floor(rating)) stars += '★';
+    else if (i - rating < 1) stars += '½';
+    else stars += '☆';
+  }
+  return stars;
+}
+
+function renderCourses(courses) {
+  const grid = document.getElementById('course-grid');
+  if (!grid) return;
+
+  if (!courses.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state__icon"><i data-lucide="graduation-cap" style="width:56px;height:56px;"></i></div>
+        <div class="empty-state__title">No courses found</div>
+        <div class="empty-state__desc">No courses in this category yet. Create your first course to get started.</div>
+        <button class="btn btn-primary" onclick="navigate('#/expert/course-create')">
+          <i data-lucide="plus" style="width:16px;height:16px;"></i>
+          Create New Course
+        </button>
+      </div>`;
+    if (window.lucide) lucide.createIcons({ nodes: [grid] });
+    return;
+  }
+
+  grid.innerHTML = courses.map(c => {
+    const iconName = iconForCourse(c.icon);
+    const tc = thumbClass(c.icon);
+    const lvlCls = levelClass(c.level);
+    const price = c.isFree ? 'Free' : (typeof c.price === 'number' ? '$' + c.price : (c.price || '—'));
+    const revenue = typeof c.revenue === 'number' ? '$' + c.revenue.toLocaleString() : '—';
+    const students = getCourseStudents(c).toLocaleString();
+    const modules = getCourseModules(c);
+    const hours   = getCourseHours(c);
+    const rating  = getCourseRating(c);
+
+    return `
+    <div class="course-card">
+      <div class="course-thumb ${tc}">
+        <i data-lucide="${iconName}" class="course-thumb__icon" style="width:72px;height:72px;"></i>
+        ${statusBadge(c.status)}
+      </div>
+      <div class="course-body">
+        <h3 class="course-body__title">${c.title}</h3>
+        <p class="course-body__desc">${c.description}</p>
+        <div class="course-meta-row">
+          <span class="level-badge ${lvlCls}">${c.level}</span>
+          <span class="course-duration">
+            <i data-lucide="layers" style="width:13px;height:13px;"></i>
+            ${modules} sections
+          </span>
+          ${hours ? `<span class="course-duration">
+            <i data-lucide="clock" style="width:13px;height:13px;"></i>
+            ${hours} hrs
+          </span>` : ''}
+        </div>
+        <div class="rating-row">
+          <span class="rating-stars">${renderStarsHtml(rating)}</span>
+          <span class="rating-val">${(+rating).toFixed(1)}</span>
+          <span style="color:var(--text-muted);">·</span>
+          <span>
+            <i data-lucide="users" style="width:13px;height:13px;display:inline;vertical-align:middle;"></i>
+            ${students} enrolled
+          </span>
+          <span style="margin-left:auto;" class="price-tag" style="${c.isFree?'color:var(--success);':''}">${price}</span>
+        </div>
+      </div>
+      <div class="course-footer">
+        <div>
+          <div class="revenue-tag">Revenue earned</div>
+          <div class="revenue-val">${revenue}</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-secondary btn-sm" onclick="navigate('#/expert/course-edit/${c.id}')">
+            <i data-lucide="edit-2" style="width:13px;height:13px;"></i>
+            Edit
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="navigate('#/expert/course-preview/${c.id}')">
+            <i data-lucide="eye" style="width:13px;height:13px;"></i>
+            Preview
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="navigate('#/expert/course-students/${c.id}')">
+            <i data-lucide="users" style="width:13px;height:13px;"></i>
+            Students
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [grid] });
+}
+
+loadShell();
+</script>
+</body>
+</html>

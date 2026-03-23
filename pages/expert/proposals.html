@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Proposals — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* Summary stats */
+    .proposals-stats {
+      display: flex; gap: var(--space-4); flex-wrap: wrap;
+      margin-bottom: var(--space-5);
+    }
+    .prop-stat {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      display: flex; align-items: center; gap: var(--space-3);
+    }
+    .prop-stat__value { font-family: var(--font-mono); font-size: 22px; font-weight: 500; color: var(--text-primary); }
+    .prop-stat__label { font-size: 12px; color: var(--text-secondary); }
+
+    /* Pipeline tabs */
+    .pipeline-tabs {
+      display: flex; gap: 4px; flex-wrap: wrap;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: var(--space-5);
+      width: fit-content;
+    }
+    .pipeline-tab {
+      padding: 6px 14px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; border: none; background: none;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pipeline-tab:hover { color: var(--text-primary); }
+    .pipeline-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .tab-count {
+      font-size: 11px; font-weight: 700;
+      background: var(--border-mid); color: var(--text-secondary);
+      border-radius: var(--radius-full);
+      min-width: 18px; height: 18px;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 5px;
+    }
+    .pipeline-tab.active .tab-count { background: var(--cta-dim); color: var(--cta); }
+
+    /* Proposal card */
+    .proposals-list { display: flex; flex-direction: column; gap: var(--space-4); }
+    .proposal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      transition: border-color var(--transition-fast);
+    }
+    .proposal-card:hover { border-color: var(--border-mid); }
+    .proposal-card--offered {
+      border-color: rgba(201,168,76,0.4);
+      background: linear-gradient(135deg, var(--bg-surface), rgba(201,168,76,0.04));
+    }
+    .offered-header {
+      background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.08));
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-4);
+      display: flex; align-items: center; gap: var(--space-3);
+    }
+    .offered-header__text {
+      font-size: 14px; font-weight: 700; color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .proposal-card__top {
+      display: flex; gap: var(--space-4); align-items: flex-start;
+      margin-bottom: var(--space-4);
+    }
+    .proposal-logo {
+      width: 48px; height: 48px; border-radius: var(--radius-md); flex-shrink: 0;
+      background: var(--bg-elevated);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; color: var(--gold);
+      border: 1px solid var(--border-mid);
+    }
+    .proposal-card__body { flex: 1; min-width: 0; }
+    .proposal-card__title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .proposal-card__meta { font-size: 13px; color: var(--text-secondary); }
+
+    .proposal-middle {
+      display: flex; gap: var(--space-5); flex-wrap: wrap;
+      margin-bottom: var(--space-4); padding: var(--space-4) 0;
+      border-top: 1px solid var(--border-dim);
+      border-bottom: 1px solid var(--border-dim);
+      align-items: center;
+    }
+    .proposal-middle__item { display: flex; flex-direction: column; gap: 4px; }
+    .proposal-middle__label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .proposal-middle__value { font-family: var(--font-mono); font-size: 18px; font-weight: 500; color: var(--gold); }
+    .proposal-middle__value.plain { font-family: var(--font-body); font-size: 14px; color: var(--text-primary); }
+
+    .view-count {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; color: var(--text-muted);
+      background: var(--bg-elevated); border-radius: var(--radius-full);
+      padding: 3px 10px;
+    }
+
+    /* Match bar inline */
+    .match-bar-inline {
+      display: flex; align-items: center; gap: var(--space-2);
+    }
+    .match-bar-track { height: 6px; background: var(--border-mid); border-radius: 3px; width: 80px; }
+    .match-bar-fill { height: 100%; border-radius: 3px; }
+
+    .proposal-actions {
+      display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center;
+    }
+
+    /* Income breakdown */
+    .income-breakdown {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .income-row {
+      display: flex; justify-content: space-between;
+      font-size: 14px; padding: 4px 0;
+      color: var(--text-secondary);
+    }
+    .income-row.total {
+      border-top: 1px solid var(--border-mid);
+      margin-top: 6px; padding-top: 8px;
+      font-weight: 700; color: var(--success);
+      font-family: var(--font-mono); font-size: 16px;
+    }
+    .income-row .val { font-family: var(--font-mono); }
+
+
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <h1 class="page-header__title">My Proposals</h1>
+      <p class="page-header__sub">Track your applications across all stages</p>
+      <div class="page-header__actions">
+        <button class="btn btn-primary btn-sm" onclick="navigate('#/expert/jobs')">
+          <i data-lucide="plus" style="width:14px;height:14px;"></i>
+          Browse More Jobs
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary stats -->
+    <div class="proposals-stats" id="proposals-stats">
+      <div class="prop-stat">
+        <div><div class="prop-stat__value" id="stat-total">—</div><div class="prop-stat__label">Total Proposals</div></div>
+      </div>
+      <div class="prop-stat">
+        <div><div class="prop-stat__value" style="color:var(--warning);" id="stat-shortlisted">—</div><div class="prop-stat__label">Shortlisted</div></div>
+      </div>
+      <div class="prop-stat">
+        <div><div class="prop-stat__value" style="color:var(--success);" id="stat-offered">—</div><div class="prop-stat__label">Offered</div></div>
+      </div>
+      <div class="prop-stat">
+        <div><div class="prop-stat__value" style="color:var(--cta);" id="stat-active">—</div><div class="prop-stat__label">Active</div></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="pipeline-tabs" id="pipeline-tabs">
+      <button class="pipeline-tab active" data-status="all" onclick="setTab('all')">All <span class="tab-count" id="count-all">0</span></button>
+      <button class="pipeline-tab" data-status="submitted" onclick="setTab('submitted')">Submitted <span class="tab-count" id="count-submitted">0</span></button>
+      <button class="pipeline-tab" data-status="viewed" onclick="setTab('viewed')">Viewed <span class="tab-count" id="count-viewed">0</span></button>
+      <button class="pipeline-tab" data-status="shortlisted" onclick="setTab('shortlisted')">Shortlisted <span class="tab-count" id="count-shortlisted">0</span></button>
+      <button class="pipeline-tab" data-status="offered" onclick="setTab('offered')">Offered <span class="tab-count" id="count-offered">0</span></button>
+      <button class="pipeline-tab" data-status="rejected" onclick="setTab('rejected')">Rejected <span class="tab-count" id="count-rejected">0</span></button>
+    </div>
+
+    <!-- Cards -->
+    <div class="proposals-list" id="proposals-list">
+      <div class="proposal-card"><div class="skeleton skeleton-text" style="width:70%;height:16px;margin-bottom:8px;"></div></div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+const EXPERT_ID = getCurrentUser()?.id || 'u1';
+let allApplications = [];
+let jobMap = {};
+let clientMap = {};
+let activeTab = 'all';
+
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+async function initPage() {
+  try {
+    allApplications = await dbGetByIndex('applications', 'expertId', EXPERT_ID);
+  } catch(e) {}
+
+  // Sort by submittedAt desc
+  allApplications.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+
+  // Load jobs + clients
+  for (const app of allApplications) {
+    if (!jobMap[app.jobId]) {
+      try {
+        const job = await dbGet('jobs', app.jobId);
+        if (job) {
+          jobMap[app.jobId] = job;
+          if (!clientMap[job.clientId]) {
+            const client = await dbGet('clients', job.clientId);
+            if (client) clientMap[job.clientId] = client;
+          }
+        }
+      } catch(e) {}
+    }
+  }
+
+  // Update stats
+  const total = allApplications.length;
+  const shortlisted = allApplications.filter(a => a.status === 'shortlisted').length;
+  const offered = allApplications.filter(a => a.status === 'offered').length;
+  const active = allApplications.filter(a => !['rejected','withdrawn'].includes(a.status)).length;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-shortlisted').textContent = shortlisted;
+  document.getElementById('stat-offered').textContent = offered;
+  document.getElementById('stat-active').textContent = active;
+
+  // Update tab counts
+  const statuses = ['submitted','viewed','shortlisted','offered','rejected'];
+  document.getElementById('count-all').textContent = total;
+  for (const s of statuses) {
+    const el = document.getElementById(`count-${s}`);
+    if (el) el.textContent = allApplications.filter(a => a.status === s).length;
+  }
+
+  renderCards();
+}
+
+function setTab(status) {
+  activeTab = status;
+  document.querySelectorAll('.pipeline-tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.status === status);
+  });
+  renderCards();
+}
+
+function renderCards() {
+  const list = document.getElementById('proposals-list');
+  if (!list) return;
+
+  const filtered = activeTab === 'all'
+    ? allApplications
+    : allApplications.filter(a => a.status === activeTab);
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">
+      <i data-lucide="file-text" style="width:40px;height:40px;display:block;margin:0 auto var(--space-3);"></i>
+      <div style="color:var(--text-secondary);">No proposals in this category</div>
+    </div>`;
+    if (window.lucide) lucide.createIcons({ nodes: [list] });
+    return;
+  }
+
+  const cards = filtered.map(app => renderCard(app)).join('');
+  list.innerHTML = cards;
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+function renderCard(app) {
+  const job = jobMap[app.jobId] || {};
+  const client = job.clientId ? (clientMap[job.clientId] || {}) : {};
+  const score = app.matchScore || 0;
+  const sc = matchClass(score);
+  const isOffered = app.status === 'offered';
+  const platformFee = 0.10;
+  const gross = app.proposedPrice || 0;
+  const fee = Math.round(gross * platformFee);
+  const net = gross - fee;
+
+  // View count mock data
+  const viewCounts = { a1: 3, a2: 1, a6: 2 };
+  const views = viewCounts[app.id] || 0;
+
+  let offeredHeader = '';
+  if (isOffered) {
+    offeredHeader = `
+    <div class="offered-header">
+      <i data-lucide="star" style="width:18px;height:18px;color:var(--gold);"></i>
+      <span class="offered-header__text">CONTRACT OFFERED</span>
+      <span style="font-size:12px;color:var(--text-secondary);margin-left:auto;">Review and accept below</span>
+    </div>`;
+  }
+
+  let incomeBreakdown = '';
+  if (isOffered && gross > 0) {
+    incomeBreakdown = `
+    <div class="income-breakdown">
+      <div class="income-row"><span>Gross amount</span><span class="val">${formatUSD(gross)}</span></div>
+      <div class="income-row" style="color:var(--danger);"><span>Platform fee (10%)</span><span class="val">−${formatUSD(fee)}</span></div>
+      <div class="income-row total"><span>You receive</span><span>${formatUSD(net)}</span></div>
+    </div>`;
+  }
+
+  const matchBarColor = sc === 'high' ? 'var(--success)' : sc === 'mid' ? 'var(--warning)' : 'var(--text-muted)';
+
+  const statusBadge = `<span class="badge-pipeline ${app.status}">${pipelineStatusLabel(app.status)}</span>`;
+
+  let viewCountBadge = '';
+  if ((app.status === 'submitted' || app.status === 'viewed') && views > 0) {
+    viewCountBadge = `<span class="view-count"><i data-lucide="eye" style="width:12px;height:12px;"></i> Client viewed ${views} time${views !== 1 ? 's' : ''}</span>`;
+  }
+
+  return `
+  <div class="proposal-card${isOffered ? ' proposal-card--offered' : ''}">
+    ${offeredHeader}
+    <div class="proposal-card__top">
+      <div class="proposal-logo">${initials(client.companyName || job.title || '?')}</div>
+      <div class="proposal-card__body">
+        <div class="proposal-card__title">${job.title || 'Unknown Job'}</div>
+        <div class="proposal-card__meta">${client.companyName || '—'} &nbsp;·&nbsp; Applied ${timeAgo(app.submittedAt)}</div>
+      </div>
+      ${statusBadge}
+    </div>
+
+    <div class="proposal-middle">
+      <div class="proposal-middle__item">
+        <span class="proposal-middle__label">Your Price</span>
+        <span class="proposal-middle__value">${app.proposedPrice ? formatUSD(app.proposedPrice) : '—'}</span>
+      </div>
+      <div class="proposal-middle__item">
+        <span class="proposal-middle__label">Match Score</span>
+        <div class="match-bar-inline">
+          <span class="badge-match ${sc}">${score}%</span>
+          <div class="match-bar-track"><div class="match-bar-fill" style="width:${score}%;background:${matchBarColor};"></div></div>
+        </div>
+      </div>
+      ${viewCountBadge ? `<div class="proposal-middle__item" style="margin-left:auto;">${viewCountBadge}</div>` : ''}
+    </div>
+
+    ${incomeBreakdown}
+
+    <div class="proposal-actions">
+      <button class="btn btn-secondary btn-sm" onclick="navigate('#/expert/job/${app.jobId}')">
+        <i data-lucide="eye" style="width:13px;height:13px;"></i>
+        View Job
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="messageClient('${app.clientId || job.clientId}')">
+        <i data-lucide="message-circle" style="width:13px;height:13px;"></i>
+        Message Client
+      </button>
+      ${isOffered ? `
+        <button class="btn btn-primary btn-sm" style="background:var(--success);border-color:var(--success);" onclick="acceptContract('${app.id}')">
+          <i data-lucide="check" style="width:13px;height:13px;"></i>
+          Accept &amp; Sign
+        </button>` : `
+        <button class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="withdrawApp('${app.id}')">
+          Withdraw
+        </button>`
+      }
+    </div>
+  </div>`;
+}
+
+async function acceptContract(appId) {
+  const app = allApplications.find(a => a.id === appId);
+  if (!app) return;
+  app.status = 'offered';
+  app.updatedAt = new Date().toISOString();
+  try {
+    await dbPut('applications', app);
+    showToast('Contract signed! Project is now active.', 'success');
+    navigate('#/expert/workspace');
+  } catch(e) {
+    showToast('Error signing contract', 'error');
+  }
+}
+
+async function withdrawApp(appId) {
+  const app = allApplications.find(a => a.id === appId);
+  if (!app) return;
+  app.status = 'withdrawn';
+  app.updatedAt = new Date().toISOString();
+  try {
+    await dbPut('applications', app);
+    showToast('Application withdrawn', 'info');
+    initPage();
+  } catch(e) {
+    showToast('Error withdrawing application', 'error');
+  }
+}
+
+function messageClient(clientId) {
+  navigate('#/messages');
+}
+
+loadShell();
+</script>
+</body>
+</html>

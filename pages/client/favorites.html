@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Saved Experts</title></head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-area">
+    <div id="navbar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-h1">Saved Experts</h1>
+          <p class="text-body text-muted">Experts you've bookmarked for future projects</p>
+        </div>
+        <a href="#/client/search" class="btn btn-gold">
+          <i data-lucide="search" style="width:16px;height:16px;"></i> Find More Experts
+        </a>
+      </div>
+
+      <!-- Filter + Sort bar -->
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+        <div style="position:relative;flex:1;min-width:200px;">
+          <i data-lucide="search" style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text-muted);pointer-events:none;"></i>
+          <input type="text" id="fav-search" placeholder="Search saved experts..." style="width:100%;padding:0.6rem 1rem 0.6rem 2.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.875rem;" oninput="renderFavorites()">
+        </div>
+        <select id="fav-sort" style="padding:0.6rem 0.85rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.875rem;" onchange="renderFavorites()">
+          <option value="saved">Recently Saved</option>
+          <option value="match">Match Score</option>
+          <option value="rate-asc">Rate: Low to High</option>
+          <option value="rate-desc">Rate: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+        <div style="display:flex;gap:0.5rem;">
+          <button id="view-grid" class="btn btn-secondary" onclick="setView('grid')" style="padding:0.6rem 0.75rem;" title="Grid view">
+            <i data-lucide="grid-3x3" style="width:16px;height:16px;"></i>
+          </button>
+          <button id="view-list" class="btn btn-ghost" onclick="setView('list')" style="padding:0.6rem 0.75rem;" title="List view">
+            <i data-lucide="list" style="width:16px;height:16px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="fav-count" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem;"></div>
+      <div id="favorites-container"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+const SAVED_EXPERTS = [
+  { id:'u1',  name:'Alex Chen',     initials:'AC', title:'Senior AI Consultant & ML Architect', rate:180, rating:4.9, reviews:47, skills:['ML','NLP','MLOps'], tier:'gold',    match:94, available:'available', savedAt: new Date(Date.now()-86400000*1).toISOString(),   note:'Top candidate for Q2 AI project' },
+  { id:'u2',  name:'Priya Sharma',  initials:'PS', title:'Data Science Lead & FinTech Specialist', rate:160, rating:4.8, reviews:33, skills:['Python','FinTech','Risk'], tier:'silver',  match:87, available:'available', savedAt: new Date(Date.now()-86400000*3).toISOString(),   note:'' },
+  { id:'u3',  name:'Maria Santos',  initials:'MS', title:'Computer Vision Engineer', rate:145, rating:4.7, reviews:28, skills:['CV','TensorFlow','Edge AI'], tier:'silver',  match:76, available:'soon',      savedAt: new Date(Date.now()-86400000*5).toISOString(),   note:'Might be good for the vision pipeline' },
+  { id:'u6',  name:'James Park',    initials:'JP', title:'AI Strategy Director', rate:220, rating:4.9, reviews:61, skills:['AI Strategy','C-suite','OKRs'], tier:'platinum', match:71, available:'open',      savedAt: new Date(Date.now()-86400000*8).toISOString(),   note:'' },
+  { id:'u4',  name:'Raj Patel',     initials:'RP', title:'Blockchain & DeFi Architect', rate:135, rating:4.6, reviews:19, skills:['Solidity','DeFi','Web3'], tier:'rising',  match:58, available:'available', savedAt: new Date(Date.now()-86400000*14).toISOString(),  note:'' },
+];
+
+const AVAIL_COLOR = { available:'var(--success)', soon:'var(--warning)', open:'var(--accent-blue)', booked:'var(--danger)' };
+const AVAIL_LABEL = { available:'Available Now', soon:'Available Soon', open:'Open to Work', booked:'Fully Booked' };
+const TIER_COLOR  = { platinum:'var(--gold)', gold:'var(--accent-blue)', silver:'var(--text-secondary)', rising:'var(--success)' };
+const TIER_LABEL  = { platinum:'Platinum', gold:'Gold', silver:'Silver', rising:'Rising Star' };
+
+let viewMode = 'grid';
+let expertNotes = {};
+
+function setView(mode) {
+  viewMode = mode;
+  document.getElementById('view-grid').className = mode === 'grid' ? 'btn btn-secondary' : 'btn btn-ghost';
+  document.getElementById('view-list').className = mode === 'list' ? 'btn btn-secondary' : 'btn btn-ghost';
+  renderFavorites();
+}
+
+function getFilteredSorted() {
+  const q = document.getElementById('fav-search').value.toLowerCase();
+  const sort = document.getElementById('fav-sort').value;
+  let list = [...SAVED_EXPERTS].filter(e =>
+    !q || e.name.toLowerCase().includes(q) || e.title.toLowerCase().includes(q) || e.skills.some(s => s.toLowerCase().includes(q))
+  );
+  if (sort === 'match') list.sort((a,b) => b.match - a.match);
+  else if (sort === 'rate-asc') list.sort((a,b) => a.rate - b.rate);
+  else if (sort === 'rate-desc') list.sort((a,b) => b.rate - a.rate);
+  else if (sort === 'rating') list.sort((a,b) => b.rating - a.rating);
+  // else savedAt desc (default)
+  return list;
+}
+
+function removeFromSaved(id) {
+  const idx = SAVED_EXPERTS.findIndex(e => e.id === id);
+  if (idx > -1) { SAVED_EXPERTS.splice(idx, 1); renderFavorites(); showToast('Removed from saved experts', 'success'); }
+}
+
+function expertCardGrid(e) {
+  const matchColor = e.match >= 80 ? 'var(--success)' : e.match >= 60 ? 'var(--warning)' : 'var(--text-muted)';
+  return `
+  <div class="card" style="overflow:hidden;display:flex;flex-direction:column;">
+    <div style="padding:1.25rem 1.25rem 0.75rem;display:flex;gap:0.85rem;align-items:flex-start;">
+      <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent-blue),#7C3AED);display:flex;align-items:center;justify-content:center;font-family:'Roboto Mono',monospace;font-size:1rem;font-weight:700;color:white;flex-shrink:0;border:2px solid ${TIER_COLOR[e.tier]}33;">${e.initials}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem;">
+          <div>
+            <div style="font-weight:700;font-size:0.95rem;">${e.name}</div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.4;">${e.title}</div>
+          </div>
+          <div style="font-family:'Roboto Mono',monospace;font-size:1rem;font-weight:700;color:${matchColor};flex-shrink:0;">${e.match}%</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 1.25rem 0.75rem;display:flex;gap:0.4rem;flex-wrap:wrap;">
+      ${e.skills.slice(0,3).map(s=>`<span class="badge" style="font-size:0.7rem;">${s}</span>`).join('')}
+    </div>
+    <div style="padding:0 1.25rem 0.75rem;display:flex;gap:1rem;font-size:0.78rem;color:var(--text-secondary);">
+      <span style="font-family:'Roboto Mono',monospace;color:var(--gold);">$${e.rate}/hr</span>
+      <span style="color:var(--gold);">★ ${e.rating}</span>
+      <span style="color:${AVAIL_COLOR[e.available]};">● ${AVAIL_LABEL[e.available]}</span>
+    </div>
+    ${e.note ? `<div style="margin:0 1.25rem 0.75rem;padding:0.6rem 0.75rem;background:var(--gold)11;border-left:3px solid var(--gold);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:0.78rem;color:var(--text-secondary);">📝 ${e.note}</div>` : ''}
+    <div style="padding:0.75rem 1.25rem;border-top:1px solid var(--border);display:flex;gap:0.5rem;margin-top:auto;">
+      <button class="btn btn-primary" style="flex:1;font-size:0.8rem;padding:0.5rem;" onclick="navigate('#/client/expert/${e.id}')">View Profile</button>
+      <button class="btn btn-secondary" style="font-size:0.8rem;padding:0.5rem;" onclick="navigate('#/messages')" title="Message">
+        <i data-lucide="message-circle" style="width:15px;height:15px;"></i>
+      </button>
+      <button class="btn btn-ghost" style="font-size:0.8rem;padding:0.5rem;color:var(--danger);" onclick="removeFromSaved('${e.id}')" title="Remove">
+        <i data-lucide="heart-off" style="width:15px;height:15px;"></i>
+      </button>
+    </div>
+  </div>`;
+}
+
+function expertRowList(e) {
+  const matchColor = e.match >= 80 ? 'var(--success)' : e.match >= 60 ? 'var(--warning)' : 'var(--text-muted)';
+  return `
+  <div class="card" style="padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;">
+    <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent-blue),#7C3AED);display:flex;align-items:center;justify-content:center;font-family:'Roboto Mono',monospace;font-size:0.9rem;font-weight:700;color:white;flex-shrink:0;">${e.initials}</div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-weight:600;font-size:0.9rem;">${e.name}</div>
+      <div style="font-size:0.78rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${e.title}</div>
+    </div>
+    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;max-width:200px;">${e.skills.slice(0,2).map(s=>`<span class="badge" style="font-size:0.68rem;">${s}</span>`).join('')}</div>
+    <div style="font-family:'Roboto Mono',monospace;font-size:0.9rem;color:var(--gold);white-space:nowrap;flex-shrink:0;">$${e.rate}/hr</div>
+    <div style="font-family:'Roboto Mono',monospace;font-size:0.9rem;font-weight:700;color:${matchColor};white-space:nowrap;flex-shrink:0;">${e.match}%</div>
+    <div style="font-size:0.78rem;color:${AVAIL_COLOR[e.available]};white-space:nowrap;flex-shrink:0;">● ${e.available === 'available' ? 'Available' : AVAIL_LABEL[e.available]}</div>
+    <div style="display:flex;gap:0.4rem;flex-shrink:0;">
+      <button class="btn btn-primary" style="font-size:0.78rem;padding:0.4rem 0.75rem;" onclick="navigate('#/client/expert/${e.id}')">View</button>
+      <button class="btn btn-ghost" style="font-size:0.78rem;padding:0.4rem 0.5rem;color:var(--danger);" onclick="removeFromSaved('${e.id}')"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+    </div>
+  </div>`;
+}
+
+function renderFavorites() {
+  const list = getFilteredSorted();
+  const container = document.getElementById('favorites-container');
+  document.getElementById('fav-count').textContent = list.length + ' saved expert' + (list.length !== 1 ? 's' : '');
+
+  if (!list.length) {
+    container.innerHTML = `<div style="text-align:center;padding:5rem;color:var(--text-muted);">
+      <i data-lucide="heart" style="width:48px;height:48px;display:block;margin:0 auto 1rem;opacity:0.3;"></i>
+      <p style="font-size:1rem;margin-bottom:0.5rem;">${document.getElementById('fav-search').value ? 'No experts match your search' : 'No saved experts yet'}</p>
+      <p style="font-size:0.85rem;margin-bottom:1.5rem;">Save experts from the search page to compare them here</p>
+      <a href="#/client/search" class="btn btn-gold" onclick="navigate('#/client/search')">Browse Experts</a>
+    </div>`;
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
+
+  if (viewMode === 'grid') {
+    container.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;">${list.map(expertCardGrid).join('')}</div>`;
+  } else {
+    container.innerHTML = `<div style="display:flex;flex-direction:column;gap:0.75rem;">${list.map(expertRowList).join('')}</div>`;
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+window.__pageInit = async function() {
+  if (!guardRole('client')) return;
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch('pages/components/sidebar-client.html').then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (window.initClientSidebar) initClientSidebar();
+  renderFavorites();
+};
+</script>
+</body>
+</html>

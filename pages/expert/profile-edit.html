@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Edit Profile</title></head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-area">
+    <div id="navbar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-h1">Edit Profile</h1>
+          <p class="text-body text-muted">Keep your profile updated to attract better opportunities</p>
+        </div>
+        <div style="display:flex;gap:0.75rem;">
+          <a href="#" onclick="navigate('#/profile/' + (getCurrentUser()?.id || 'u1'));return false;" class="btn btn-ghost">Preview Public Profile</a>
+          <button class="btn btn-gold" onclick="saveProfile()">
+            <i data-lucide="save" style="width:15px;height:15px;"></i> Save Changes
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Completeness -->
+      <div class="card" style="padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.5rem;border:1px solid var(--gold)33;">
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+            <span style="font-size:0.85rem;font-weight:600;">Profile Completeness</span>
+            <span id="completeness-pct" style="font-family:'Roboto Mono',monospace;font-size:0.85rem;color:var(--gold);">92%</span>
+          </div>
+          <div style="height:6px;background:var(--bg-secondary);border-radius:999px;overflow:hidden;">
+            <div id="completeness-bar" style="height:100%;width:92%;background:linear-gradient(90deg,var(--gold),var(--accent-blue));border-radius:999px;transition:width 0.5s;"></div>
+          </div>
+        </div>
+        <p style="font-size:0.8rem;color:var(--text-muted);max-width:280px;">Add a portfolio item to reach 100% and unlock the <strong style="color:var(--gold);">Gold Verified</strong> badge.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start;">
+        <!-- Left: Main form -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+          <!-- Basic Info -->
+          <div class="card" style="padding:1.5rem;">
+            <h2 style="font-family:'Roboto',serif;font-size:1.1rem;margin-bottom:1.25rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);">
+              <i data-lucide="user" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-right:0.5rem;color:var(--gold);"></i> Basic Information
+            </h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="f-name" class="form-input" value="Alex Chen">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Username / Handle</label>
+                <div style="position:relative;">
+                  <span style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.9rem;">@</span>
+                  <input type="text" id="f-username" class="form-input" value="alexchen" style="padding-left:2rem;">
+                </div>
+              </div>
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label">Professional Title</label>
+                <input type="text" id="f-title" class="form-input" value="Senior AI Consultant & ML Architect">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" id="f-location" class="form-input" value="San Francisco, CA">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Timezone</label>
+                <select id="f-timezone" class="form-select">
+                  <option value="PST" selected>Pacific Time (PST)</option>
+                  <option value="MST">Mountain Time (MST)</option>
+                  <option value="CST">Central Time (CST)</option>
+                  <option value="EST">Eastern Time (EST)</option>
+                  <option value="GMT">GMT / UTC</option>
+                  <option value="CET">Central European (CET)</option>
+                  <option value="SGT">Singapore Time (SGT)</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label">Professional Bio</label>
+                <textarea id="f-bio" class="form-input" rows="5" style="resize:vertical;">10+ years building and deploying ML systems at scale. Former ML Lead at Google Brain, TechCorp AI. I help companies navigate AI strategy, architect data pipelines, and deploy production ML systems. Specialized in NLP, computer vision, and MLOps. Speaker at NeurIPS, ICML.</textarea>
+                <div style="display:flex;justify-content:flex-end;margin-top:0.25rem;">
+                  <span id="bio-count" style="font-size:0.73rem;color:var(--text-muted);">0 / 500</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="card" style="padding:1.5rem;">
+            <h2 style="font-family:'Roboto',serif;font-size:1.1rem;margin-bottom:1.25rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);">
+              <i data-lucide="zap" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-right:0.5rem;color:var(--gold);"></i> Skills & Expertise
+            </h2>
+            <div class="form-group">
+              <label class="form-label">Skills <span style="color:var(--text-muted);font-weight:400;">(Type and press Enter)</span></label>
+              <div id="skills-container" style="display:flex;flex-wrap:wrap;gap:0.5rem;padding:0.65rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);min-height:52px;cursor:text;" onclick="document.getElementById('skill-input').focus()"></div>
+              <input type="text" id="skill-input" placeholder="Add a skill..." style="margin-top:0.5rem;width:100%;padding:0.55rem 0.85rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.85rem;">
+            </div>
+            <div class="form-group" style="margin-top:1rem;">
+              <label class="form-label">Primary Category</label>
+              <select id="f-category" class="form-select">
+                <option value="ai" selected>AI & Machine Learning</option>
+                <option value="data">Data Science & Analytics</option>
+                <option value="engineering">Software Engineering</option>
+                <option value="finance">Finance & FinTech</option>
+                <option value="strategy">Business Strategy</option>
+                <option value="design">Design & UX</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-top:1rem;">
+              <label class="form-label">Experience Level</label>
+              <div style="display:flex;align-items:center;gap:1rem;">
+                <input type="range" id="f-experience" min="1" max="20" value="10" style="flex:1;accent-color:var(--gold);" oninput="document.getElementById('exp-display').textContent=this.value+' years'">
+                <span id="exp-display" style="font-family:'Roboto Mono',monospace;font-size:0.9rem;color:var(--gold);min-width:60px;">10 years</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pricing & Availability -->
+          <div class="card" style="padding:1.5rem;">
+            <h2 style="font-family:'Roboto',serif;font-size:1.1rem;margin-bottom:1.25rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);">
+              <i data-lucide="dollar-sign" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-right:0.5rem;color:var(--gold);"></i> Pricing & Availability
+            </h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+              <div class="form-group">
+                <label class="form-label">Hourly Rate (USD)</label>
+                <div style="position:relative;">
+                  <span style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);color:var(--text-muted);">$</span>
+                  <input type="number" id="f-rate" class="form-input" value="180" style="padding-left:1.75rem;">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Min Project Budget</label>
+                <div style="position:relative;">
+                  <span style="position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);color:var(--text-muted);">$</span>
+                  <input type="number" id="f-min-budget" class="form-input" value="5000" style="padding-left:1.75rem;">
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="margin-bottom:0.75rem;">Current Availability</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;" id="avail-cards">
+                <label style="display:flex;align-items:center;gap:0.75rem;padding:0.85rem;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;" data-avail="available">
+                  <input type="radio" name="availability" value="available" checked style="accent-color:var(--success);">
+                  <div><div style="font-weight:600;font-size:0.85rem;color:var(--success);">● Actively Available</div><div style="font-size:0.73rem;color:var(--text-muted);">Open to new projects now</div></div>
+                </label>
+                <label style="display:flex;align-items:center;gap:0.75rem;padding:0.85rem;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;" data-avail="open">
+                  <input type="radio" name="availability" value="open" style="accent-color:var(--accent-blue);">
+                  <div><div style="font-weight:600;font-size:0.85rem;color:var(--accent-blue);">◉ Open to Opportunities</div><div style="font-size:0.73rem;color:var(--text-muted);">Right fit considered</div></div>
+                </label>
+                <label style="display:flex;align-items:center;gap:0.75rem;padding:0.85rem;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;" data-avail="soon">
+                  <input type="radio" name="availability" value="soon" style="accent-color:var(--warning);">
+                  <div><div style="font-weight:600;font-size:0.85rem;color:var(--warning);">◌ Available Soon</div><div style="font-size:0.73rem;color:var(--text-muted);">Free in 2-4 weeks</div></div>
+                </label>
+                <label style="display:flex;align-items:center;gap:0.75rem;padding:0.85rem;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;" data-avail="booked">
+                  <input type="radio" name="availability" value="booked" style="accent-color:var(--danger);">
+                  <div><div style="font-weight:600;font-size:0.85rem;color:var(--danger);">○ Fully Booked</div><div style="font-size:0.73rem;color:var(--text-muted);">Not available</div></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Portfolio -->
+          <div class="card" style="padding:1.5rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);">
+              <h2 style="font-family:'Roboto',serif;font-size:1.1rem;">
+                <i data-lucide="folder-open" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-right:0.5rem;color:var(--gold);"></i> Portfolio
+              </h2>
+              <button class="btn btn-secondary" onclick="addPortfolioItem()" style="font-size:0.8rem;padding:0.4rem 0.85rem;">
+                <i data-lucide="plus" style="width:14px;height:14px;"></i> Add Item
+              </button>
+            </div>
+            <div id="portfolio-list" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+          </div>
+
+          <!-- Links -->
+          <div class="card" style="padding:1.5rem;">
+            <h2 style="font-family:'Roboto',serif;font-size:1.1rem;margin-bottom:1.25rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);">
+              <i data-lucide="link" style="width:18px;height:18px;display:inline;vertical-align:middle;margin-right:0.5rem;color:var(--gold);"></i> Links & Certifications
+            </h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+              <div class="form-group">
+                <label class="form-label">LinkedIn</label>
+                <input type="url" id="f-linkedin" class="form-input" placeholder="linkedin.com/in/..." value="linkedin.com/in/alexchen-ai">
+              </div>
+              <div class="form-group">
+                <label class="form-label">GitHub</label>
+                <input type="url" id="f-github" class="form-input" placeholder="github.com/..." value="github.com/alexchen-ml">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Personal Website</label>
+                <input type="url" id="f-website" class="form-input" placeholder="https://..." value="alexchen.ai">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Google Scholar / Publications</label>
+                <input type="url" id="f-scholar" class="form-input" placeholder="scholar.google.com/...">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Avatar + Quick Stats -->
+        <div style="display:flex;flex-direction:column;gap:1rem;position:sticky;top:1rem;">
+          <div class="card" style="padding:1.5rem;text-align:center;">
+            <div style="position:relative;display:inline-block;margin-bottom:1rem;">
+              <div id="avatar-display" style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--accent-blue),#7C3AED);display:flex;align-items:center;justify-content:center;font-family:'Roboto Mono',monospace;font-size:2rem;font-weight:700;color:white;border:3px solid var(--gold);margin:0 auto;">AC</div>
+              <button onclick="document.getElementById('avatar-upload').click()" style="position:absolute;bottom:0;right:0;width:30px;height:30px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--bg-primary);">
+                <i data-lucide="camera" style="width:14px;height:14px;"></i>
+              </button>
+            </div>
+            <input type="file" id="avatar-upload" accept="image/*" style="display:none;">
+            <div style="font-weight:600;margin-bottom:0.25rem;" id="preview-name">Alex Chen</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);" id="preview-title">Senior AI Consultant & ML Architect</div>
+
+            <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.4rem;">
+                <span style="color:var(--text-muted);">Member since</span>
+                <span>Jan 2023</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.4rem;">
+                <span style="color:var(--text-muted);">Contracts</span>
+                <span style="color:var(--success);">23 completed</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+                <span style="color:var(--text-muted);">Rating</span>
+                <span style="color:var(--gold);">★ 4.9</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:1.25rem;">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.85rem;">Tier Status</div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div style="width:40px;height:40px;border-radius:50%;background:var(--gold)22;display:flex;align-items:center;justify-content:center;">
+                <i data-lucide="star" style="width:20px;height:20px;color:var(--gold);"></i>
+              </div>
+              <div>
+                <div style="font-weight:700;color:var(--gold);">Gold Featured</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Top 15% of experts</div>
+              </div>
+            </div>
+            <div style="margin-top:0.75rem;font-size:0.78rem;color:var(--text-muted);">Complete 2 more contracts to reach <strong style="color:var(--text-primary);">Platinum</strong></div>
+          </div>
+
+          <button class="btn btn-gold" onclick="saveProfile()" style="width:100%;">
+            <i data-lucide="save" style="width:16px;height:16px;"></i> Save Changes
+          </button>
+          <button class="btn btn-ghost" onclick="navigate('#/profile/' + (getCurrentUser()?.id || 'u1'))" style="width:100%;">Preview Public Profile →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const INITIAL_SKILLS = ['Machine Learning','Deep Learning','NLP','Computer Vision','MLOps','Python','TensorFlow','PyTorch','AWS SageMaker','Kubernetes'];
+let skills = [...INITIAL_SKILLS];
+
+const PORTFOLIO_ITEMS = [
+  { id:'p1', title:'AI-Powered Credit Scoring System', desc:'Built end-to-end ML pipeline for real-time credit scoring. Reduced default rate by 23%.', tags:['Python','XGBoost','AWS'], year:'2023' },
+  { id:'p2', title:'NLP Document Intelligence Platform', desc:'Multi-model system for extracting structured data from unstructured financial documents.', tags:['Transformers','FastAPI','GCP'], year:'2022' },
+];
+
+function renderSkills() {
+  const container = document.getElementById('skills-container');
+  container.innerHTML = skills.map(s => `
+    <span class="badge skill-badge" style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.35rem 0.6rem;cursor:default;">
+      ${s} <button onclick="removeSkill('${s}')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);line-height:1;font-size:0.8rem;padding:0;display:flex;">&times;</button>
+    </span>`).join('');
+}
+
+function removeSkill(s) {
+  skills = skills.filter(x => x !== s);
+  renderSkills();
+  updateCompleteness();
+}
+
+function addPortfolioItem() {
+  const id = 'p' + Date.now();
+  PORTFOLIO_ITEMS.push({ id, title:'', desc:'', tags:[], year:new Date().getFullYear().toString() });
+  renderPortfolio();
+}
+
+function removePortfolio(id) {
+  const idx = PORTFOLIO_ITEMS.findIndex(p => p.id === id);
+  if (idx > -1) PORTFOLIO_ITEMS.splice(idx, 1);
+  renderPortfolio();
+  updateCompleteness();
+}
+
+function renderPortfolio() {
+  const list = document.getElementById('portfolio-list');
+  if (!PORTFOLIO_ITEMS.length) {
+    list.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--text-muted);border:1px dashed var(--border);border-radius:var(--radius-sm);">
+      <i data-lucide="folder-plus" style="width:32px;height:32px;display:block;margin:0 auto 0.5rem;opacity:0.5;"></i>
+      <p style="font-size:0.85rem;">No portfolio items yet. Add work samples to attract clients.</p>
+    </div>`;
+    if (window.lucide) lucide.createIcons({ nodes: [list] });
+    return;
+  }
+  list.innerHTML = PORTFOLIO_ITEMS.map(p => `
+    <div style="padding:1rem;background:var(--bg-secondary);border-radius:var(--radius-sm);border:1px solid var(--border);">
+      <div style="display:flex;gap:0.75rem;">
+        <div style="flex:1;display:flex;flex-direction:column;gap:0.5rem;">
+          <input type="text" value="${p.title}" placeholder="Project title" style="width:100%;padding:0.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.875rem;font-weight:600;" oninput="PORTFOLIO_ITEMS.find(x=>x.id==='${p.id}').title=this.value">
+          <textarea placeholder="Brief description..." rows="2" style="width:100%;padding:0.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.82rem;resize:none;" oninput="PORTFOLIO_ITEMS.find(x=>x.id==='${p.id}').desc=this.value">${p.desc}</textarea>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">${p.tags.map(t=>`<span class="badge">${t}</span>`).join('')}</div>
+        </div>
+        <button onclick="removePortfolio('${p.id}')" style="background:none;border:none;cursor:pointer;color:var(--danger);padding:0.25rem;align-self:flex-start;">
+          <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+    </div>`).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+function updateCompleteness() {
+  const fields = [
+    !!document.getElementById('f-name')?.value,
+    !!document.getElementById('f-title')?.value,
+    !!document.getElementById('f-bio')?.value,
+    skills.length >= 3,
+    PORTFOLIO_ITEMS.length >= 1,
+    !!document.getElementById('f-rate')?.value,
+    !!document.getElementById('f-linkedin')?.value,
+  ];
+  const pct = Math.round((fields.filter(Boolean).length / fields.length) * 100);
+  document.getElementById('completeness-pct').textContent = pct + '%';
+  document.getElementById('completeness-bar').style.width = pct + '%';
+}
+
+function saveProfile() {
+  const user = getCurrentUser();
+  const profileData = {
+    name: document.getElementById('f-name').value,
+    title: document.getElementById('f-title').value,
+    bio: document.getElementById('f-bio').value,
+    hourlyRate: parseInt(document.getElementById('f-rate').value),
+    skills,
+    availability: document.querySelector('input[name="availability"]:checked')?.value,
+    links: {
+      linkedin: document.getElementById('f-linkedin').value,
+      github: document.getElementById('f-github').value,
+      website: document.getElementById('f-website').value,
+    },
+    portfolio: PORTFOLIO_ITEMS,
+  };
+  try {
+    dbPut('experts', { ...profileData, userId: user.userId || user.id });
+  } catch(e) {}
+  showToast('Profile saved successfully!', 'success');
+}
+
+window.__pageInit = async function() {
+  if (!guardRole('expert')) return;
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (window.initExpertSidebar) initExpertSidebar();
+
+  // Try loading from DB
+  const user = getCurrentUser();
+  try {
+    const expert = await dbGet('experts', user.userId || user.id);
+    if (expert) {
+      if (expert.skills) skills = expert.skills;
+      if (expert.hourlyRate) document.getElementById('f-rate').value = expert.hourlyRate;
+    }
+  } catch(e) {}
+
+  // Bio char count
+  const bioEl = document.getElementById('f-bio');
+  const updateBioCount = () => { document.getElementById('bio-count').textContent = bioEl.value.length + ' / 500'; };
+  bioEl.addEventListener('input', () => { updateBioCount(); updateCompleteness(); });
+  updateBioCount();
+
+  // Skill input
+  document.getElementById('skill-input').addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ',') && e.target.value.trim()) {
+      e.preventDefault();
+      const s = e.target.value.trim().replace(/,$/, '');
+      if (s && !skills.includes(s)) { skills.push(s); renderSkills(); updateCompleteness(); }
+      e.target.value = '';
+    }
+  });
+
+  // Live preview name/title sync
+  document.getElementById('f-name').addEventListener('input', e => { document.getElementById('preview-name').textContent = e.target.value; updateCompleteness(); });
+  document.getElementById('f-title').addEventListener('input', e => { document.getElementById('preview-title').textContent = e.target.value; updateCompleteness(); });
+
+  // Availability card highlight
+  document.querySelectorAll('#avail-cards label').forEach(lbl => {
+    lbl.addEventListener('click', () => {
+      document.querySelectorAll('#avail-cards label').forEach(l => l.style.borderColor = 'var(--border)');
+      lbl.style.borderColor = 'var(--gold)';
+    });
+  });
+  document.querySelector('#avail-cards label[data-avail="available"]').style.borderColor = 'var(--gold)';
+
+  renderSkills();
+  renderPortfolio();
+  updateCompleteness();
+};
+</script>
+</body>
+</html>

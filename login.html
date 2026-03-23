@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Humiint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href='https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap' rel='stylesheet'>
+  <script src="assets/js/lucide.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: 'Roboto', system-ui, sans-serif;
+      background: #0E1117;
+      color: #E8EDF5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .auth-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+
+    /* Brand Side */
+    .auth-brand {
+      background: #0A0F1A;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 56px 52px;
+      overflow: hidden;
+    }
+    /* Mesh grid overlay */
+    .auth-brand::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+    /* Gold glow top-left */
+    .auth-brand::after {
+      content: '';
+      position: absolute;
+      top: -160px; left: -160px;
+      width: 560px; height: 560px;
+      background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    /* Blue glow bottom-right */
+    .brand-glow-blue {
+      position: absolute;
+      bottom: -100px; right: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(61,127,255,0.06) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .brand-logo {
+      font-family: 'Roboto', sans-serif; font-weight: 700;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      color: #E8EDF5;
+      margin-bottom: 36px;
+      position: relative; z-index: 1;
+    }
+    .brand-logo span { color: #C9A84C; }
+
+    .brand-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #C9A84C;
+      margin-bottom: 14px;
+      position: relative; z-index: 1;
+    }
+    .brand-headline {
+      font-family: 'Roboto', sans-serif; font-weight: 700;
+      font-size: 36px;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: #E8EDF5;
+      margin-bottom: 16px;
+      position: relative; z-index: 1;
+    }
+    .brand-headline mark {
+      background: linear-gradient(90deg, #C9A84C, #E8C96E);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand-subtext {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #6B7A94;
+      margin-bottom: 32px;
+      max-width: 360px;
+      position: relative; z-index: 1;
+    }
+
+    /* Stats row */
+    .brand-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 32px;
+      position: relative; z-index: 1;
+    }
+    .brand-stat {
+      background: rgba(255,255,255,0.02);
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .brand-stat__num {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: #C9A84C;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .brand-stat__label {
+      font-size: 10px;
+      color: #4A5568;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Feature list */
+    .brand-features {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+      position: relative; z-index: 1;
+    }
+    .brand-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .brand-feature-icon {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      background: rgba(201,168,76,0.10);
+      border: 1px solid rgba(201,168,76,0.20);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #C9A84C;
+      margin-top: 1px;
+    }
+    .brand-feature-icon svg { width: 14px; height: 14px; }
+    .brand-feature-body { flex: 1; }
+    .brand-feature-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #E8EDF5;
+      margin-bottom: 2px;
+    }
+    .brand-feature-desc {
+      font-size: 11px;
+      color: #4A5568;
+      line-height: 1.5;
+    }
+
+    /* Testimonial card */
+    .brand-quote {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-left: 3px solid #C9A84C;
+      border-radius: 10px;
+      padding: 14px 16px;
+      position: relative; z-index: 1;
+    }
+    .brand-quote__text {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #8A94A8;
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+    .brand-quote__author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-quote__avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #C9A84C, #8B6914);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #0E1117;
+      flex-shrink: 0;
+    }
+    .brand-quote__name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #E8EDF5;
+    }
+    .brand-quote__role {
+      font-size: 11px;
+      color: #4A5568;
+    }
+    .brand-quote__match {
+      margin-left: auto;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #22C55E;
+      background: rgba(34,197,94,0.08);
+      border: 1px solid rgba(34,197,94,0.2);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* Form Side */
+    .auth-form-side {
+      background: #151C2C;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 56px;
+    }
+    .auth-form-container {
+      width: 100%;
+      max-width: 420px;
+    }
+    .auth-form-title {
+      font-family: 'Roboto', sans-serif; font-weight: 700;
+      font-size: 32px;
+      color: #E8EDF5;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .auth-form-subtitle {
+      font-size: 14px;
+      color: #8A94A8;
+      margin-bottom: 32px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #8A94A8;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .form-input {
+      width: 100%;
+      background: #1E2740;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      color: #E8EDF5;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.12s ease;
+    }
+    .form-input::placeholder { color: #4A5568; }
+    .form-input:focus { border-color: #3D7FFF; }
+
+    .btn-signin {
+      width: 100%;
+      background: #3D7FFF;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 24px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+      margin-top: 8px;
+    }
+    .btn-signin:hover { background: #5B94FF; }
+    .btn-signin:active { transform: scale(0.99); }
+    .btn-signin:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .error-msg {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #EF4444;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .error-msg svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 13px;
+      color: #8A94A8;
+    }
+    .auth-footer a {
+      color: #3D7FFF;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .auth-footer a:hover { color: #5B94FF; }
+
+    @media (max-width: 768px) {
+      .auth-layout { grid-template-columns: 1fr; }
+      .auth-brand { display: none; }
+      .auth-form-side { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-layout">
+
+  <!-- Left: Brand Side -->
+  <div class="auth-brand">
+    <div class="brand-glow-blue"></div>
+
+    <div class="brand-logo">humi<span>int</span></div>
+
+    <div class="brand-eyebrow">Professional Intelligence Platform</div>
+    <h1 class="brand-headline">Find a fractional CFO,<br>CTO, or CMO in <mark>48 hours</mark>.</h1>
+    <p class="brand-subtext">
+      LinkedIn minus the noise — with the ability to run your business like Upwork.
+      Every professional gets their own public URL, AI-matched opportunities, and a full hiring lifecycle in one place.
+    </p>
+
+    <!-- Stats -->
+    <div class="brand-stats">
+      <div class="brand-stat">
+        <div class="brand-stat__num">7</div>
+        <div class="brand-stat__label">AI Signals</div>
+      </div>
+      <div class="brand-stat">
+        <div class="brand-stat__num">87%</div>
+        <div class="brand-stat__label">Match Accuracy</div>
+      </div>
+      <div class="brand-stat">
+        <div class="brand-stat__num">&lt;48h</div>
+        <div class="brand-stat__label">Time to Hire</div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="brand-features">
+      <div class="brand-feature">
+        <div class="brand-feature-icon"><i data-lucide="globe"></i></div>
+        <div class="brand-feature-body">
+          <div class="brand-feature-title">Your own public URL</div>
+          <div class="brand-feature-desc">humiint.com/ii/you — your portfolio, bookings & storefront in one link.</div>
+        </div>
+      </div>
+      <div class="brand-feature">
+        <div class="brand-feature-icon"><i data-lucide="brain"></i></div>
+        <div class="brand-feature-body">
+          <div class="brand-feature-title">Transparent AI matching</div>
+          <div class="brand-feature-desc">7-signal engine scores every match. See exactly why — skill overlap, budget fit, availability.</div>
+        </div>
+      </div>
+      <div class="brand-feature">
+        <div class="brand-feature-icon"><i data-lucide="workflow"></i></div>
+        <div class="brand-feature-body">
+          <div class="brand-feature-title">Full hiring lifecycle</div>
+          <div class="brand-feature-desc">Discovery → contract → milestones → payment. No tool-switching, no spreadsheets.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonial -->
+    <div class="brand-quote">
+      <div class="brand-quote__text">
+        "Found a fractional CFO through Humiint in under 3 days. The 94% match score was dead accurate — she raised our Series B in 4 months."
+      </div>
+      <div class="brand-quote__author">
+        <div class="brand-quote__avatar">AP</div>
+        <div>
+          <div class="brand-quote__name">Aria Patel</div>
+          <div class="brand-quote__role">CEO, Acme Fintech</div>
+        </div>
+        <div class="brand-quote__match">94% match</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right: Form Side -->
+  <div class="auth-form-side">
+    <div class="auth-form-container">
+
+      <h2 class="auth-form-title">Welcome back</h2>
+      <p class="auth-form-subtitle">Sign in to your Humiint account</p>
+
+      <div class="error-msg" id="login-error">
+        <i data-lucide="alert-circle"></i>
+        <span id="login-error-text">Invalid credentials.</span>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input class="form-input" type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn-signin" id="signin-btn">Sign In</button>
+      </form>
+
+      <div class="auth-footer">
+        New to Humiint?
+        <a href="index.html#/intro">Create account</a>
+      </div>
+
+      <!-- Test accounts hint -->
+      <div style="margin-top:1.5rem;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6B7280;margin-bottom:10px;">
+          Test Accounts &nbsp;·&nbsp; password: <code style="background:rgba(255,255,255,0.06);padding:1px 5px;border-radius:4px;">demo123</code>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button type="button" onclick="quickFill('alex@example.com','demo123')"
+            style="display:flex;align-items:center;gap:8px;background:none;border:1px solid rgba(255,255,255,0.08);border-radius:7px;padding:7px 10px;color:#9CA3AF;font-size:12px;cursor:pointer;text-align:left;"
+            onmouseover="this.style.borderColor='rgba(201,168,76,0.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+            <span style="font-size:15px;">👤</span>
+            <span><strong style="color:#E8EDF5;">Expert</strong> — Alex Chen &nbsp;<span style="color:#6B7280;">alex@example.com</span></span>
+          </button>
+          <button type="button" onclick="quickFill('aria@acme.com','demo123')"
+            style="display:flex;align-items:center;gap:8px;background:none;border:1px solid rgba(255,255,255,0.08);border-radius:7px;padding:7px 10px;color:#9CA3AF;font-size:12px;cursor:pointer;text-align:left;"
+            onmouseover="this.style.borderColor='rgba(61,127,255,0.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+            <span style="font-size:15px;">🏢</span>
+            <span><strong style="color:#E8EDF5;">Client</strong> — Acme Fintech &nbsp;<span style="color:#6B7280;">aria@acme.com</span></span>
+          </button>
+          <button type="button" onclick="quickFill('admin@humiint.com','admin123')"
+            style="display:flex;align-items:center;gap:8px;background:none;border:1px solid rgba(255,255,255,0.08);border-radius:7px;padding:7px 10px;color:#9CA3AF;font-size:12px;cursor:pointer;text-align:left;"
+            onmouseover="this.style.borderColor='rgba(255,255,255,0.15)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'">
+            <span style="font-size:15px;">⚙️</span>
+            <span><strong style="color:#E8EDF5;">Admin</strong> &nbsp;<span style="color:#6B7280;">admin@humiint.com</span> &nbsp;/ admin123</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Load core JS — same files as index.html but standalone -->
+<script src="js/db/db.js"></script>
+<script src="js/db/seed.js"></script>
+<script src="js/state.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/auth/auth.js"></script>
+
+<script>
+  // Redirect already-logged-in users
+  document.addEventListener('DOMContentLoaded', async () => {
+    await openDB();
+    await seedDatabase();
+    lucide.createIcons();
+
+    const user = getCurrentUser();
+    if (user) {
+      const dest = { expert: '#/expert/dashboard', client: '#/client/dashboard', admin: '#/admin/dashboard' };
+      window.location.href = 'index.html' + (dest[user.role] || '#/expert/dashboard');
+      return;
+    }
+
+    document.getElementById('login-form').addEventListener('submit', handleLogin);
+  });
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errorDiv = document.getElementById('login-error');
+    const errorTxt = document.getElementById('login-error-text');
+    const btn      = document.getElementById('signin-btn');
+
+    errorDiv.style.display = 'none';
+    btn.textContent = 'Signing in…';
+    btn.disabled = true;
+
+    try {
+      await loginWithCredentials(email, password);
+      // loginWithCredentials stores session and redirects to index.html
+    } catch (err) {
+      errorTxt.textContent = err.message || 'Sign in failed. Please try again.';
+      errorDiv.style.display = 'flex';
+      lucide.createIcons({ nodes: [errorDiv] });
+      btn.textContent = 'Sign In';
+      btn.disabled = false;
+    }
+  }
+
+  function quickFill(email, password) {
+    document.getElementById('login-email').value = email;
+    document.getElementById('login-password').value = password;
+    document.getElementById('login-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  }
+</script>
+
+</body>
+</html>

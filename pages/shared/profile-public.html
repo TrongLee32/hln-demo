@@ -1,0 +1,2010 @@
+<!-- profile-public.html — Humiint Public Expert Profile (Flagship Page) -->
+<div class="page-layout" id="profile-layout">
+
+  <!-- Navbar injected here -->
+  <div id="navbar-slot"></div>
+
+  <!-- Sidebar injected here -->
+  <div id="sidebar-slot"></div>
+
+  <!-- ═══════════════════════════════ MAIN CONTENT ═══════════════════════════════ -->
+  <main class="main-content profile-main" id="profile-main" style="padding:0;overflow-y:auto;">
+
+    <!-- Loading skeleton -->
+    <div id="profile-loading" style="padding:32px 32px 0;">
+      <div style="height:200px;background:var(--bg-elevated);border-radius:var(--radius-lg);margin-bottom:24px;animation:shimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-surface) 50%,var(--bg-elevated) 75%);"></div>
+      <div style="display:flex;gap:24px;">
+        <div style="flex:1;display:flex;flex-direction:column;gap:16px;">
+          <div style="height:24px;background:var(--bg-elevated);border-radius:6px;width:60%;animation:shimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-surface) 50%,var(--bg-elevated) 75%);"></div>
+          <div style="height:16px;background:var(--bg-elevated);border-radius:6px;width:40%;animation:shimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-surface) 50%,var(--bg-elevated) 75%);"></div>
+        </div>
+        <div style="width:260px;height:200px;background:var(--bg-elevated);border-radius:var(--radius-lg);animation:shimmer 1.5s infinite linear;background-size:200% 100%;background-image:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-surface) 50%,var(--bg-elevated) 75%);flex-shrink:0;"></div>
+      </div>
+    </div>
+
+    <!-- Actual profile content (hidden until loaded) -->
+    <div id="profile-content" style="display:none;">
+
+      <!-- ── HERO SECTION ── -->
+      <div class="profile-hero" id="profile-hero">
+        <!-- Cover image area -->
+        <div class="profile-cover" id="profile-cover"></div>
+
+        <!-- Hero footer: avatar + badges + quick info -->
+        <div class="profile-hero-footer">
+          <div class="profile-hero-left">
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar" id="profile-avatar-el"></div>
+              <div class="profile-avatar-verified" id="profile-verified-ring" style="display:none;">
+                <i data-lucide="badge-check"></i>
+              </div>
+            </div>
+            <div class="profile-hero-badges" id="profile-hero-badges"></div>
+          </div>
+          <div class="profile-hero-actions-top" id="hero-actions-top"></div>
+        </div>
+      </div>
+
+      <!-- ── PROFILE BODY ── -->
+      <div class="profile-body">
+
+        <!-- ── LEFT COLUMN ── -->
+        <div class="profile-body-left">
+
+          <!-- Name & title block -->
+          <div class="profile-name-block">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h1 class="profile-name" id="profile-name">—</h1>
+                <div class="profile-title-line" id="profile-title-line"></div>
+              </div>
+              <div id="profile-availability-badge"></div>
+            </div>
+
+            <!-- Inline stats row -->
+            <div class="profile-inline-stats" id="profile-inline-stats"></div>
+          </div>
+
+          <!-- Skill tags -->
+          <div class="profile-skills" id="profile-skills"></div>
+
+          <!-- ── TABS ── -->
+          <div class="tabs" id="profile-tabs">
+            <div class="tab active" onclick="switchTab('about', this)">About</div>
+            <div class="tab" onclick="switchTab('portfolio', this)">Portfolio</div>
+            <div class="tab" onclick="switchTab('courses', this)">
+              <i data-lucide="graduation-cap" style="width:13px;height:13px;vertical-align:-1px;margin-right:4px;"></i>Courses
+            </div>
+          </div>
+
+          <!-- About tab -->
+          <div class="tab-content active" id="tab-about">
+            <!-- Bio -->
+            <div class="profile-section">
+              <div class="profile-section-title">
+                <i data-lucide="user"></i> Bio
+              </div>
+              <p class="profile-bio" id="profile-bio"></p>
+            </div>
+
+            <!-- Experience -->
+            <div class="profile-section">
+              <div class="profile-section-title">
+                <i data-lucide="briefcase"></i> Experience
+              </div>
+              <div id="profile-experience" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+
+            <!-- Education -->
+            <div class="profile-section" id="edu-section" style="display:none;">
+              <div class="profile-section-title">
+                <i data-lucide="graduation-cap"></i> Education
+              </div>
+              <div id="profile-education" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+
+            <!-- Certifications -->
+            <div class="profile-section" id="certs-section" style="display:none;">
+              <div class="profile-section-title">
+                <i data-lucide="shield-check"></i> Certifications
+              </div>
+              <div class="certs-list" id="profile-certs"></div>
+            </div>
+          </div>
+
+          <!-- Portfolio tab -->
+          <div class="tab-content" id="tab-portfolio">
+            <div class="portfolio-grid" id="profile-portfolio"></div>
+          </div>
+
+          <!-- Courses / Knowledge Hub tab -->
+          <div class="tab-content" id="tab-courses">
+            <div id="profile-courses-list"></div>
+          </div>
+
+        </div><!-- /profile-body-left -->
+
+        <!-- ── RIGHT STICKY SIDEBAR ── -->
+        <aside class="profile-sidebar-right">
+          <div class="profile-sidebar-card" id="profile-sidebar-card">
+
+            <!-- Match score (client view only) -->
+            <div id="match-score-block" style="display:none;margin-bottom:20px;">
+              <div class="match-score-display" id="match-score-display"></div>
+            </div>
+
+            <!-- Rate -->
+            <div class="profile-rate" id="profile-rate"></div>
+
+            <!-- CTA buttons -->
+            <div class="sidebar-cta-stack">
+              <button class="btn btn-primary btn-full" id="btn-message" style="margin-bottom:10px;">
+                <i data-lucide="message-circle"></i> Message
+              </button>
+              <button class="btn btn-secondary btn-full" id="btn-book" style="margin-bottom:10px;">
+                <i data-lucide="calendar"></i> Book a Call
+              </button>
+              <button class="btn btn-gold btn-full" id="btn-hire">
+                <i data-lucide="zap"></i> Hire Now
+              </button>
+            </div>
+
+            <!-- Download CV dropdown -->
+            <div style="position:relative;margin-top:10px;" id="cv-download-wrap">
+              <button class="btn btn-secondary btn-full" id="btn-download-cv" onclick="toggleCvDropdown(event)">
+                <i data-lucide="download" id="cv-btn-icon" style="width:14px;height:14px;"></i>
+                <span id="cv-btn-label">Download CV</span>
+                <i data-lucide="chevron-down" style="width:13px;height:13px;margin-left:auto;"></i>
+              </button>
+              <div id="cv-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg-surface);border:1px solid var(--border-mid);border-radius:var(--radius-md);box-shadow:0 8px 24px rgba(0,0,0,0.3);z-index:300;overflow:hidden;">
+                <button class="cv-dropdown-item" onclick="doDownload('cv')">
+                  <i data-lucide="file-text" style="width:14px;height:14px;flex-shrink:0;"></i>
+                  Download CV (PDF)
+                </button>
+                <button class="cv-dropdown-item" onclick="doDownload('portfolio')">
+                  <i data-lucide="folder-open" style="width:14px;height:14px;flex-shrink:0;"></i>
+                  Download Portfolio
+                </button>
+              </div>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <!-- Mini stats -->
+            <div class="sidebar-mini-stats" id="sidebar-mini-stats"></div>
+          </div>
+        </aside>
+
+      </div><!-- /profile-body -->
+    </div><!-- /profile-content -->
+
+    <!-- ── PROFILE SAVE BAR (edit mode) ── -->
+    <div class="profile-save-bar" id="profile-save-bar">
+      <span style="flex:1;font-size:13px;color:var(--text-muted);">Unsaved changes</span>
+      <button class="btn btn-ghost btn-sm" onclick="exitProfileEdit()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveProfileChanges()">
+        <i data-lucide="save" style="width:14px;height:14px;"></i> Save Changes
+      </button>
+    </div>
+
+    <!-- ── STICKY MOBILE ACTION BAR ── -->
+    <div class="profile-action-bar" id="profile-action-bar" style="display:none;">
+      <button class="btn btn-secondary" id="mobile-btn-message">
+        <i data-lucide="message-circle"></i> Message
+      </button>
+      <button class="btn btn-secondary" id="mobile-btn-book">
+        <i data-lucide="calendar"></i> Call
+      </button>
+      <button class="btn btn-gold" style="flex:1;" id="mobile-btn-hire">
+        <i data-lucide="zap"></i> Hire Now
+      </button>
+    </div>
+
+  </main>
+
+</div><!-- /page-layout -->
+
+<!-- Book a Call Modal -->
+<div class="modal-overlay" id="booking-modal" onclick="if(event.target===this)closeBookingModal()" style="z-index:500;">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal__header">
+      <h2 class="modal__title">Book a Call</h2>
+      <button class="modal__close" onclick="closeBookingModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div id="booking-modal-body"></div>
+    <div class="modal__footer">
+      <button class="btn btn-ghost" onclick="closeBookingModal()">Cancel</button>
+      <button class="btn btn-primary" id="booking-confirm-btn" onclick="confirmBooking()">
+        <i data-lucide="calendar-check" style="width:14px;height:14px;"></i> Confirm Booking
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ STYLES ════════════════════════════════ -->
+<style>
+/* ── Profile Hero ── */
+.profile-hero {
+  position: relative;
+  margin-bottom: 0;
+  overflow: visible;
+}
+.profile-cover {
+  height: 200px;
+  background: linear-gradient(135deg, #1E2740 0%, #151C2C 40%, #0E1117 100%);
+  position: relative;
+  overflow: hidden;
+}
+.profile-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 80% at 20% 50%, rgba(201,168,76,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 80% 30%, rgba(61,127,255,0.06) 0%, transparent 55%);
+}
+.profile-cover::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 80px;
+  background: linear-gradient(to bottom, transparent, rgba(14,17,23,0.6));
+}
+.profile-hero-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 32px 0;
+  position: relative;
+  z-index: 2;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: -52px;
+}
+.profile-hero-left {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+.profile-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.profile-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 4px solid var(--bg-base);
+  box-shadow: 0 0 0 3px var(--gold), 0 8px 32px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--gold);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.profile-avatar-verified {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  background: var(--gold);
+  border: 2px solid var(--bg-base);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0E1117;
+}
+.profile-avatar-verified svg { width: 14px; height: 14px; }
+.profile-hero-badges {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+.profile-featured-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(135deg, rgba(201,168,76,0.2), rgba(201,168,76,0.08));
+  border: 1px solid rgba(201,168,76,0.4);
+  border-radius: var(--radius-full);
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.profile-featured-badge svg { width: 12px; height: 12px; }
+.profile-hero-actions-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── Profile Body ── */
+.profile-body {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 28px;
+  padding: 28px 32px 80px;
+  align-items: start;
+}
+.profile-body-left { min-width: 0; }
+
+/* Name block */
+.profile-name-block {
+  margin-bottom: 20px;
+}
+.profile-name {
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 4px;
+}
+.profile-title-line {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.profile-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.profile-location svg { width: 13px; height: 13px; }
+.profile-inline-stats {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.profile-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.profile-stat-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.profile-stat-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-mid);
+  flex-shrink: 0;
+}
+.profile-stat--gold .profile-stat-value { color: var(--gold); }
+
+/* Skills */
+.profile-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+/* Sections */
+.profile-section {
+  margin-bottom: 28px;
+}
+.profile-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.profile-section-title svg { width: 14px; height: 14px; }
+.profile-bio {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+/* Experience block */
+.exp-block {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-md);
+}
+.exp-block__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--gold);
+}
+.exp-block__icon svg { width: 18px; height: 18px; }
+.exp-block__content { flex: 1; min-width: 0; }
+
+/* Job title / school name */
+.exp-block__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+/* Company / degree subtitle */
+.exp-block__company {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+/* Date range */
+.exp-block__dates {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+/* Description */
+.exp-block__desc {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-top: 6px;
+}
+/* Years-of-exp display (kept for legacy/summary use) */
+.exp-block__years {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.exp-block__label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.industry-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.industry-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Certs */
+.certs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cert-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast);
+}
+.cert-item:hover { border-color: var(--border-mid); }
+.cert-item__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(34,197,94,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--success);
+  flex-shrink: 0;
+}
+.cert-item__icon svg { width: 16px; height: 16px; }
+.cert-item__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.cert-item__issuer {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.cert-item__year {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Portfolio */
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.portfolio-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+.portfolio-card:hover {
+  border-color: var(--border-mid);
+  transform: translateY(-2px);
+}
+.portfolio-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(61,127,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cta);
+  flex-shrink: 0;
+}
+.portfolio-card__icon svg { width: 22px; height: 22px; }
+.portfolio-card__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+}
+.portfolio-card__type {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.portfolio-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.portfolio-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-muted);
+}
+.portfolio-empty svg { width: 40px; height: 40px; opacity: 0.3; margin: 0 auto 12px; }
+.portfolio-empty p { font-size: 14px; }
+
+/* ── Right sidebar ── */
+.profile-sidebar-right {
+  position: sticky;
+  top: 88px;
+}
+.profile-sidebar-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+}
+.profile-rate {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+  letter-spacing: -0.02em;
+}
+.profile-rate span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+}
+.sidebar-divider {
+  border: none;
+  border-top: 1px solid var(--border-dim);
+  margin: 20px 0;
+}
+.sidebar-mini-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mini-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.mini-stat__label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+}
+.mini-stat__label svg { width: 14px; height: 14px; }
+.mini-stat__value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.btn-full { width: 100%; }
+
+/* Match score display */
+.match-score-display {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  text-align: center;
+}
+.match-score-display__pct {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.match-score-display__pct.high { color: var(--success); }
+.match-score-display__pct.mid  { color: var(--warning); }
+.match-score-display__pct.low  { color: var(--text-muted); }
+.match-score-display__label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.match-score-bar-track {
+  height: 4px;
+  background: var(--bg-base);
+  border-radius: 2px;
+  margin: 10px 0 8px;
+  overflow: hidden;
+}
+.match-score-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s ease;
+}
+.match-score-bar-fill.high { background: var(--success); }
+.match-score-bar-fill.mid  { background: var(--warning); }
+.match-score-bar-fill.low  { background: var(--text-muted); }
+
+/* ── Mobile action bar ── */
+.profile-action-bar {
+  position: fixed;
+  bottom: 0; left: 240px; right: 0;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-dim);
+  padding: 12px 24px;
+  display: flex;
+  gap: 10px;
+  z-index: 200;
+  backdrop-filter: blur(8px);
+}
+
+/* ── Availability badge ── */
+.avail-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+}
+.avail-badge--available {
+  background: var(--success-dim);
+  color: var(--success);
+  border: 1px solid rgba(34,197,94,0.25);
+}
+.avail-badge--open {
+  background: var(--info-dim);
+  color: var(--info);
+  border: 1px solid rgba(56,189,248,0.25);
+}
+.avail-badge--busy {
+  background: var(--danger-dim);
+  color: var(--danger);
+  border: 1px solid rgba(239,68,68,0.25);
+}
+.avail-badge .avail-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.avail-badge--available .avail-dot {
+  box-shadow: 0 0 0 3px rgba(34,197,94,0.2);
+  animation: pulseDot 2s ease infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.3); }
+  50% { box-shadow: 0 0 0 5px rgba(34,197,94,0); }
+}
+
+/* ── Knowledge Hub / Courses ── */
+.course-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.course-hub-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+.course-hub-card:hover { border-color: var(--border-mid); transform: translateY(-2px); }
+.course-hub-card__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+}
+.level-beginner { background: rgba(34,197,94,0.12); color: var(--success); }
+.level-intermediate { background: rgba(251,191,36,0.12); color: var(--warning); }
+.level-advanced { background: rgba(239,68,68,0.12); color: var(--danger); }
+.course-hub-card__title { font-size: 14px; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
+.course-hub-card__meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 12px; }
+.course-hub-card__price { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--gold); margin-top: auto; }
+.course-hub-empty { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+.course-hub-empty svg { width: 40px; height: 40px; opacity: 0.3; display: block; margin: 0 auto 12px; }
+
+/* Shimmer animation */
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Page enter */
+.page-enter { animation: fadeSlideUp 0.3s ease; }
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive: collapse right sidebar */
+@media (max-width: 900px) {
+  .profile-body { grid-template-columns: 1fr; }
+  .profile-sidebar-right { display: none; }
+  .profile-action-bar { display: flex !important; left: 0; }
+  .profile-hero-footer { padding: 0 20px 0; margin-top: -40px; }
+  .profile-body { padding: 20px 20px 100px; }
+  .profile-cover { height: 140px; }
+  .profile-avatar { width: 88px; height: 88px; font-size: 26px; }
+}
+
+/* ── CV Download Dropdown ── */
+.cv-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.cv-dropdown-item:hover { background: var(--bg-elevated); }
+
+/* ── Inline Edit Mode ── */
+.profile-save-bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-mid);
+  padding: 12px 32px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+}
+.edit-field {
+  width: 100%;
+  background: var(--bg-base);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-primary);
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color var(--transition-fast);
+}
+.edit-field:focus { border-color: var(--cta); }
+.edit-textarea {
+  width: 100%;
+  background: var(--bg-base);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.7;
+  outline: none;
+  resize: vertical;
+  min-height: 90px;
+  box-sizing: border-box;
+  transition: border-color var(--transition-fast);
+}
+.edit-textarea:focus { border-color: var(--cta); }
+.edit-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+.edit-group { margin-bottom: 12px; }
+.edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.edit-entry-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius-md);
+  padding: 16px 44px 16px 16px;
+  margin-bottom: 10px;
+  position: relative;
+}
+.edit-entry-delete {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 7px;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  line-height: 1;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.edit-entry-delete:hover { color: var(--danger); background: var(--danger-dim); }
+.edit-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  background: var(--bg-elevated);
+  border: 1px dashed var(--border-mid);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  width: 100%;
+  margin-top: 4px;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+.edit-add-btn:hover { border-color: var(--cta); color: var(--cta); }
+.tags-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  min-height: 44px;
+  cursor: text;
+  transition: border-color var(--transition-fast);
+}
+.tags-editor:focus-within { border-color: var(--cta); }
+.tag-edit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(61,127,255,0.12);
+  border: 1px solid rgba(61,127,255,0.25);
+  border-radius: var(--radius-full);
+  padding: 3px 8px;
+  font-size: 12px;
+  color: var(--cta);
+}
+.tag-edit-chip button {
+  background: none;
+  border: none;
+  color: currentColor;
+  cursor: pointer;
+  padding: 0 0 0 2px;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.7;
+}
+.tag-edit-chip button:hover { opacity: 1; }
+.tag-input-inline {
+  background: none;
+  border: none;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text-primary);
+  min-width: 120px;
+  flex: 1;
+}
+</style>
+
+<!-- ════════════════════════════════ SCRIPT ════════════════════════════════ -->
+<script>
+(async function initProfilePublic() {
+  'use strict';
+
+  // ── 1. Load shell components ──────────────────────────────
+  async function injectComponent(slotId, filePath) {
+    try {
+      const res  = await fetch(filePath);
+      if (!res.ok) return;
+      const html = await res.text();
+      const slot = document.getElementById(slotId);
+      if (slot) slot.outerHTML = html;
+    } catch (e) {
+      console.warn('[Profile] Component inject failed:', filePath, e);
+    }
+  }
+
+  await injectComponent('navbar-slot', 'pages/components/navbar.html');
+
+  const user = getCurrentUser();
+  if (user) {
+    const sidebarMap = {
+      expert: 'pages/components/sidebar-expert.html',
+      client: 'pages/components/sidebar-client.html',
+      admin:  'pages/components/sidebar-admin.html',
+    };
+    const sidebarFile = sidebarMap[user.role];
+    if (sidebarFile) await injectComponent('sidebar-slot', sidebarFile);
+  }
+
+  lucide.createIcons();
+
+  // ── 2. Determine which expert to load ─────────────────────
+  const expertId    = getRouteParam('id')       || null;
+  const expertSlug  = getRouteParam('username') || null;
+
+  let expert = null;
+  let expertUser = null;
+
+  if (expertId) {
+    expert     = await dbGet('experts', expertId);
+    expertUser = await dbGet('users', expertId);
+  } else if (expertSlug) {
+    const all  = await dbGetAll('experts');
+    expert     = all.find(e => e.username === expertSlug) || null;
+    if (expert) expertUser = await dbGet('users', expert.userId);
+  }
+
+  // Fallback to u1 (Alex Chen)
+  if (!expert) {
+    expert     = await dbGet('experts', 'u1');
+    expertUser = await dbGet('users', 'u1');
+  }
+
+  if (!expert) {
+    document.getElementById('profile-loading').innerHTML = `
+      <div style="padding:80px 32px;text-align:center;color:var(--text-muted);">
+        <p style="font-size:16px;">Expert not found.</p>
+      </div>`;
+    return;
+  }
+
+  // ── 3. Get match score if client is viewing ────────────────
+  let matchData = null;
+  if (user && user.role === 'client') {
+    try {
+      // Try to find current job from context or use first active job
+      const jobs = await dbGetByIndex('jobs', 'clientId', user.id);
+      const activeJob = jobs.find(j => j.status === 'open') || jobs[0];
+      if (activeJob && typeof getScoreForPair === 'function') {
+        matchData = await getScoreForPair(expert.userId, activeJob.id);
+      }
+    } catch (e) {
+      console.warn('[Profile] Match score error:', e);
+    }
+  }
+
+  // ── 4. Render ──────────────────────────────────────────────
+  renderProfile(expert, expertUser, matchData);
+
+  // Expose globals for inline edit mode
+  window.__pex  = expert;
+  window.__puser = expertUser;
+  window.__renderProfile = function(ex, exUser) { renderProfile(ex, exUser, matchData); };
+
+  // ── 5. Load courses for Knowledge Hub tab ─────────────────
+  try {
+    let courses = [];
+    try { courses = await dbGetByIndex('courses', 'expertId', expert.userId); } catch(e) {}
+    if (!courses.length) {
+      const all = await dbGetAll('courses').catch(() => []);
+      courses = all.filter(c => (c.expertId === expert.userId || c.instructorId === expert.userId) && c.status === 'published');
+    }
+    const coursesList = document.getElementById('profile-courses-list');
+    if (coursesList) {
+      if (courses.length) {
+        const levelClass = { beginner: 'level-beginner', intermediate: 'level-intermediate', advanced: 'level-advanced' };
+        coursesList.innerHTML = `<div class="course-hub-grid">${courses.map(c => `
+          <div class="course-hub-card" onclick="navigate('#/client/courses')">
+            <span class="course-hub-card__level ${levelClass[c.level] || 'level-beginner'}">${c.level || 'Beginner'}</span>
+            <div class="course-hub-card__title">${escHtml(c.title)}</div>
+            <div class="course-hub-card__meta">
+              <span><i data-lucide="clock" style="width:11px;height:11px;vertical-align:-1px;"></i> ${c.durationHrs || '?'}h</span>
+              <span><i data-lucide="users" style="width:11px;height:11px;vertical-align:-1px;"></i> ${c.enrolledCount || 0} enrolled</span>
+            </div>
+            <div class="course-hub-card__price">${c.price ? formatUSD(c.price) : 'Free'}</div>
+          </div>`).join('')}</div>`;
+      } else {
+        coursesList.innerHTML = `
+          <div class="course-hub-empty">
+            <i data-lucide="graduation-cap"></i>
+            <p>No published courses yet.</p>
+          </div>`;
+      }
+      lucide.createIcons();
+    }
+  } catch(e) { console.warn('[Profile] Courses load error:', e); }
+
+  // ── 5. Wire CTA buttons ────────────────────────────────────
+  function wireButtons() {
+    const messageHandler = () => navigate(`#/messages/${expert.userId}`);
+    const bookHandler    = () => {
+      openBookingModal(expert);
+    };
+    const hireHandler    = () => {
+      if (user && user.role === 'client') {
+        navigate('#/client/job-create');
+      } else {
+        showToast('Sign in as a client to hire this expert.', 'info');
+      }
+    };
+
+    document.getElementById('btn-message')?.addEventListener('click', messageHandler);
+    document.getElementById('btn-book')?.addEventListener('click', bookHandler);
+    document.getElementById('btn-hire')?.addEventListener('click', hireHandler);
+    document.getElementById('mobile-btn-message')?.addEventListener('click', messageHandler);
+    document.getElementById('mobile-btn-book')?.addEventListener('click', bookHandler);
+    document.getElementById('mobile-btn-hire')?.addEventListener('click', hireHandler);
+  }
+
+  // ────────────────────────────────────────────────────────────
+  function renderProfile(ex, exUser, match) {
+    // Cover
+    renderCover(ex);
+
+    // Avatar
+    const avatarEl = document.getElementById('profile-avatar-el');
+    if (avatarEl) {
+      if (exUser?.avatarUrl) {
+        avatarEl.innerHTML = `<img src="${exUser.avatarUrl}" alt="${ex.displayName}" />`;
+      } else {
+        avatarEl.textContent = initials(ex.displayName);
+      }
+    }
+
+    // Verified ring
+    if (ex.isVerified) {
+      const ring = document.getElementById('profile-verified-ring');
+      if (ring) ring.style.display = 'flex';
+    }
+
+    // Hero badges
+    const badgesEl = document.getElementById('profile-hero-badges');
+    if (badgesEl) {
+      let badgesHtml = '';
+      if (ex.featuredTier === 'gold') {
+        badgesHtml += `<div class="profile-featured-badge"><i data-lucide="star"></i> Gold Featured</div>`;
+      }
+      if (ex.isVerified) {
+        badgesHtml += `<span class="badge-verified" style="margin-top:4px;"><i data-lucide="badge-check" style="width:11px;height:11px;"></i> Verified</span>`;
+      }
+      const tierHtml = ex.tier
+        ? `<span class="badge-tier ${tierClass(ex.tier)}" style="margin-top:4px;">${tierLabel(ex.tier)}</span>`
+        : '';
+      badgesEl.innerHTML = badgesHtml + tierHtml;
+    }
+
+    // Hero action buttons (share / copy link)
+    const heroActionsTop = document.getElementById('hero-actions-top');
+    if (heroActionsTop) {
+      let cardBtn = '';
+      let editBtn = '';
+      if (user && user.id === ex.userId) {
+        cardBtn = `
+          <button class="btn btn-gold btn-sm" onclick="navigate('#/business-card')" style="margin-right:8px;">
+            <i data-lucide="credit-card"></i> My Business Card
+          </button>
+        `;
+        editBtn = `
+          <button class="btn btn-secondary btn-sm" id="btn-edit-profile" onclick="enterProfileEdit()">
+            <i data-lucide="edit-2"></i> Edit Profile
+          </button>
+        `;
+      }
+      heroActionsTop.innerHTML = `
+        ${cardBtn}
+        ${editBtn}
+        <button class="btn btn-ghost btn-sm" onclick="copyProfileLink('${ex.publicUrl || 'humiint.com/ii/' + ex.username}')">
+          <i data-lucide="link-2"></i> Copy Link
+        </button>
+      `;
+    }
+
+    // Name
+    const nameEl = document.getElementById('profile-name');
+    if (nameEl) nameEl.textContent = ex.displayName;
+
+    // Title line
+    const titleLine = document.getElementById('profile-title-line');
+    if (titleLine) {
+      const locationHtml = ex.location
+        ? `<span class="profile-location"><i data-lucide="map-pin"></i>${ex.location}</span>`
+        : '';
+      titleLine.innerHTML = `
+        <span>${escHtml(ex.title)}</span>
+        ${locationHtml ? '<span style="color:var(--border-mid);">·</span>' + locationHtml : ''}
+      `;
+    }
+
+    // Availability badge
+    const availEl = document.getElementById('profile-availability-badge');
+    if (availEl && ex.availability) {
+      const clsMap = {
+        actively_available: 'avail-badge--available',
+        open_to_right:      'avail-badge--open',
+        fully_booked:       'avail-badge--busy',
+      };
+      const labelMap = {
+        actively_available: 'Actively Available',
+        open_to_right:      'Open to Opportunities',
+        fully_booked:       'Fully Booked',
+      };
+      const cls   = clsMap[ex.availability]   || 'avail-badge--open';
+      const label = labelMap[ex.availability] || 'Available';
+      availEl.innerHTML = `
+        <div class="avail-badge ${cls}">
+          <span class="avail-dot"></span>
+          ${label}
+        </div>
+      `;
+    }
+
+    // Inline stats
+    const statsEl = document.getElementById('profile-inline-stats');
+    if (statsEl) {
+      const ratingHtml = ex.ratingAvg > 0
+        ? `<div class="profile-stat profile-stat--gold">
+             <span style="color:var(--gold);font-size:15px;">★</span>
+             <span class="profile-stat-value">${ex.ratingAvg.toFixed(1)}</span>
+           </div>
+           <div class="profile-stat-sep"></div>`
+        : '';
+      const jobsHtml = ex.jobsCompleted > 0
+        ? `<div class="profile-stat">
+             <i data-lucide="check-circle" style="width:14px;height:14px;"></i>
+             <span class="profile-stat-value">${ex.jobsCompleted}</span>
+             <span>jobs</span>
+           </div>
+           <div class="profile-stat-sep"></div>`
+        : '';
+      const rateHtml = ex.hourlyRate
+        ? `<div class="profile-stat">
+             <span class="profile-stat-value">${formatUSD(ex.hourlyRate)}/hr</span>
+           </div>`
+        : '';
+      const responseHtml = ex.responseTimeHrs
+        ? `<div class="profile-stat-sep"></div>
+           <div class="profile-stat">
+             <i data-lucide="clock" style="width:14px;height:14px;"></i>
+             <span>~${ex.responseTimeHrs}hr response</span>
+           </div>`
+        : '';
+      statsEl.innerHTML = ratingHtml + jobsHtml + rateHtml + responseHtml;
+    }
+
+    // Skill tags
+    const skillsEl = document.getElementById('profile-skills');
+    if (skillsEl && ex.skills?.length) {
+      skillsEl.innerHTML = ex.skills.map(s =>
+        `<span class="tag-skill">${escHtml(s)}</span>`
+      ).join('');
+    }
+
+    // Bio
+    const bioEl = document.getElementById('profile-bio');
+    if (bioEl) bioEl.textContent = ex.bio || 'No bio provided.';
+
+    // Experience
+    const expEl = document.getElementById('profile-experience');
+    if (expEl) {
+      if (ex.experiences && ex.experiences.length > 0) {
+        expEl.innerHTML = ex.experiences.map(exp => `
+          <div class="exp-block">
+            <div class="exp-block__icon"><i data-lucide="briefcase"></i></div>
+            <div class="exp-block__content">
+              <div class="exp-block__title">${escHtml(exp.title)}</div>
+              <div class="exp-block__company">${escHtml(exp.company)}</div>
+              <div class="exp-block__dates">${escHtml(exp.start)} – ${escHtml(exp.end || 'Present')}</div>
+              ${exp.description ? `<div class="exp-block__desc">${escHtml(exp.description)}</div>` : ''}
+            </div>
+          </div>
+        `).join('');
+      } else {
+        const industryTagsHtml = (ex.industries || []).map(i =>
+          `<span class="industry-tag">${escHtml(i)}</span>`
+        ).join('');
+        expEl.innerHTML = `
+          <div class="exp-block">
+            <div class="exp-block__icon"><i data-lucide="briefcase"></i></div>
+            <div class="exp-block__content">
+              <div class="exp-block__years">${ex.yearsExperience}+ yrs</div>
+              <div class="exp-block__label">Professional Experience</div>
+              ${industryTagsHtml ? `<div class="industry-tags">${industryTagsHtml}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Education
+    if (ex.education && ex.education.length > 0) {
+      const eduSection = document.getElementById('edu-section');
+      const eduEl = document.getElementById('profile-education');
+      if (eduSection) eduSection.style.display = 'block';
+      if (eduEl) {
+        eduEl.innerHTML = ex.education.map(ed => `
+          <div class="exp-block">
+            <div class="exp-block__icon"><i data-lucide="graduation-cap"></i></div>
+            <div class="exp-block__content">
+              <div class="exp-block__title">${escHtml(ed.school)}</div>
+              <div class="exp-block__company">${escHtml(ed.degree)}</div>
+              <div class="exp-block__dates">${escHtml(ed.year)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Certifications
+    if (ex.certifications?.length) {
+      const certsSection = document.getElementById('certs-section');
+      const certsEl      = document.getElementById('profile-certs');
+      if (certsSection) certsSection.style.display = 'block';
+      if (certsEl) {
+        certsEl.innerHTML = ex.certifications.map(c => `
+          <div class="cert-item">
+            <div class="cert-item__icon"><i data-lucide="shield-check"></i></div>
+            <div style="flex:1;min-width:0;">
+              <div class="cert-item__name">${escHtml(c.name)}</div>
+              <div class="cert-item__issuer">${escHtml(c.issuer)}</div>
+            </div>
+            <div class="cert-item__year">${c.year}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Portfolio
+    const portfolioEl = document.getElementById('profile-portfolio');
+    if (portfolioEl) {
+      if (ex.portfolioFiles?.length) {
+        portfolioEl.innerHTML = ex.portfolioFiles.map(f => `
+          <div class="portfolio-card">
+            <div class="portfolio-card__icon">
+              <i data-lucide="${f.type === 'pdf' ? 'file-text' : f.type === 'link' ? 'external-link' : 'file'}"></i>
+            </div>
+            <div class="portfolio-card__name">${escHtml(f.name)}</div>
+            <div class="portfolio-card__footer">
+              <span class="portfolio-card__type">${escHtml(f.type || 'file')}</span>
+              <button class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:12px;" onclick="showToast('Download would open here in production.','info')">
+                <i data-lucide="download"></i> Download
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        portfolioEl.innerHTML = `
+          <div class="portfolio-empty">
+            <i data-lucide="folder-open" style="display:block;margin:0 auto 12px;"></i>
+            <p>No portfolio files yet.</p>
+          </div>
+        `;
+      }
+    }
+
+    // ── Right sidebar ──────────────────────────────────────
+    // Match score
+    if (match && match.score != null) {
+      const matchBlock   = document.getElementById('match-score-block');
+      const matchDisplay = document.getElementById('match-score-display');
+      if (matchBlock && matchDisplay) {
+        matchBlock.style.display = 'block';
+        const cls = matchClass(match.score);
+        matchDisplay.innerHTML = `
+          <div class="match-score-display__pct ${cls}">${match.score}%</div>
+          <div class="match-score-bar-track">
+            <div class="match-score-bar-fill ${cls}" style="width:${match.score}%;"></div>
+          </div>
+          <div class="match-score-display__label">AI Match Score</div>
+        `;
+      }
+    }
+
+    // Rate
+    const rateEl = document.getElementById('profile-rate');
+    if (rateEl) {
+      if (ex.hourlyRate) {
+        rateEl.innerHTML = `${formatUSD(ex.hourlyRate)}<span> / hour</span>`;
+      } else {
+        rateEl.innerHTML = `<span style="font-family:var(--font-body);font-size:14px;color:var(--text-muted);">Rate on request</span>`;
+      }
+    }
+
+    // Mini stats
+    const miniStatsEl = document.getElementById('sidebar-mini-stats');
+    if (miniStatsEl) {
+      const stats = [
+        { icon: 'clock',       label: 'Response time',    value: ex.responseTimeHrs ? `~${ex.responseTimeHrs}hr` : '—' },
+        { icon: 'check-circle',label: 'Completion rate',  value: '98%' },
+        { icon: 'globe',       label: 'Languages',        value: 'English, Mandarin' },
+        { icon: 'map-pin',     label: 'Location',         value: ex.location || 'Global' },
+      ];
+      miniStatsEl.innerHTML = stats.map(s => `
+        <div class="mini-stat">
+          <span class="mini-stat__label">
+            <i data-lucide="${s.icon}"></i>
+            ${s.label}
+          </span>
+          <span class="mini-stat__value">${escHtml(s.value)}</span>
+        </div>
+      `).join('');
+    }
+
+    // Mobile action bar logic relies purely on CSS media query (!important)
+    // No JS override needed.
+
+    // Hide loading, show content
+    document.getElementById('profile-loading').style.display = 'none';
+    document.getElementById('profile-content').style.display = 'block';
+
+    // Init Lucide on new content
+    lucide.createIcons();
+
+    // Wire buttons after DOM is ready
+    wireButtons();
+
+    // Own-profile mode bar
+    const isSelf = user && user.id === ex.userId;
+    if (isSelf) {
+      // Hide action buttons on own profile
+      const ctaStack = document.querySelector('.sidebar-cta-stack');
+      if (ctaStack) ctaStack.style.display = 'none';
+      const mobileCta = document.querySelector('.profile-mobile-cta');
+      if (mobileCta) mobileCta.style.display = 'none';
+
+      // Inject mode bar
+      const heroActionsTop = document.getElementById('hero-actions-top');
+      if (heroActionsTop) {
+        const modeBar = document.createElement('div');
+        modeBar.id = 'profile-mode-bar';
+        modeBar.style.cssText = 'display:flex;gap:4px;background:var(--bg-elevated);border:1px solid var(--border-dim);border-radius:var(--radius-md);padding:4px;margin-top:var(--space-3);';
+        modeBar.innerHTML = `
+          <button style="padding:6px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;cursor:pointer;border:none;background:var(--bg-surface);color:var(--text-primary);box-shadow:var(--shadow-sm);" onclick="setProfileMode('view')">View Details</button>
+          <button style="padding:6px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text-secondary);" onclick="setProfileMode('edit')">Edit</button>
+          <button style="padding:6px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text-secondary);" onclick="setProfileMode('preview')">Preview (as Client)</button>
+        `;
+        heroActionsTop.insertAdjacentElement('afterend', modeBar);
+      }
+
+      window.__profileIsSelf = true;
+      window.__profileCtaStack = document.querySelector('.sidebar-cta-stack');
+    }
+
+    // Set page title
+    document.title = `${ex.displayName} — Humiint`;
+  }
+
+  function renderCover(ex) {
+    const cover = document.getElementById('profile-cover');
+    if (!cover) return;
+    if (ex.profileTheme === 'bold') {
+      cover.style.background = 'linear-gradient(135deg, #1a1040 0%, #0d1a3a 50%, #0E1117 100%)';
+    } else if (ex.profileTheme === 'minimal') {
+      cover.style.background = '#0A0F1A';
+    }
+    // default: CSS gradient is already applied
+  }
+
+})();
+
+// ── Tab switching ──────────────────────────────────────────
+function switchTab(tabName, el) {
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('#profile-tabs .tab').forEach(t => t.classList.remove('active'));
+  const content = document.getElementById(`tab-${tabName}`);
+  if (content) content.classList.add('active');
+  if (el) el.classList.add('active');
+  if (window.__editMode && (tabName === 'about' || tabName === 'portfolio')) {
+    renderEditTab(tabName);
+  }
+}
+
+// ── Own-profile mode switcher ───────────────────────────────
+function setProfileMode(mode) {
+  const modeBar = document.getElementById('profile-mode-bar');
+  if (!modeBar) return;
+  modeBar.querySelectorAll('button').forEach((btn, i) => {
+    const isActive = (mode === 'view' && i === 0) || (mode === 'edit' && i === 1) || (mode === 'preview' && i === 2);
+    btn.style.background = isActive ? 'var(--bg-surface)' : 'none';
+    btn.style.color = isActive ? 'var(--text-primary)' : 'var(--text-secondary)';
+    btn.style.boxShadow = isActive ? 'var(--shadow-sm)' : 'none';
+  });
+
+  const ctaStack = document.querySelector('.sidebar-cta-stack');
+  const mobileCta = document.querySelector('.profile-mobile-cta');
+  let previewBanner = document.getElementById('profile-preview-banner');
+
+  if (mode === 'edit') {
+    navigate('#/expert/profile-edit');
+    return;
+  }
+  if (mode === 'preview') {
+    if (ctaStack) ctaStack.style.display = '';
+    if (mobileCta) mobileCta.style.display = '';
+    if (!previewBanner) {
+      previewBanner = document.createElement('div');
+      previewBanner.id = 'profile-preview-banner';
+      previewBanner.style.cssText = 'background:rgba(61,127,255,0.08);border:1px solid rgba(61,127,255,0.25);color:var(--cta);padding:10px 16px;border-radius:var(--radius-md);margin-bottom:16px;text-align:center;font-size:13px;';
+      previewBanner.innerHTML = 'Previewing as a client &nbsp;<button onclick="setProfileMode(\'view\')" style="background:none;border:none;cursor:pointer;color:var(--cta);text-decoration:underline;font-size:13px;">Exit Preview</button>';
+      const header = document.getElementById('hero-actions-top');
+      if (header) header.insertAdjacentElement('beforebegin', previewBanner);
+    }
+    previewBanner.style.display = 'block';
+  } else {
+    if (ctaStack) ctaStack.style.display = 'none';
+    if (mobileCta) mobileCta.style.display = 'none';
+    if (previewBanner) previewBanner.style.display = 'none';
+  }
+}
+
+// ── Helpers ────────────────────────────────────────────────
+function copyProfileLink(url) {
+  const full = `https://${url}`;
+  navigator.clipboard?.writeText(full).then(() => {
+    showToast('Profile link copied!', 'success');
+  }).catch(() => {
+    showToast(`Link: ${full}`, 'info', 5000);
+  });
+}
+
+function toggleCvDropdown(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('cv-dropdown');
+  if (!dd) return;
+  dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+}
+
+function doDownload(type) {
+  const dd = document.getElementById('cv-dropdown');
+  if (dd) dd.style.display = 'none';
+  const btn = document.getElementById('btn-download-cv');
+  const icon = document.getElementById('cv-btn-icon');
+  const label = document.getElementById('cv-btn-label');
+  if (!btn || !icon || !label) return;
+  // Show spinner
+  btn.disabled = true;
+  icon.setAttribute('data-lucide', 'loader');
+  icon.style.animation = 'spin 1s linear infinite';
+  label.textContent = 'Downloading…';
+  if (window.lucide) lucide.createIcons({ nodes: [icon] });
+  setTimeout(function() {
+    btn.disabled = false;
+    icon.style.animation = '';
+    icon.setAttribute('data-lucide', 'download');
+    label.textContent = 'Download CV';
+    if (window.lucide) lucide.createIcons({ nodes: [icon] });
+    if (type === 'cv') showToast('CV downloaded', 'success');
+    else showToast('Portfolio downloaded', 'success');
+  }, 1500);
+}
+
+// Close CV dropdown on outside click
+document.addEventListener('click', function(e) {
+  const wrap = document.getElementById('cv-download-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    const dd = document.getElementById('cv-dropdown');
+    if (dd) dd.style.display = 'none';
+  }
+});
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+
+<!-- ════════════════════════ BOOKING MODAL ════════════════════════ -->
+<script>
+var __bookingExpert = null;
+var __selectedSlot  = null;
+
+async function openBookingModal(ex) {
+  __bookingExpert = ex;
+  __selectedSlot  = null;
+  var body = document.getElementById('booking-modal-body');
+  if (!body) return;
+
+  // Load listings for this expert
+  var listings = [];
+  try {
+    listings = await dbGetByIndex('listings', 'expertId', ex.userId).catch(function(){ return []; });
+    if (!listings.length) listings = await dbGetAll('listings').catch(function(){ return []; });
+    listings = listings.filter(function(l){ return l.expertId === ex.userId && l.status === 'active'; });
+  } catch(e) {}
+
+  var rateLabel = ex.hourlyRate ? '$' + ex.hourlyRate + '/hr' : 'Rate on request';
+  var listingOpts = listings.length
+    ? listings.map(function(l) {
+        return '<option value="' + l.id + '">' + escHtml(l.title) + ' — $' + l.price + '</option>';
+      }).join('')
+    : '<option value="intro">Introductory Call — $' + (ex.hourlyRate || 150) + '</option>';
+
+  // Generate next 5 available date slots
+  var slots = [];
+  var d = new Date();
+  for (var i = 1; slots.length < 6; i++) {
+    var nd = new Date(d); nd.setDate(d.getDate() + i);
+    if (nd.getDay() !== 0 && nd.getDay() !== 6) { // skip weekends
+      var label = nd.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+      slots.push({ value: nd.toISOString().split('T')[0], label: label });
+    }
+  }
+  var times = ['09:00 AM','10:00 AM','11:00 AM','02:00 PM','03:00 PM','04:00 PM'];
+
+  body.innerHTML =
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border-dim);">' +
+      '<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#b8892e);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#0E1117;">' +
+        escHtml(ex.displayName ? ex.displayName.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase() : '?') +
+      '</div>' +
+      '<div>' +
+        '<div style="font-size:15px;font-weight:600;color:var(--text-primary);">' + escHtml(ex.displayName) + '</div>' +
+        '<div style="font-size:13px;color:var(--text-secondary);">' + escHtml(ex.title || '') + '</div>' +
+        '<div style="font-family:var(--font-mono);font-size:13px;color:var(--gold);">' + rateLabel + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="form-group">' +
+      '<label class="form-label">Select Service</label>' +
+      '<select id="booking-listing" class="form-control">' + listingOpts + '</select>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">' +
+      '<div class="form-group">' +
+        '<label class="form-label">Date</label>' +
+        '<select id="booking-date" class="form-control">' +
+          slots.map(function(s){ return '<option value="' + s.value + '">' + s.label + '</option>'; }).join('') +
+        '</select>' +
+      '</div>' +
+      '<div class="form-group">' +
+        '<label class="form-label">Time (your timezone)</label>' +
+        '<select id="booking-time" class="form-control">' +
+          times.map(function(t){ return '<option>' + t + '</option>'; }).join('') +
+        '</select>' +
+      '</div>' +
+    '</div>' +
+    '<div class="form-group">' +
+      '<label class="form-label">Brief note (optional)</label>' +
+      '<textarea id="booking-note" class="form-control" rows="3" placeholder="What would you like to discuss?"></textarea>' +
+    '</div>';
+
+  document.getElementById('booking-modal').classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('booking-modal')] });
+}
+
+function closeBookingModal() {
+  document.getElementById('booking-modal').classList.remove('open');
+}
+
+async function confirmBooking() {
+  var ex   = __bookingExpert;
+  var date = document.getElementById('booking-date')?.value;
+  var time = document.getElementById('booking-time')?.value;
+  var note = document.getElementById('booking-note')?.value || '';
+  var btn  = document.getElementById('booking-confirm-btn');
+  if (!date || !time) { showToast('Please select a date and time.', 'error'); return; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Booking…'; }
+
+  try {
+    var user = getCurrentUser();
+    await dbPut('bookings', {
+      id: 'bk_' + Date.now(),
+      expertId: ex.userId,
+      clientId: user.id,
+      date: date,
+      time: time,
+      note: note,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    });
+    // Fire notification to expert
+    if (window.createNotification) {
+      createNotification({
+        userId: ex.userId,
+        type: 'booking_confirmed',
+        title: 'New booking request',
+        body: (user.name || user.email) + ' requested a session on ' + date + ' at ' + time,
+        link: '#/expert/bookings',
+      });
+    }
+    closeBookingModal();
+    showToast('Booking request sent to ' + ex.displayName + '! They will confirm shortly.', 'success');
+  } catch(e) {
+    showToast('Booking saved locally — confirmation will be sent.', 'success');
+    closeBookingModal();
+  }
+  if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="calendar-check" style="width:14px;height:14px;"></i> Confirm Booking'; }
+}
+</script>
+
+<!-- ════════════════════════ INLINE EDIT MODE ════════════════════════ -->
+<script>
+/* ── Field definitions ── */
+var EXP_FIELDS = [
+  {f:'title',       label:'Job Title',    ph:'e.g. Senior Consultant'},
+  {f:'company',     label:'Company',      ph:'e.g. McKinsey & Co.'},
+  {f:'start',       label:'Start',        ph:'e.g. 2019',  col:true},
+  {f:'end',         label:'End',          ph:'Present',    col:true},
+  {f:'description', label:'Description',  ph:'Brief description…', textarea:true},
+];
+var EDU_FIELDS = [
+  {f:'school', label:'School',         ph:'e.g. Harvard University'},
+  {f:'degree', label:'Degree / Field', ph:'e.g. MBA'},
+  {f:'year',   label:'Year',           ph:'e.g. 2015'},
+];
+var CERT_FIELDS = [
+  {f:'name',   label:'Certificate Name', ph:'e.g. PMP'},
+  {f:'issuer', label:'Issuer',           ph:'e.g. PMI'},
+  {f:'year',   label:'Year',             ph:'e.g. 2022'},
+];
+var PF_FIELDS = [
+  {f:'name', label:'Name', ph:'e.g. Strategy Report'},
+  {f:'type', label:'Type', ph:'pdf / link / file'},
+  {f:'url',  label:'URL',  ph:'https://...'},
+];
+
+var __editSkills = [];
+
+/* ── Enter / Exit ── */
+function enterProfileEdit() {
+  var ex = window.__pex;
+  if (!ex) return;
+  window.__editMode = true;
+  __editSkills = (ex.skills || []).slice();
+
+  var saveBar = document.getElementById('profile-save-bar');
+  if (saveBar) saveBar.style.display = 'flex';
+  var btnEdit = document.getElementById('btn-edit-profile');
+  if (btnEdit) btnEdit.style.display = 'none';
+
+  // Switch to About tab and render edit mode
+  var firstTab = document.querySelector('#profile-tabs .tab');
+  switchTab('about', firstTab);
+  renderEditAbout();
+}
+
+function exitProfileEdit() {
+  window.__editMode = false;
+
+  // Remove bio textarea if present, restore paragraph
+  var editBio = document.getElementById('edit-bio');
+  if (editBio) editBio.remove();
+  var profileBio = document.getElementById('profile-bio');
+  if (profileBio) profileBio.style.display = '';
+
+  var saveBar = document.getElementById('profile-save-bar');
+  if (saveBar) saveBar.style.display = 'none';
+  var btnEdit = document.getElementById('btn-edit-profile');
+  if (btnEdit) btnEdit.style.display = '';
+
+  // Re-render profile from current __pex
+  if (window.__renderProfile) {
+    window.__renderProfile(window.__pex, window.__puser);
+  }
+}
+
+/* ── Save ── */
+function saveProfileChanges() {
+  var ex = window.__pex;
+  if (!ex) return;
+
+  // Bio
+  var editBio = document.getElementById('edit-bio');
+  if (editBio) ex.bio = editBio.value.trim();
+
+  // Skills
+  ex.skills = __editSkills.slice();
+
+  // Structured lists
+  ex.experiences    = collectEditList('profile-experience', ['title','company','start','end','description']);
+  ex.education      = collectEditList('profile-education',  ['school','degree','year']);
+  ex.certifications = collectEditList('profile-certs',      ['name','issuer','year']);
+  ex.portfolioFiles = collectEditList('profile-portfolio',  ['name','type','url']);
+
+  dbPut('experts', ex).then(function() {
+    window.__pex = ex;
+    showToast('Profile saved!', 'success');
+    exitProfileEdit();
+  }).catch(function(e) {
+    showToast('Save failed. Please try again.', 'error');
+    console.error('[Profile Edit] Save error:', e);
+  });
+}
+
+function collectEditList(containerId, fieldNames) {
+  var container = document.getElementById(containerId);
+  if (!container) return [];
+  var cards = container.querySelectorAll('.edit-entry-card');
+  var result = [];
+  cards.forEach(function(card) {
+    var obj = {};
+    var hasValue = false;
+    fieldNames.forEach(function(f) {
+      var el = card.querySelector('[data-field="' + f + '"]');
+      var val = el ? el.value.trim() : '';
+      obj[f] = val;
+      if (val) hasValue = true;
+    });
+    if (hasValue) result.push(obj);
+  });
+  return result;
+}
+
+/* ── Render edit tabs ── */
+function renderEditTab(tabName) {
+  if (tabName === 'about')     renderEditAbout();
+  else if (tabName === 'portfolio') renderEditPortfolio();
+}
+
+function renderEditAbout() {
+  var ex = window.__pex;
+  if (!ex) return;
+
+  // Bio: hide <p>, insert <textarea> after it
+  var profileBio = document.getElementById('profile-bio');
+  if (profileBio) {
+    profileBio.style.display = 'none';
+    if (!document.getElementById('edit-bio')) {
+      var ta = document.createElement('textarea');
+      ta.id = 'edit-bio';
+      ta.className = 'edit-textarea';
+      ta.rows = 5;
+      ta.value = ex.bio || '';
+      profileBio.parentNode.insertBefore(ta, profileBio.nextSibling);
+    }
+  }
+
+  // Skills: replace chip row with tag editor
+  var skillsEl = document.getElementById('profile-skills');
+  if (skillsEl) {
+    __editSkills = (ex.skills || []).slice();
+    skillsEl.innerHTML = '<div class="tags-editor" onclick="document.getElementById(\'skill-input\').focus()">' +
+      buildSkillChipsHTML() +
+      '<input id="skill-input" class="tag-input-inline" placeholder="Type skill, press Enter…" onkeydown="handleSkillInput(event)">' +
+      '</div>';
+  }
+
+  // Experience
+  var expEl = document.getElementById('profile-experience');
+  if (expEl) expEl.innerHTML = buildEntryListHTML(ex.experiences || [], EXP_FIELDS, 'addEditExp', 'Add Experience');
+
+  // Education (always show section in edit mode)
+  var eduSection = document.getElementById('edu-section');
+  if (eduSection) eduSection.style.display = 'block';
+  var eduEl = document.getElementById('profile-education');
+  if (eduEl) eduEl.innerHTML = buildEntryListHTML(ex.education || [], EDU_FIELDS, 'addEditEdu', 'Add Education');
+
+  // Certifications (always show in edit mode)
+  var certSection = document.getElementById('certs-section');
+  if (certSection) certSection.style.display = 'block';
+  var certEl = document.getElementById('profile-certs');
+  if (certEl) certEl.innerHTML = buildEntryListHTML(ex.certifications || [], CERT_FIELDS, 'addEditCert', 'Add Certification');
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderEditPortfolio() {
+  var ex = window.__pex;
+  if (!ex) return;
+  var pfEl = document.getElementById('profile-portfolio');
+  if (pfEl) pfEl.innerHTML = buildEntryListHTML(ex.portfolioFiles || [], PF_FIELDS, 'addEditPf', 'Add Portfolio Item');
+  if (window.lucide) lucide.createIcons();
+}
+
+/* ── Entry list / card builders ── */
+function buildEntryListHTML(entries, fieldDefs, addFn, addLabel) {
+  var html = entries.map(function(entry) {
+    return '<div class="edit-entry-card">' + buildEntryCardInner(entry, fieldDefs) + '</div>';
+  }).join('');
+  html += '<button class="edit-add-btn" onclick="' + addFn + '()">' +
+    '<i data-lucide="plus-circle" style="width:14px;height:14px;"></i> ' + addLabel + '</button>';
+  return html;
+}
+
+function buildEntryCardInner(entry, fieldDefs) {
+  var singleFields = fieldDefs.filter(function(d) { return !d.col; });
+  var colFields    = fieldDefs.filter(function(d) { return  d.col; });
+  var html = '<button class="edit-entry-delete" onclick="deleteEditEntry(this)" type="button" title="Remove">×</button>';
+  singleFields.forEach(function(fd) {
+    html += '<div class="edit-group"><label class="edit-label">' + fd.label + '</label>';
+    if (fd.textarea) {
+      html += '<textarea class="edit-textarea" data-field="' + fd.f + '" placeholder="' + fd.ph + '" rows="3">' +
+        escHtml((entry && entry[fd.f]) || '') + '</textarea>';
+    } else {
+      html += '<input type="text" class="edit-field" data-field="' + fd.f + '" placeholder="' +
+        fd.ph + '" value="' + escHtml((entry && entry[fd.f]) || '') + '">';
+    }
+    html += '</div>';
+  });
+  if (colFields.length) {
+    html += '<div class="edit-row">';
+    colFields.forEach(function(fd) {
+      html += '<div class="edit-group"><label class="edit-label">' + fd.label + '</label>';
+      html += '<input type="text" class="edit-field" data-field="' + fd.f + '" placeholder="' +
+        fd.ph + '" value="' + escHtml((entry && entry[fd.f]) || '') + '">';
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+  return html;
+}
+
+function deleteEditEntry(btn) {
+  btn.closest('.edit-entry-card').remove();
+}
+
+function appendEntryCard(containerId, fieldDefs) {
+  var container = document.getElementById(containerId);
+  if (!container) return;
+  var btn = container.querySelector('.edit-add-btn');
+  var card = document.createElement('div');
+  card.className = 'edit-entry-card';
+  card.innerHTML = buildEntryCardInner({}, fieldDefs);
+  container.insertBefore(card, btn || null);
+  if (window.lucide) lucide.createIcons();
+  var firstField = card.querySelector('.edit-field, .edit-textarea');
+  if (firstField) firstField.focus();
+}
+
+function addEditExp()  { appendEntryCard('profile-experience', EXP_FIELDS);  }
+function addEditEdu()  { appendEntryCard('profile-education',  EDU_FIELDS);  }
+function addEditCert() { appendEntryCard('profile-certs',      CERT_FIELDS); }
+function addEditPf()   { appendEntryCard('profile-portfolio',  PF_FIELDS);   }
+
+/* ── Skill tag editor ── */
+function buildSkillChipsHTML() {
+  return __editSkills.map(function(s, i) {
+    return '<span class="tag-edit-chip">' + escHtml(s) +
+      '<button onclick="removeSkill(' + i + ')" type="button" title="Remove">×</button></span>';
+  }).join('');
+}
+
+function removeSkill(idx) {
+  __editSkills.splice(idx, 1);
+  var skillsEl = document.getElementById('profile-skills');
+  if (skillsEl) {
+    var tagsEditor = skillsEl.querySelector('.tags-editor');
+    if (tagsEditor) {
+      tagsEditor.innerHTML = buildSkillChipsHTML() +
+        '<input id="skill-input" class="tag-input-inline" placeholder="Type skill, press Enter…" onkeydown="handleSkillInput(event)">';
+    }
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+function handleSkillInput(e) {
+  if (e.key !== 'Enter' && e.key !== ',') return;
+  e.preventDefault();
+  var val = e.target.value.trim().replace(/,$/, '');
+  if (!val || __editSkills.indexOf(val) !== -1) { e.target.value = ''; return; }
+  __editSkills.push(val);
+  e.target.value = '';
+  var skillsEl = document.getElementById('profile-skills');
+  if (skillsEl) {
+    var tagsEditor = skillsEl.querySelector('.tags-editor');
+    if (tagsEditor) {
+      tagsEditor.innerHTML = buildSkillChipsHTML() +
+        '<input id="skill-input" class="tag-input-inline" placeholder="Type skill, press Enter…" onkeydown="handleSkillInput(event)">';
+      var inp = document.getElementById('skill-input');
+      if (inp) inp.focus();
+    }
+  }
+  if (window.lucide) lucide.createIcons();
+}
+</script>

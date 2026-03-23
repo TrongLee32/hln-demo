@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contacts CRM — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/app.css" />
+  <script src="../../assets/js/lucide.min.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/state.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/db/index.js" defer></script>
+  <style>
+    /* Two-col layout for CRM */
+    .crm-layout {
+      display: flex;
+      height: calc(100vh - var(--nav-h));
+      background: var(--bg-body);
+      overflow: hidden;
+    }
+    
+    /* CRM Sidebar */
+    .crm-sidebar {
+      width: 260px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-dim);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      overflow-y: auto;
+    }
+    .crm-sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .crm-sidebar-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: var(--space-2);
+      padding-left: var(--space-2);
+    }
+    .crm-nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .crm-nav-item:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .crm-nav-item.active {
+      background: rgba(201,168,76,0.1);
+      color: var(--gold);
+    }
+    .crm-nav-icon { width: 16px; height: 16px; }
+    .crm-nav-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+    .crm-nav-item.active .crm-nav-count {
+      color: var(--gold);
+      background: rgba(201,168,76,0.2);
+    }
+
+    /* CRM Main Content */
+    .crm-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-body);
+    }
+    .crm-header {
+      padding: var(--space-5) var(--space-6);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .crm-header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0;
+    }
+    
+    .crm-toolbar {
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      gap: var(--space-3);
+      background: var(--bg-body);
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .crm-search {
+      flex: 1;
+      max-width: 400px;
+      position: relative;
+    }
+    .crm-search i, .crm-search svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .crm-search input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-dim);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+    
+    .crm-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-5) var(--space-6);
+    }
+    
+    /* Table Styles */
+    .crm-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-dim);
+      overflow: hidden;
+    }
+    .crm-table th {
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .crm-table td {
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--border-dim);
+      font-size: 14px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+    .crm-table tr:last-child td {
+      border-bottom: none;
+    }
+    .crm-table tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+    .contact-name-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-weight: 500;
+    }
+    .contact-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border-mid);
+    }
+    
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+    .type-badge.business { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.2); }
+    .type-badge.individual { background: rgba(167, 139, 250, 0.1); color: #a78bfa; border: 1px solid rgba(167, 139, 250, 0.2); }
+    
+    .list-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-dim);
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .crm-empty {
+      padding: 60px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px dashed var(--border-dim);
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-layout">
+  <div id="navbar-container"></div>
+  <div id="sidebar-container"></div>
+
+  <main class="main-content" style="padding:0;">
+    <div class="crm-layout">
+      
+      <!-- Left Sidebar -->
+      <aside class="crm-sidebar">
+        <!-- Main Filters -->
+        <div class="crm-sidebar-section">
+          <div class="crm-nav-item active" onclick="setFilter('all')" id="flt-all">
+            <i data-lucide="users" class="crm-nav-icon"></i>
+            All Contacts
+            <span class="crm-nav-count" id="cnt-all">0</span>
+          </div>
+          <div class="crm-nav-item" onclick="setFilter('business')" id="flt-business">
+            <i data-lucide="building" class="crm-nav-icon"></i>
+            Businesses
+            <span class="crm-nav-count" id="cnt-business">0</span>
+          </div>
+          <div class="crm-nav-item" onclick="setFilter('individual')" id="flt-individual">
+            <i data-lucide="user" class="crm-nav-icon"></i>
+            Individuals
+            <span class="crm-nav-count" id="cnt-individual">0</span>
+          </div>
+        </div>
+
+        <!-- Custom Lists -->
+        <div class="crm-sidebar-section" style="margin-top:var(--space-3);">
+          <div class="crm-sidebar-label" style="display:flex;justify-content:space-between;align-items:center;padding-right:var(--space-2);">
+            My Lists
+            <button class="btn-icon" onclick="openCreateListModal()" title="Create New List" style="padding:2px;">
+              <i data-lucide="plus" style="width:14px;height:14px;"></i>
+            </button>
+          </div>
+          <div id="custom-lists-container">
+            <!-- Render custom lists here -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Panel -->
+      <div class="crm-main">
+        <div class="crm-header">
+          <h1 id="crm-title">All Contacts</h1>
+          <button class="btn btn-gold" onclick="openAddContactModal()">
+            <i data-lucide="user-plus" style="width:16px;height:16px;"></i>
+            Add Contact
+          </button>
+        </div>
+        
+        <div class="crm-toolbar">
+          <div class="crm-search">
+            <i data-lucide="search" style="width:16px;height:16px;"></i>
+            <input type="text" id="crm-search-input" placeholder="Search by name or email..." oninput="handleSearch(this.value)" />
+          </div>
+        </div>
+
+        <div class="crm-list">
+          <table class="crm-table">
+            <thead>
+              <tr>
+                <th>Contact Name</th>
+                <th>Email</th>
+                <th>Type</th>
+                <th>Assigned List</th>
+                <th style="width:100px;text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="contacts-tbody">
+              <!-- Render rows here -->
+            </tbody>
+          </table>
+          <div id="contacts-empty" class="crm-empty" style="display:none;">
+            <i data-lucide="users" style="width:40px;height:40px;margin:0 auto var(--space-3);color:var(--text-muted);display:block;"></i>
+            <div style="font-weight:600;font-size:16px;margin-bottom:var(--space-2);">No contacts found</div>
+            <div style="font-size:14px;">Start building your network by adding contacts here.</div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </main>
+</div>
+
+<!-- ======================= MODALS ======================= -->
+
+<!-- Add Contact Modal -->
+<div class="modal-overlay" id="add-contact-modal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Add New Contact</h3>
+      <button class="modal-close" onclick="closeModals()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Contact Name</label>
+        <input type="text" id="ac-name" class="input" placeholder="e.g. Acme Corp or John Doe" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="ac-email" class="input" placeholder="contact@example.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select id="ac-type" class="input">
+          <option value="business">Business / Company</option>
+          <option value="individual">Individual</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Assign to List (Optional)</label>
+        <select id="ac-list" class="input">
+          <option value="">-- No List --</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn-gold" onclick="submitAddContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Contact Modal -->
+<div class="modal-overlay" id="edit-contact-modal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Edit Contact</h3>
+      <button class="modal-close" onclick="closeModals()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ec-id" />
+      <div class="form-group">
+        <label class="form-label">Contact Name</label>
+        <input type="text" id="ec-name" class="input" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="ec-email" class="input" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select id="ec-type" class="input">
+          <option value="business">Business / Company</option>
+          <option value="individual">Individual</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Assign to List</label>
+        <select id="ec-list" class="input">
+          <option value="">-- No List --</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn-gold" onclick="submitEditContact()">Update Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="delete-contact-modal">
+  <div class="modal" style="max-width:400px;text-align:center;">
+    <div style="margin-bottom:var(--space-4);">
+      <div style="width:50px;height:50px;border-radius:50%;background:rgba(239,68,68,0.1);color:var(--danger);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-3);">
+        <i data-lucide="alert-triangle" style="width:24px;height:24px;"></i>
+      </div>
+      <h3 class="modal-title" style="margin-bottom:var(--space-2);">Delete Contact?</h3>
+      <p style="color:var(--text-secondary);font-size:14px;">This action cannot be undone. Are you sure you want to remove this contact from your CRM?</p>
+    </div>
+    <input type="hidden" id="del-contact-id" />
+    <div class="modal-footer" style="justify-content:center;border-top:none;padding-top:0;">
+      <button class="btn btn-ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn-danger" onclick="submitDeleteContact()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create List Modal -->
+<div class="modal-overlay" id="create-list-modal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Create New List</h3>
+      <button class="modal-close" onclick="closeModals()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">List Name</label>
+        <input type="text" id="cl-name" class="input" placeholder="e.g. Q3 Pipelined Leads" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn btn-gold" onclick="submitCreateList()">Create List</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ SCRIPT ════════════════════════════════ -->
+<script>
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  const user = getCurrentUser();
+  const sidebarFile = user.role === 'expert'
+    ? 'pages/components/sidebar-expert.html'
+    : user.role === 'client'
+    ? 'pages/components/sidebar-client.html'
+    : 'pages/components/sidebar-admin.html';
+
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch(sidebarFile).then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+
+  await initCRM(user);
+};
+
+// State
+let allContacts = [];
+let allLists = [];
+let currentUser = null;
+let currentFilter = 'all'; // 'all', 'business', 'individual', or listId string
+let searchQuery = '';
+
+async function initCRM(user) {
+  currentUser = user;
+  await loadDatabase();
+}
+
+async function loadDatabase() {
+  try {
+    const rawLists = await dbGetByIndex('contact_lists', 'ownerId', currentUser.id);
+    const rawContacts = await dbGetByIndex('contacts', 'ownerId', currentUser.id);
+    
+    allLists = rawLists || [];
+    allContacts = (rawContacts || []).sort((a,b) => new Date(b.addedAt) - new Date(a.addedAt));
+  } catch(e) {
+    allLists = [];
+    allContacts = [];
+  }
+  
+  renderSidebar();
+  applyFilters();
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderSidebar() {
+  // Update counts
+  document.getElementById('cnt-all').textContent = allContacts.length;
+  document.getElementById('cnt-business').textContent = allContacts.filter(c => c.type === 'business').length;
+  document.getElementById('cnt-individual').textContent = allContacts.filter(c => c.type === 'individual').length;
+  
+  // Render custom lists
+  const lc = document.getElementById('custom-lists-container');
+  lc.innerHTML = allLists.map(l => {
+    const count = allContacts.filter(c => c.listId === l.id).length;
+    const isActive = currentFilter === l.id ? 'active' : '';
+    return `
+      <div class="crm-nav-item ${isActive}" onclick="setFilter('${l.id}')" id="flt-${l.id}">
+        <i data-lucide="folder" class="crm-nav-icon"></i>
+        ${esc(l.name)}
+        <span class="crm-nav-count">${count}</span>
+      </div>
+    `;
+  }).join('');
+  
+  // Populate dropdown in Add Contact modal
+  const sel = document.getElementById('ac-list');
+  sel.innerHTML = '<option value="">-- No List --</option>' + allLists.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+}
+
+function setFilter(filter) {
+  currentFilter = filter;
+  // UI update
+  document.querySelectorAll('.crm-nav-item').forEach(el => el.classList.remove('active'));
+  const activeEl = document.getElementById('flt-' + filter);
+  if (activeEl) activeEl.classList.add('active');
+  
+  let title = 'All Contacts';
+  if (filter === 'business') title = 'Businesses';
+  else if (filter === 'individual') title = 'Individuals';
+  else {
+    const l = allLists.find(x => x.id === filter);
+    if (l) title = l.name;
+  }
+  document.getElementById('crm-title').textContent = title;
+  
+  applyFilters();
+}
+
+function handleSearch(q) {
+  searchQuery = (q || '').toLowerCase();
+  applyFilters();
+}
+
+function applyFilters() {
+  let display = allContacts;
+  
+  // Apply category filter
+  if (currentFilter === 'business' || currentFilter === 'individual') {
+    display = display.filter(c => c.type === currentFilter);
+  } else if (currentFilter !== 'all') {
+    // Custom list filter
+    display = display.filter(c => c.listId === currentFilter);
+  }
+  
+  // Apply search
+  if (searchQuery) {
+    display = display.filter(c => 
+      (c.name && c.name.toLowerCase().includes(searchQuery)) || 
+      (c.email && c.email.toLowerCase().includes(searchQuery))
+    );
+  }
+  
+  renderTable(display);
+}
+
+function renderTable(contacts) {
+  const tbody = document.getElementById('contacts-tbody');
+  const empty = document.getElementById('contacts-empty');
+  const table = document.querySelector('.crm-table');
+  
+  if (contacts.length === 0) {
+    tbody.innerHTML = '';
+    table.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  
+  table.style.display = 'table';
+  empty.style.display = 'none';
+  
+  tbody.innerHTML = contacts.map(c => {
+    const l = allLists.find(x => x.id === c.listId);
+    const listName = l ? l.name : '';
+    const initials = c.name ? c.name.substring(0,2).toUpperCase() : '??';
+    
+    return `
+      <tr>
+        <td>
+          <div class="contact-name-cell">
+            <div class="contact-avatar">${esc(initials)}</div>
+            ${esc(c.name)}
+          </div>
+        </td>
+        <td style="color:var(--text-secondary);">${esc(c.email)}</td>
+        <td><span class="type-badge ${c.type}">${c.type}</span></td>
+        <td>${listName ? `<span class="list-badge">${esc(listName)}</span>` : '<span style="color:var(--text-muted);font-size:12px;">—</span>'}</td>
+        <td style="text-align:right;white-space:nowrap;">
+          <button class="btn-icon" onclick="openEditContactModal('${c.id}')" title="Edit Contact">
+            <i data-lucide="edit-2" style="width:16px;height:16px;color:var(--text-muted);"></i>
+          </button>
+          <button class="btn-icon" onclick="openDeleteModal('${c.id}')" title="Remove Contact">
+            <i data-lucide="trash-2" style="width:16px;height:16px;color:var(--text-muted);"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  if (window.lucide) lucide.createIcons();
+}
+
+// ── Actions ──────────────────────────────────────────────
+
+function openAddContactModal() {
+  document.getElementById('add-contact-modal').classList.add('open');
+  setTimeout(() => document.getElementById('ac-name').focus(), 100);
+}
+
+function openCreateListModal() {
+  document.getElementById('create-list-modal').classList.add('open');
+  setTimeout(() => document.getElementById('cl-name').focus(), 100);
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('open'));
+  // reset forms
+  document.getElementById('ac-name').value = '';
+  document.getElementById('ac-email').value = '';
+  document.getElementById('cl-name').value = '';
+}
+
+async function submitAddContact() {
+  const name = document.getElementById('ac-name').value.trim();
+  const email = document.getElementById('ac-email').value.trim();
+  const type = document.getElementById('ac-type').value;
+  const listId = document.getElementById('ac-list').value || null;
+  
+  if (!name) return showToast('Name is required', 'error');
+  
+  const ct = {
+    id: 'ct_' + Date.now(),
+    ownerId: currentUser.id,
+    contactId: null, // manual contact
+    name,
+    email,
+    type,
+    listId,
+    addedAt: new Date().toISOString()
+  };
+  
+  try {
+    await dbPut('contacts', ct);
+    showToast('Contact added successfully', 'success');
+    closeModals();
+    await loadDatabase();
+  } catch(e) {
+    showToast('Error saving contact', 'error');
+  }
+}
+
+// Edit Flow
+function openEditContactModal(id) {
+  const c = allContacts.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('ec-id').value = c.id;
+  document.getElementById('ec-name').value = c.name || '';
+  document.getElementById('ec-email').value = c.email || '';
+  document.getElementById('ec-type').value = c.type || 'individual';
+  
+  const sel = document.getElementById('ec-list');
+  sel.innerHTML = '<option value="">-- No List --</option>' + allLists.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+  document.getElementById('ec-list').value = c.listId || '';
+  
+  document.getElementById('edit-contact-modal').classList.add('open');
+}
+
+async function submitEditContact() {
+  const id = document.getElementById('ec-id').value;
+  const c = allContacts.find(x => x.id === id);
+  if (!c) return;
+  
+  const name = document.getElementById('ec-name').value.trim();
+  if (!name) return showToast('Name is required', 'error');
+  
+  const updated = {
+    ...c,
+    name,
+    email: document.getElementById('ec-email').value.trim(),
+    type: document.getElementById('ec-type').value,
+    listId: document.getElementById('ec-list').value || null
+  };
+  
+  try {
+    await dbPut('contacts', updated);
+    showToast('Contact updated', 'success');
+    closeModals();
+    await loadDatabase();
+  } catch(e) { showToast('Error updating contact', 'error'); }
+}
+
+// Delete Flow
+function openDeleteModal(id) {
+  document.getElementById('del-contact-id').value = id;
+  document.getElementById('delete-contact-modal').classList.add('open');
+}
+
+async function submitDeleteContact() {
+  const id = document.getElementById('del-contact-id').value;
+  try {
+    await dbDelete('contacts', id);
+    showToast('Contact removed', 'success');
+    closeModals();
+    await loadDatabase();
+  } catch(e) {}
+}
+
+async function submitCreateList() {
+  const name = document.getElementById('cl-name').value.trim();
+  if (!name) return showToast('List name required', 'error');
+  
+  const l = {
+    id: 'l_' + Date.now(),
+    ownerId: currentUser.id,
+    name,
+    createdAt: new Date().toISOString()
+  };
+  
+  try {
+    await dbPut('contact_lists', l);
+    showToast('List created successfully', 'success');
+    closeModals();
+    await loadDatabase();
+  } catch(e) {
+    showToast('Error saving list', 'error');
+  }
+}
+
+function esc(str) { return str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : ''; }
+
+// ── Bind to Window for inline handlers ───────────────────
+window.setFilter = setFilter;
+window.handleSearch = handleSearch;
+window.openAddContactModal = openAddContactModal;
+window.openCreateListModal = openCreateListModal;
+window.closeModals = closeModals;
+window.submitAddContact = submitAddContact;
+window.submitCreateList = submitCreateList;
+window.openEditContactModal = openEditContactModal;
+window.submitEditContact = submitEditContact;
+window.openDeleteModal = openDeleteModal;
+window.submitDeleteContact = submitDeleteContact;
+</script>
+
+</body>
+</html>

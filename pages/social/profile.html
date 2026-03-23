@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Profile — Humiint Social</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/app.css" />
+  <script src="../../assets/js/lucide.min.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/state.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/db/index.js" defer></script>
+  <style>
+    /* ── Social Profile Hero ── */
+    .sp-hero {
+      position: relative;
+      margin-bottom: 24px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--border-dim);
+    }
+    .sp-cover {
+      height: 160px;
+      background: linear-gradient(135deg, #1E2740 0%, #151C2C 40%, #0E1117 100%);
+      position: relative;
+    }
+    .sp-cover::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 20% 50%, rgba(201,168,76,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 80% 30%, rgba(61,127,255,0.06) 0%, transparent 55%);
+    }
+    .sp-hero-body {
+      background: var(--bg-surface);
+      padding: 0 28px 24px;
+    }
+    .sp-hero-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: -44px;
+      margin-bottom: 16px;
+    }
+    .sp-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 4px solid var(--bg-surface);
+      box-shadow: 0 0 0 2px var(--gold), 0 8px 24px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-body);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+    .sp-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .sp-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      letter-spacing: -0.02em;
+    }
+    .sp-title {
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .sp-stats {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .sp-stat-val {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* ── Post Cards ── */
+    .post-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+      transition: border-color var(--transition-fast);
+    }
+    .post-card:hover { border-color: var(--border-mid); }
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .post-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .post-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cta), #7C3AED);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .post-author-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+    .post-author-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .post-content {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+    }
+    .post-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-dim);
+      padding-top: 12px;
+    }
+    .post-foot-stats {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 14px;
+    }
+    .post-type-badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+    }
+    .badge-milestone { background: rgba(201,168,76,0.12); color: var(--gold); border: 1px solid rgba(201,168,76,0.25); }
+    .badge-insight   { background: rgba(61,127,255,0.12); color: var(--cta); border: 1px solid rgba(61,127,255,0.25); }
+    .badge-other     { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border-dim); }
+
+    .sp-empty {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--text-muted);
+    }
+    .sp-empty svg { width: 44px; height: 44px; opacity: 0.25; display: block; margin: 0 auto 12px; }
+    .sp-empty p { font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<div class="page-layout" id="social-profile-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main-content page-enter">
+
+    <!-- Page header -->
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:var(--space-3);">
+        <button class="btn btn-ghost btn-sm" onclick="navigate('#/social/feed')">
+          <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+        </button>
+        <div>
+          <h1 class="page-header__title" style="margin-bottom:0;" id="page-headline">Social Profile</h1>
+          <p class="page-header__sub">Timeline &amp; Activity</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width:720px;">
+
+      <!-- ── Hero Card ── -->
+      <div class="sp-hero" id="sp-hero" style="display:none;">
+        <div class="sp-cover"></div>
+        <div class="sp-hero-body">
+          <div class="sp-hero-row">
+            <div class="sp-avatar" id="sp-avatar"></div>
+            <div class="sp-actions" id="sp-actions"></div>
+          </div>
+          <div class="sp-name" id="sp-name"></div>
+          <div class="sp-title" id="sp-title"></div>
+          <div class="sp-stats" id="sp-stats"></div>
+        </div>
+      </div>
+
+      <!-- ── Posts ── -->
+      <div id="sp-posts"></div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+var profileUserId = '';
+var isFollowing = false;
+
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  profileUserId = getRouteParam('id');
+  var user = getCurrentUser();
+
+  var sidebarFile = user.role === 'expert'
+    ? 'pages/components/sidebar-expert.html'
+    : (user.role === 'client' ? 'pages/components/sidebar-client.html' : 'pages/components/sidebar-admin.html');
+
+  var results = await Promise.all([
+    fetch('pages/components/navbar.html').then(function(r){ return r.text(); }),
+    fetch(sidebarFile).then(function(r){ return r.text(); }),
+  ]);
+  document.getElementById('navbar-placeholder').innerHTML = results[0];
+  document.getElementById('sidebar-placeholder').innerHTML = results[1];
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+  if (window.lucide) lucide.createIcons();
+
+  await loadProfile();
+};
+
+async function loadProfile() {
+  var me = getCurrentUser();
+  var users   = await dbGetAll('users');
+  var experts = await dbGetAll('experts');
+
+  var targetUser = users.find(function(u){ return u.id === profileUserId; });
+  if (!targetUser) {
+    document.getElementById('sp-posts').innerHTML =
+      '<div class="sp-empty"><i data-lucide="user-x"></i><p>User not found.</p></div>';
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
+
+  var displayName = targetUser.name || targetUser.email;
+  var title = targetUser.role === 'expert' ? 'Expert' : 'Client';
+  var expertRecord = null;
+
+  if (targetUser.role === 'expert') {
+    expertRecord = experts.find(function(e){ return e.userId === targetUser.id; });
+    if (expertRecord) {
+      displayName = expertRecord.displayName || displayName;
+      title = expertRecord.title || title;
+    }
+  } else if (targetUser.role === 'client') {
+    title = 'Client';
+  }
+
+  var initials = displayName.split(' ').map(function(w){ return w[0]; }).join('').substring(0,2).toUpperCase();
+
+  // Render hero
+  document.getElementById('sp-avatar').textContent = initials;
+  document.getElementById('sp-name').textContent   = displayName;
+  document.getElementById('sp-title').textContent  = title;
+  document.getElementById('page-headline').textContent = displayName;
+
+  // Check follow status
+  var followRecords   = await dbGetByIndex('follows', 'followerId', me.id).catch(function(){ return []; });
+  var existingFollow  = followRecords.find(function(f){ return f.followedId === profileUserId; });
+  isFollowing = !!existingFollow;
+
+  // Stats
+  var connections  = await dbGetAll('connections').catch(function(){ return []; });
+  var myConns      = connections.filter(function(c){
+    return c.status === 'connected' && (c.userA === profileUserId || c.userB === profileUserId);
+  });
+  var follows      = await dbGetByIndex('follows', 'followedId', profileUserId).catch(function(){ return []; });
+
+  document.getElementById('sp-stats').innerHTML =
+    '<span><span class="sp-stat-val">' + myConns.length + '</span> Connections</span>' +
+    '<span style="color:var(--border-mid);">·</span>' +
+    '<span><span class="sp-stat-val">' + follows.length + '</span> Followers</span>';
+
+  // Actions
+  var actionsHtml = '';
+  if (me.id !== profileUserId) {
+    var followLabel = isFollowing
+      ? '<i data-lucide="user-check" style="width:14px;height:14px;"></i> Following'
+      : '<i data-lucide="user-plus" style="width:14px;height:14px;"></i> Follow';
+    var followClass = isFollowing ? 'btn btn-secondary btn-sm' : 'btn btn-ghost btn-sm';
+    actionsHtml +=
+      '<button class="' + followClass + '" id="btn-follow" onclick="toggleUserFollow()">' + followLabel + '</button>' +
+      '<button class="btn btn-secondary btn-sm" onclick="navigate(\'#/messages/' + profileUserId + '\')">' +
+        '<i data-lucide="message-circle" style="width:14px;height:14px;"></i> Message' +
+      '</button>';
+  }
+  if (targetUser.role === 'expert') {
+    actionsHtml +=
+      '<button class="btn btn-primary btn-sm" onclick="navigate(\'#/client/expert/' + profileUserId + '\')">' +
+        '<i data-lucide="user-circle" style="width:14px;height:14px;"></i> View Full Profile' +
+      '</button>';
+  }
+  document.getElementById('sp-actions').innerHTML = actionsHtml;
+  document.getElementById('sp-hero').style.display = '';
+
+  if (window.lucide) lucide.createIcons();
+
+  await loadProfilePosts(displayName, title, initials);
+}
+
+window.toggleUserFollow = async function() {
+  var me = getCurrentUser();
+  var followRecords  = await dbGetByIndex('follows', 'followerId', me.id).catch(function(){ return []; });
+  var existingFollow = followRecords.find(function(f){ return f.followedId === profileUserId; });
+
+  if (existingFollow) {
+    await dbDelete('follows', existingFollow.id);
+    showToast('Unfollowed', 'info');
+  } else {
+    await dbPut('follows', {
+      id: 'f' + Date.now(),
+      followerId: me.id,
+      followedId: profileUserId,
+      createdAt: new Date().toISOString()
+    });
+    showToast('Now following!', 'success');
+  }
+  loadProfile();
+};
+
+async function loadProfilePosts(displayName, title, initials) {
+  var container = document.getElementById('sp-posts');
+  var allPosts  = await dbGetByIndex('posts', 'authorId', profileUserId).catch(function(){ return []; });
+
+  var visiblePosts = allPosts.filter(function(p) {
+    if (p.accessLevel === 'public') return true;
+    if (p.accessLevel === 'follow' && isFollowing) return true;
+    return false;
+  }).sort(function(a, b){ return new Date(b.createdAt) - new Date(a.createdAt); });
+
+  if (visiblePosts.length === 0) {
+    container.innerHTML =
+      '<div class="sp-empty"><i data-lucide="file-text"></i><p>No public activity to show.</p></div>';
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
+
+  var allComments = await dbGetAll('comments').catch(function(){ return []; });
+  var allLikes    = await dbGetAll('reactions').catch(function(){ return []; });
+
+  var html = '';
+  visiblePosts.forEach(function(post) {
+    var postComments = allComments.filter(function(c){ return c.postId === post.id; });
+    var postLikes    = allLikes.filter(function(r){ return r.postId === post.id && r.type === 'like'; });
+    var typeKey      = (post.type || '').toLowerCase();
+    var badgeCls     = typeKey === 'milestone' ? 'badge-milestone' : (typeKey === 'insight' ? 'badge-insight' : 'badge-other');
+    var dateStr      = new Date(post.createdAt).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+    var visIcon      = post.accessLevel === 'public' ? 'globe' : 'users';
+
+    html += '<div class="post-card">' +
+      '<div class="post-header">' +
+        '<div class="post-author">' +
+          '<div class="post-avatar">' + initials + '</div>' +
+          '<div>' +
+            '<div class="post-author-name">' + escHtml(displayName) + '</div>' +
+            '<div class="post-author-meta">' +
+              '<span>' + escHtml(title) + '</span>' +
+              '<span style="color:var(--border-mid);">·</span>' +
+              '<span>' + dateStr + '</span>' +
+              '<span style="color:var(--border-mid);">·</span>' +
+              '<i data-lucide="' + visIcon + '" style="width:11px;height:11px;"></i>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        (post.type ? '<span class="post-type-badge ' + badgeCls + '">' + escHtml(post.type) + '</span>' : '') +
+      '</div>' +
+      '<div class="post-content">' + escHtml(post.content) + '</div>' +
+      '<div class="post-footer">' +
+        '<div class="post-foot-stats">' +
+          '<span>' + postLikes.length + ' likes</span>' +
+          '<span>·</span>' +
+          '<span>' + postComments.length + ' comments</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  });
+
+  container.innerHTML = html;
+  if (window.lucide) lucide.createIcons();
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>"']/g, function(m){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+  });
+}
+</script>
+</body>
+</html>

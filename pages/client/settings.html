@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Settings — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: var(--space-5);
+      align-items: start;
+    }
+    /* Left nav */
+    .settings-nav {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-2);
+      position: sticky; top: 80px;
+    }
+    .settings-nav-item {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: 10px var(--space-3); border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 500; color: var(--text-secondary);
+      cursor: pointer; transition: all var(--transition-fast);
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .settings-nav-item:hover { background: var(--border-dim); color: var(--text-primary); }
+    .settings-nav-item.active { background: var(--cta-dim); color: var(--cta); }
+    .settings-nav-item .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
+    .settings-nav-item.active .nav-icon { opacity: 1; color: var(--cta); }
+    /* Panel */
+    .settings-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+    .panel-header { margin-bottom: var(--space-6); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border-dim); }
+    .panel-title { font-family: var(--font-display); font-size: 22px; margin-bottom: 4px; }
+    .panel-sub { font-size: 14px; color: var(--text-secondary); }
+    /* Sections */
+    .settings-section { margin-bottom: var(--space-6); }
+    .settings-section-title { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-4); }
+    /* Toggle row */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-3) 0; border-bottom: 1px solid var(--border-dim);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row__text { flex: 1; padding-right: var(--space-4); }
+    .toggle-row__label { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+    .toggle-row__sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    /* Toggle switch */
+    .toggle-switch {
+      position: relative; width: 44px; height: 24px; flex-shrink: 0;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute; inset: 0;
+      background: var(--border-mid); border-radius: var(--radius-full);
+      cursor: pointer; transition: background var(--transition-base);
+    }
+    .toggle-switch input:checked + .toggle-track { background: var(--cta); }
+    .toggle-thumb {
+      position: absolute; top: 4px; left: 4px;
+      width: 16px; height: 16px;
+      background: #fff; border-radius: 50%;
+      transition: transform var(--transition-base); pointer-events: none;
+    }
+    .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(20px); }
+    /* Radio cards */
+    .radio-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-3); }
+    .radio-cards-2 { grid-template-columns: repeat(2, 1fr); }
+    .radio-cards-4 { grid-template-columns: repeat(4, 1fr); }
+    .radio-card {
+      background: var(--bg-elevated); border: 2px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+      cursor: pointer; transition: all var(--transition-fast); text-align: center;
+    }
+    .radio-card:hover { border-color: var(--border-strong); }
+    .radio-card.selected { border-color: var(--cta); background: var(--cta-dim); }
+    .radio-card input { display: none; }
+    .radio-card__label { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .radio-card__sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    /* Company size */
+    .size-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+    .size-card {
+      background: var(--bg-elevated); border: 2px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: var(--space-3) var(--space-2);
+      cursor: pointer; transition: all var(--transition-fast); text-align: center;
+      font-size: 13px; font-weight: 500;
+    }
+    .size-card:hover { border-color: var(--border-strong); }
+    .size-card.selected { border-color: var(--cta); background: var(--cta-dim); color: var(--cta); }
+    .size-card input { display: none; }
+    /* Payment card display */
+    .payment-card-display {
+      background: linear-gradient(135deg, #1a2a4a 0%, #0e1f3a 100%);
+      border: 1px solid rgba(61,127,255,0.3);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      max-width: 340px;
+      margin-bottom: var(--space-4);
+    }
+    .payment-card-display__top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-6); }
+    .payment-card-display__chip { width: 32px; height: 24px; border-radius: 4px; background: linear-gradient(135deg, var(--gold), #a07830); }
+    .payment-card-display__network { font-family: var(--font-mono); font-size: 18px; color: var(--text-secondary); font-weight: 700; letter-spacing: 2px; }
+    .payment-card-display__number { font-family: var(--font-mono); font-size: 18px; letter-spacing: 3px; color: var(--text-primary); margin-bottom: var(--space-3); }
+    .payment-card-display__bottom { display: flex; justify-content: space-between; }
+    .payment-card-display__label { font-size: 10px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.08em; }
+    .payment-card-display__value { font-family: var(--font-mono); font-size: 14px; color: var(--text-primary); }
+    /* Session rows */
+    .session-row {
+      background: var(--bg-elevated); border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+      display: flex; align-items: center; gap: var(--space-4);
+      margin-bottom: var(--space-2);
+    }
+    .session-icon { width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--border-dim); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    /* Password input wrap */
+    .pw-wrap { position: relative; }
+    .pw-wrap .input { padding-right: 44px; }
+    .pw-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; }
+    .pw-eye:hover { color: var(--text-primary); }
+    /* Danger zone */
+    .danger-zone {
+      background: var(--danger-dim); border: 1px solid rgba(239,68,68,0.3);
+      border-radius: var(--radius-md); padding: var(--space-4) var(--space-5);
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+    }
+    /* QR placeholder */
+    .qr-placeholder {
+      width: 140px; height: 140px;
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 12px; text-align: center;
+    }
+    /* Tab panels */
+    .settings-tab-content { display: none; }
+    .settings-tab-content.active { display: block; animation: fadeSlideUp 0.2s ease; }
+    /* Location chips */
+    .location-chips { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
+    .location-chip {
+      padding: 6px 14px; border-radius: var(--radius-full); font-size: 13px; font-weight: 500;
+      background: var(--bg-elevated); border: 2px solid var(--border-mid); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .location-chip:hover { border-color: var(--border-strong); }
+    .location-chip.selected { background: var(--cta-dim); border-color: var(--cta); color: var(--cta); }
+    /* Tier checkboxes */
+    .tier-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); margin-top: var(--space-2); }
+    .tier-cb-card {
+      background: var(--bg-elevated); border: 2px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: var(--space-3);
+      display: flex; align-items: center; gap: var(--space-3);
+      cursor: pointer; transition: all var(--transition-fast);
+    }
+    .tier-cb-card:hover { border-color: var(--border-strong); }
+    .tier-cb-card.selected { border-color: var(--cta); background: var(--cta-dim); }
+    .tier-cb-card input { accent-color: var(--cta); width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <h1 class="page-header__title">Settings</h1>
+      <p class="page-header__sub">Manage your company profile, hiring preferences and account settings.</p>
+    </div>
+
+    <div class="settings-layout">
+      <!-- Left Nav -->
+      <nav class="settings-nav">
+        <button class="settings-nav-item active" data-panel="company" onclick="switchPanel('company')">
+          <i data-lucide="building-2" class="nav-icon" style="width:18px;height:18px;"></i>
+          Company Profile
+        </button>
+        <button class="settings-nav-item" data-panel="notifications" onclick="switchPanel('notifications')">
+          <i data-lucide="bell" class="nav-icon" style="width:18px;height:18px;"></i>
+          Notifications
+        </button>
+        <button class="settings-nav-item" data-panel="privacy" onclick="switchPanel('privacy')">
+          <i data-lucide="eye" class="nav-icon" style="width:18px;height:18px;"></i>
+          Privacy
+        </button>
+        <button class="settings-nav-item" data-panel="billing" onclick="switchPanel('billing')">
+          <i data-lucide="credit-card" class="nav-icon" style="width:18px;height:18px;"></i>
+          Billing &amp; Payments
+        </button>
+        <button class="settings-nav-item" data-panel="security" onclick="switchPanel('security')">
+          <i data-lucide="shield" class="nav-icon" style="width:18px;height:18px;"></i>
+          Security
+        </button>
+      </nav>
+
+      <!-- Right Panels -->
+      <div>
+
+        <!-- 1. Company Profile -->
+        <div class="settings-panel settings-tab-content active" id="panel-company">
+          <div class="panel-header">
+            <div class="panel-title">Company Profile</div>
+            <div class="panel-sub">Information visible to experts when they view your job posts.</div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:var(--space-4);">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="label">Company Name</label>
+              <input class="input" type="text" value="Acme Fintech" id="co-name" placeholder="Your company name">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="label">Website URL</label>
+              <input class="input" type="url" value="https://acmefintech.com" placeholder="https://yourcompany.com">
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:var(--space-4);">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="label">Industry</label>
+              <select class="select" id="co-industry">
+                <option>Financial Services</option>
+                <option>Technology</option>
+                <option>Healthcare</option>
+                <option>Consulting</option>
+                <option>E-Commerce</option>
+                <option>Manufacturing</option>
+                <option>Media &amp; Entertainment</option>
+                <option>Real Estate</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="label">Company Size</label>
+              <div class="size-cards">
+                <label class="size-card" onclick="selectSize(this)"><input type="radio" name="co-size" value="1-10">1–10</label>
+                <label class="size-card selected" onclick="selectSize(this)"><input type="radio" name="co-size" value="11-50" checked>11–50</label>
+                <label class="size-card" onclick="selectSize(this)"><input type="radio" name="co-size" value="51-200">51–200</label>
+                <label class="size-card" onclick="selectSize(this)"><input type="radio" name="co-size" value="200+">200+</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="label">About Company</label>
+            <textarea class="input" rows="4" id="co-about" placeholder="Describe your company, mission and what you're looking for in experts…">Acme Fintech is a fast-growing financial technology company building next-generation banking infrastructure. We hire world-class experts to accelerate our product and growth roadmap.</textarea>
+          </div>
+
+          <hr class="divider">
+
+          <div class="settings-section-title">Hiring Preferences</div>
+
+          <div class="form-group">
+            <label class="label">Preferred Expert Tiers</label>
+            <div class="tier-grid">
+              <label class="tier-cb-card selected" onclick="toggleTier(this)">
+                <input type="checkbox" checked>
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:var(--gold);">Guru</div>
+                  <div style="font-size:11px;color:var(--text-muted);">Top 5% experts</div>
+                </div>
+              </label>
+              <label class="tier-cb-card selected" onclick="toggleTier(this)">
+                <input type="checkbox" checked>
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:var(--cta);">Senior</div>
+                  <div style="font-size:11px;color:var(--text-muted);">8+ years experience</div>
+                </div>
+              </label>
+              <label class="tier-cb-card" onclick="toggleTier(this)">
+                <input type="checkbox">
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:var(--info);">Professional</div>
+                  <div style="font-size:11px;color:var(--text-muted);">3–7 years experience</div>
+                </div>
+              </label>
+              <label class="tier-cb-card" onclick="toggleTier(this)">
+                <input type="checkbox">
+                <div>
+                  <div style="font-size:13px;font-weight:600;color:var(--success);">Rising Star</div>
+                  <div style="font-size:11px;color:var(--text-muted);">High-potential talent</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="label">Preferred Location</label>
+            <div class="location-chips" id="location-chips">
+              <span class="location-chip selected" onclick="toggleLocationChip(this)">Global</span>
+              <span class="location-chip" onclick="toggleLocationChip(this)">North America</span>
+              <span class="location-chip" onclick="toggleLocationChip(this)">Europe</span>
+              <span class="location-chip" onclick="toggleLocationChip(this)">Asia Pacific</span>
+              <span class="location-chip" onclick="toggleLocationChip(this)">Middle East</span>
+              <span class="location-chip" onclick="toggleLocationChip(this)">Latin America</span>
+            </div>
+          </div>
+
+          <div style="margin-top:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('company')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Company Profile
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Notifications -->
+        <div class="settings-panel settings-tab-content" id="panel-notifications">
+          <div class="panel-header">
+            <div class="panel-title">Notifications</div>
+            <div class="panel-sub">Choose which hiring updates you receive and when.</div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Email Notifications</div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">New expert matches my jobs</div><div class="toggle-row__sub">AI-matched candidates for your open roles</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Application received</div><div class="toggle-row__sub">When an expert applies to your job post</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">New message</div><div class="toggle-row__sub">Messages from experts</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Contract updates</div><div class="toggle-row__sub">Milestone submissions and contract changes</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Invoice received</div><div class="toggle-row__sub">When an expert submits an invoice</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Weekly hiring digest</div><div class="toggle-row__sub">Summary of your hiring pipeline activity</div></div>
+              <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Push Notifications</div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">New expert matches my jobs</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Application received</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">New message</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Contract updates</div></div>
+              <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Invoice received</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Weekly hiring digest</div></div>
+              <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+          </div>
+
+          <div style="margin-top:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('notifications')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Notification Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Privacy -->
+        <div class="settings-panel settings-tab-content" id="panel-privacy">
+          <div class="panel-header">
+            <div class="panel-title">Privacy</div>
+            <div class="panel-sub">Control what information is visible to experts and on job posts.</div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Show company name on job posts</div>
+              <div class="toggle-row__sub">Or post anonymously as "Verified Client"</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Show budget range on job posts</div>
+              <div class="toggle-row__sub">Display salary / project budget publicly</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Allow experts to message before applying</div>
+              <div class="toggle-row__sub">Experts can ask questions before submitting a proposal</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Display company logo publicly</div>
+              <div class="toggle-row__sub">Show your logo on job posts and company page</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+
+          <div style="margin-top:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('privacy')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Privacy Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Billing & Payments -->
+        <div class="settings-panel settings-tab-content" id="panel-billing">
+          <div class="panel-header">
+            <div class="panel-title">Billing &amp; Payments</div>
+            <div class="panel-sub">Manage your payment method and invoicing preferences.</div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Payment Method</div>
+            <div class="payment-card-display">
+              <div class="payment-card-display__top">
+                <div class="payment-card-display__chip"></div>
+                <div class="payment-card-display__network">VISA</div>
+              </div>
+              <div class="payment-card-display__number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 4242</div>
+              <div class="payment-card-display__bottom">
+                <div>
+                  <div class="payment-card-display__label">Card Holder</div>
+                  <div class="payment-card-display__value">Aria Johnson</div>
+                </div>
+                <div>
+                  <div class="payment-card-display__label">Expires</div>
+                  <div class="payment-card-display__value">09/27</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:var(--space-2);">
+              <button class="btn btn-secondary btn-sm" onclick="showToast && showToast('Edit payment method', 'info')">
+                <i data-lucide="edit-2" style="width:13px;height:13px;"></i> Edit
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="openPaymentModal()">
+                <i data-lucide="plus" style="width:13px;height:13px;"></i> Add Payment Method
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Billing Address</div>
+            <div class="form-group">
+              <label class="label">Street Address</label>
+              <input class="input" type="text" value="100 Wall Street, Suite 500" placeholder="Street address">
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">City</label>
+                <input class="input" type="text" value="New York">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">Postal Code</label>
+                <input class="input" type="text" value="10005">
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:var(--space-4);">
+              <label class="label">Country</label>
+              <select class="select">
+                <option selected>United States</option>
+                <option>United Kingdom</option>
+                <option>Germany</option>
+                <option>Singapore</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Auto-pay invoices</div>
+              <div class="toggle-row__sub">Automatically pay approved expert invoices from your payment method</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+
+          <div class="form-group" style="margin-top:var(--space-4);">
+            <label class="label">Invoice Delivery Email</label>
+            <input class="input" type="email" value="finance@acmefintech.com" placeholder="invoices@yourcompany.com">
+          </div>
+
+          <div style="margin-top:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('billing')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Billing Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Security -->
+        <div class="settings-panel settings-tab-content" id="panel-security">
+          <div class="panel-header">
+            <div class="panel-title">Security</div>
+            <div class="panel-sub">Protect your account and manage access.</div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Change Password</div>
+            <div class="form-group">
+              <label class="label">Current Password</label>
+              <div class="pw-wrap">
+                <input class="input" type="password" id="pw-current" placeholder="Enter current password">
+                <button class="pw-eye" onclick="togglePw('pw-current',this)"><i data-lucide="eye" style="width:16px;height:16px;"></i></button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">New Password</label>
+                <div class="pw-wrap">
+                  <input class="input" type="password" id="pw-new" placeholder="Min. 8 characters">
+                  <button class="pw-eye" onclick="togglePw('pw-new',this)"><i data-lucide="eye" style="width:16px;height:16px;"></i></button>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">Confirm Password</label>
+                <div class="pw-wrap">
+                  <input class="input" type="password" id="pw-confirm" placeholder="Repeat new password">
+                  <button class="pw-eye" onclick="togglePw('pw-confirm',this)"><i data-lucide="eye" style="width:16px;height:16px;"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Two-Factor Authentication</div>
+            <div class="toggle-row">
+              <div class="toggle-row__text">
+                <div class="toggle-row__label">Enable 2FA via Authenticator App</div>
+                <div class="toggle-row__sub">Scan QR code with Google Authenticator or Authy</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="tfa-toggle" onchange="toggle2FA(this)"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div id="qr-section" style="display:none;margin-top:var(--space-4);padding:var(--space-4);background:var(--bg-elevated);border-radius:var(--radius-md);gap:var(--space-5);align-items:flex-start;">
+              <div style="flex-shrink:0;">
+                <canvas id="totp-qr-canvas" width="140" height="140" style="border-radius:var(--radius-md);display:block;"></canvas>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:14px;font-weight:600;margin-bottom:var(--space-2);">Scan with your authenticator app</div>
+                <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">Open Google Authenticator or Authy and scan this QR code. Then enter the 6-digit code to verify.</div>
+                <div style="margin-top:var(--space-3);display:flex;gap:var(--space-2);align-items:flex-end;">
+                  <div>
+                    <label class="label" style="font-size:11px;">Verification Code</label>
+                    <input class="input" type="text" id="totp-code-input" placeholder="000000" style="max-width:140px;letter-spacing:0.2em;font-family:var(--font-mono);font-size:18px;text-align:center;" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'')">
+                  </div>
+                  <button class="btn btn-primary btn-sm" onclick="verify2FA()" style="margin-bottom:1px;">Verify &amp; Enable</button>
+                </div>
+                <div id="totp-secret-row" style="margin-top:var(--space-3);font-size:11px;color:var(--text-muted);">
+                  Manual entry key: <code id="totp-secret" style="font-family:var(--font-mono);background:var(--bg-surface);padding:2px 6px;border-radius:4px;letter-spacing:0.1em;"></code>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Active Sessions</div>
+            <div class="session-row">
+              <div class="session-icon"><i data-lucide="monitor" style="width:18px;height:18px;color:var(--cta);"></i></div>
+              <div style="flex:1;">
+                <div style="font-size:14px;font-weight:500;">Chrome on macOS</div>
+                <div style="font-size:12px;color:var(--text-muted);">New York, US &nbsp;·&nbsp; Active now</div>
+              </div>
+              <span style="font-size:11px;background:var(--success-dim);color:var(--success);padding:2px 8px;border-radius:var(--radius-full);">Current</span>
+            </div>
+            <div class="session-row">
+              <div class="session-icon"><i data-lucide="smartphone" style="width:18px;height:18px;color:var(--text-secondary);"></i></div>
+              <div style="flex:1;">
+                <div style="font-size:14px;font-weight:500;">Safari on iPhone 15</div>
+                <div style="font-size:12px;color:var(--text-muted);">New York, US &nbsp;·&nbsp; 3 hours ago</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="revokeSession(this)">Revoke</button>
+            </div>
+            <div class="session-row">
+              <div class="session-icon"><i data-lucide="monitor" style="width:18px;height:18px;color:var(--text-secondary);"></i></div>
+              <div style="flex:1;">
+                <div style="font-size:14px;font-weight:500;">Edge on Windows</div>
+                <div style="font-size:12px;color:var(--text-muted);">Chicago, US &nbsp;·&nbsp; 2 days ago</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="revokeSession(this)">Revoke</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('security')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Security Settings
+            </button>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="danger-zone">
+            <div>
+              <div style="font-size:15px;font-weight:600;color:var(--danger);margin-bottom:4px;">Delete Account</div>
+              <div style="font-size:13px;color:var(--text-secondary);">Permanently delete your client account, all job posts, contracts and billing history. This cannot be undone.</div>
+            </div>
+            <button class="btn btn-danger" onclick="showDeleteModal()">
+              <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+              Delete Account
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Delete confirmation modal -->
+    <div class="modal-overlay" id="delete-modal">
+      <div class="modal" style="max-width:440px;">
+        <div class="modal-header">
+          <div class="modal-title" style="color:var(--danger);">Delete Account</div>
+          <button class="modal-close" onclick="closeDeleteModal()"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
+        </div>
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:var(--space-4);">This will permanently delete your Humiint account, all job posts, contracts and billing history. This action cannot be undone.</p>
+        <div class="form-group">
+          <label class="label">Type <strong style="color:var(--danger);">DELETE</strong> to confirm</label>
+          <input class="input" id="delete-confirm-input" type="text" placeholder="DELETE">
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+          <button class="btn btn-danger" onclick="confirmDelete()">Permanently Delete</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-client.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  initPage();
+};
+
+function initPage() {
+  loadFromStorage();
+}
+
+function loadFromStorage() {
+  const saved = localStorage.getItem('client_settings');
+  if (!saved) return;
+  try {
+    const data = JSON.parse(saved);
+    if (data.companyName) {
+      const el = document.getElementById('co-name');
+      if (el) el.value = data.companyName;
+    }
+  } catch(e) {}
+}
+
+function saveSettings(section) {
+  const data = {};
+  if (section === 'company') {
+    data.companyName = document.getElementById('co-name')?.value;
+    data.industry = document.getElementById('co-industry')?.value;
+    data.about = document.getElementById('co-about')?.value;
+  }
+  const existing = JSON.parse(localStorage.getItem('client_settings') || '{}');
+  localStorage.setItem('client_settings', JSON.stringify({ ...existing, ...data }));
+  if (window.showToast) showToast('Settings saved successfully', 'success');
+  else alert('Settings saved!');
+}
+
+function switchPanel(id) {
+  document.querySelectorAll('.settings-tab-content').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.settings-nav-item').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('active');
+  const btn = document.querySelector(`.settings-nav-item[data-panel="${id}"]`);
+  if (btn) btn.classList.add('active');
+  if (window.lucide) lucide.createIcons();
+}
+
+function selectSize(el) {
+  document.querySelectorAll('.size-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleTier(el) {
+  el.classList.toggle('selected');
+  const cb = el.querySelector('input[type="checkbox"]');
+  if (cb) cb.checked = el.classList.contains('selected');
+}
+
+function toggleLocationChip(el) {
+  el.classList.toggle('selected');
+}
+
+function togglePw(id, btn) {
+  const input = document.getElementById(id);
+  if (!input) return;
+  const isText = input.type === 'text';
+  input.type = isText ? 'password' : 'text';
+  const icon = isText ? 'eye' : 'eye-off';
+  btn.innerHTML = `<i data-lucide="${icon}" style="width:16px;height:16px;"></i>`;
+  if (window.lucide) lucide.createIcons({ nodes: [btn] });
+}
+
+function drawTOTPQR(seed) {
+  const canvas = document.getElementById('totp-qr-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const size = 140, cells = 21, cell = Math.floor(size / cells);
+  // Hash seed into a deterministic bit array
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) { hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0; }
+  const bits = [];
+  for (let i = 0; i < cells * cells; i++) {
+    const h = Math.imul(hash ^ (hash >>> 13), 0x5bd1e995); hash = h ^ (h >>> 15);
+    bits.push((hash >> (i % 31)) & 1);
+  }
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#000';
+  // Draw data modules
+  for (let r = 0; r < cells; r++) {
+    for (let c = 0; c < cells; c++) {
+      if (bits[r * cells + c]) ctx.fillRect(c * cell, r * cell, cell, cell);
+    }
+  }
+  // Draw finder patterns (top-left, top-right, bottom-left)
+  [[0,0],[0,14],[14,0]].forEach(([or, oc]) => {
+    ctx.fillStyle = '#000'; ctx.fillRect(oc*cell, or*cell, 7*cell, 7*cell);
+    ctx.fillStyle = '#fff'; ctx.fillRect((oc+1)*cell, (or+1)*cell, 5*cell, 5*cell);
+    ctx.fillStyle = '#000'; ctx.fillRect((oc+2)*cell, (or+2)*cell, 3*cell, 3*cell);
+  });
+}
+
+function generateTOTPSecret() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let s = '';
+  for (let i = 0; i < 16; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+
+function verify2FA() {
+  const code = document.getElementById('totp-code-input').value;
+  if (code.length !== 6) { showToast('Please enter a 6-digit code', 'warning'); return; }
+  // Demo: any 6-digit code works
+  document.getElementById('tfa-toggle').disabled = true;
+  document.getElementById('qr-section').style.display = 'none';
+  showToast('Two-factor authentication enabled', 'success');
+}
+
+function toggle2FA(cb) {
+  const section = document.getElementById('qr-section');
+  if (section) {
+    section.style.display = cb.checked ? 'flex' : 'none';
+    if (cb.checked) {
+      const user = getCurrentUser ? getCurrentUser() : {};
+      const seed = (user.email || 'demo@humiint.com') + Date.now();
+      const secret = generateTOTPSecret();
+      document.getElementById('totp-secret').textContent = secret;
+      drawTOTPQR(seed);
+    }
+  }
+}
+
+function revokeSession(btn) {
+  const row = btn.closest('.session-row');
+  if (row) row.style.opacity = '0.4';
+  if (window.showToast) showToast('Session revoked', 'info');
+}
+
+function showDeleteModal() {
+  document.getElementById('delete-modal').classList.add('open');
+}
+function closeDeleteModal() {
+  document.getElementById('delete-modal').classList.remove('open');
+  const inp = document.getElementById('delete-confirm-input');
+  if (inp) inp.value = '';
+}
+function confirmDelete() {
+  const inp = document.getElementById('delete-confirm-input');
+  if (inp?.value !== 'DELETE') {
+    if (window.showToast) showToast('Please type DELETE to confirm', 'error');
+    return;
+  }
+  closeDeleteModal();
+  if (window.showToast) showToast('Account deletion requested. You will receive a confirmation email.', 'info');
+}
+
+loadShell();
+
+// ── Add Payment Method Modal ───────────────────────────────────
+var selectedPaymentType = 'card';
+
+function openPaymentModal() {
+  selectedPaymentType = 'card';
+  document.querySelectorAll('.pm-tile').forEach(function(t){ t.classList.remove('selected'); });
+  var first = document.querySelector('.pm-tile[data-pm="card"]');
+  if (first) first.classList.add('selected');
+  renderPaymentFields('card');
+  var modal = document.getElementById('payment-modal');
+  if (modal) modal.classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+
+function closePaymentModal() {
+  var modal = document.getElementById('payment-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function selectPaymentType(type, el) {
+  selectedPaymentType = type;
+  document.querySelectorAll('.pm-tile').forEach(function(t){ t.classList.remove('selected'); });
+  if (el) el.classList.add('selected');
+  renderPaymentFields(type);
+}
+
+function renderPaymentFields(type) {
+  var container = document.getElementById('payment-fields');
+  if (!container) return;
+  var fields = {
+    card: '<div class="form-group"><label class="label">Card Number</label><input class="input" type="text" placeholder="1234 5678 9012 3456" maxlength="19"></div>' +
+          '<div class="form-row"><div class="form-group" style="margin-bottom:0;"><label class="label">Expiry Date</label><input class="input" type="text" placeholder="MM / YY" maxlength="7"></div>' +
+          '<div class="form-group" style="margin-bottom:0;"><label class="label">CVV</label><input class="input" type="text" placeholder="123" maxlength="4"></div></div>' +
+          '<div class="form-group"><label class="label">Name on Card</label><input class="input" type="text" placeholder="Full name as on card"></div>',
+    paynow: '<div style="background:rgba(61,127,255,.07);border:1px solid rgba(61,127,255,.2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-4);">PayNow is Singapore\'s instant transfer network. Payments are sent in SGD immediately.</div>' +
+            '<div class="form-group"><label class="label">PayNow Type</label><select class="select" id="pm-paynow-type" onchange="updatePayNowLabelClient(this.value)"><option value="uen">UEN (Business)</option><option value="mobile">Mobile Number</option><option value="nric">NRIC / FIN</option></select></div>' +
+            '<div class="form-group"><label class="label" id="pm-paynow-id-label">UEN (Business Registration)</label><input class="input" type="text" id="pm-paynow-id" placeholder="202012345A"></div>',
+    bank: '<div class="form-group"><label class="label">Bank Name</label><input class="input" type="text" placeholder="e.g. DBS Bank, OCBC, Standard Chartered"></div>' +
+          '<div class="form-row"><div class="form-group" style="margin-bottom:0;"><label class="label">Account Holder Name</label><input class="input" type="text" placeholder="Full legal name"></div>' +
+          '<div class="form-group" style="margin-bottom:0;"><label class="label">Account Number</label><input class="input" type="text" placeholder="e.g. 0123456789"></div></div>' +
+          '<div class="form-row"><div class="form-group" style="margin-bottom:0;"><label class="label">SWIFT / BIC Code</label><input class="input" type="text" placeholder="e.g. DBSSSGSG"></div>' +
+          '<div class="form-group" style="margin-bottom:0;"><label class="label">Currency</label><select class="select"><option value="SGD" selected>SGD — Singapore Dollar</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option></select></div></div>',
+    wise: '<div style="background:rgba(61,127,255,.07);border:1px solid rgba(61,127,255,.2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-4);">Wise supports multi-currency payments with low fees. Accepts SGD, USD, EUR, GBP and more.</div>' +
+          '<div class="form-group"><label class="label">Wise Email Address</label><input class="input" type="email" placeholder="your@email.com"></div>',
+    paypal: '<div class="form-group"><label class="label">PayPal Email Address</label><input class="input" type="email" placeholder="your@paypal.com"></div>',
+    grabpay: '<div style="background:rgba(61,127,255,.07);border:1px solid rgba(61,127,255,.2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-4);">GrabPay is a Singapore e-wallet. Payments are charged to your GrabPay balance in SGD.</div>' +
+             '<div class="form-group"><label class="label">Mobile Number (GrabPay registered)</label><input class="input" type="tel" placeholder="+65 9123 4567"></div>',
+  };
+  container.innerHTML = fields[type] || '';
+  if (window.lucide) lucide.createIcons({ nodes: [container] });
+}
+
+function updatePayNowLabelClient(val) {
+  var lbl = document.getElementById('pm-paynow-id-label');
+  var inp = document.getElementById('pm-paynow-id');
+  var map = { uen: { label: 'UEN (Business Registration)', placeholder: '202012345A' }, mobile: { label: 'Mobile Number', placeholder: '+65 9123 4567' }, nric: { label: 'NRIC / FIN Number', placeholder: 'S1234567A' } };
+  if (lbl && map[val]) lbl.textContent = map[val].label;
+  if (inp && map[val]) inp.placeholder = map[val].placeholder;
+}
+
+function savePaymentMethod() {
+  showToast('Payment method added successfully!', 'success');
+  closePaymentModal();
+}
+</script>
+
+<!-- Add Payment Method Modal -->
+<div class="modal-overlay" id="payment-modal" onclick="if(event.target===this)closePaymentModal()">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header">
+      <h2 class="modal-title">Add Payment Method</h2>
+      <button class="modal-close" onclick="closePaymentModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="label" style="margin-bottom:var(--space-3);display:block;">Select Method</label>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);margin-bottom:var(--space-5);">
+          <div class="pm-tile selected" data-pm="card" onclick="selectPaymentType('card',this)" style="background:var(--bg-elevated);border:2px solid var(--cta);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="credit-card" style="width:22px;height:22px;color:var(--cta);display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">Credit / Debit</div>
+            <div style="font-size:10px;color:var(--text-muted);">Visa, Mastercard</div>
+          </div>
+          <div class="pm-tile" data-pm="paynow" onclick="selectPaymentType('paynow',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="zap" style="width:22px;height:22px;color:var(--gold);display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">PayNow</div>
+            <div style="font-size:10px;color:var(--text-muted);">Singapore</div>
+          </div>
+          <div class="pm-tile" data-pm="bank" onclick="selectPaymentType('bank',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="landmark" style="width:22px;height:22px;color:var(--cta);display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">Bank Transfer</div>
+            <div style="font-size:10px;color:var(--text-muted);">Global</div>
+          </div>
+          <div class="pm-tile" data-pm="wise" onclick="selectPaymentType('wise',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="globe" style="width:22px;height:22px;color:var(--success);display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">Wise</div>
+            <div style="font-size:10px;color:var(--text-muted);">Multi-currency</div>
+          </div>
+          <div class="pm-tile" data-pm="paypal" onclick="selectPaymentType('paypal',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="wallet" style="width:22px;height:22px;color:#009CDE;display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">PayPal</div>
+            <div style="font-size:10px;color:var(--text-muted);">Global</div>
+          </div>
+          <div class="pm-tile" data-pm="grabpay" onclick="selectPaymentType('grabpay',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="car" style="width:22px;height:22px;color:#00B14F;display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">GrabPay</div>
+            <div style="font-size:10px;color:var(--text-muted);">Singapore</div>
+          </div>
+        </div>
+      </div>
+      <div id="payment-fields"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closePaymentModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePaymentMethod()">
+        <i data-lucide="check" style="width:14px;height:14px;"></i> Save Payment Method
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+.pm-tile.selected { border-color: var(--cta) !important; background: var(--cta-dim) !important; }
+.pm-tile:hover { border-color: var(--border-strong) !important; }
+.pm-tile.selected:hover { border-color: var(--cta) !important; }
+</style>
+</body>
+</html>

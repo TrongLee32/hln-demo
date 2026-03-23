@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Connections — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/app.css" />
+  <script src="../../assets/js/lucide.min.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/state.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/db/index.js" defer></script>
+</head>
+<body>
+
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-area">
+    <div id="navbar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-header__title">Network</h1>
+          <p class="page-header__sub">Manage your connections and followers.</p>
+        </div>
+      </div>
+
+      <div class="filter-tabs mb-6" id="connections-tabs">
+        <button class="filter-tab active" onclick="switchConnTab('connections')">My Connections</button>
+        <button class="filter-tab" onclick="switchConnTab('following')">Following</button>
+        <button class="filter-tab" onclick="switchConnTab('followers')">Followers</button>
+      </div>
+
+      <div class="cards-grid" id="connections-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4);">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ── Remove Connection Confirmation Modal ── -->
+<div class="modal-overlay" id="remove-conn-modal" onclick="if(event.target===this)closeRemoveModal()" style="z-index:500;">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal__header">
+      <h2 class="modal__title">Remove Connection</h2>
+      <button class="modal__close" onclick="closeRemoveModal()">
+        <i data-lucide="x" style="width:18px;height:18px;"></i>
+      </button>
+    </div>
+    <div style="padding:0 0 8px;">
+      <p style="font-size:14px;color:var(--text-secondary);line-height:1.6;" id="remove-conn-msg">
+        Remove this person from your network?
+      </p>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn-ghost" onclick="closeRemoveModal()">Cancel</button>
+      <button class="btn" id="remove-conn-confirm-btn"
+        style="background:#ef4444;color:#fff;border:none;"
+        onclick="confirmRemoveConnection()">
+        <i data-lucide="user-minus" style="width:14px;height:14px;"></i> Remove
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+.conn-card-removing {
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+</style>
+
+<script>
+let currentConnTab = 'connections';
+let __removeTarget = null; // { userId, connectionId, cardId, name }
+
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  const user = getCurrentUser();
+  const sidebarFile = user.role === 'expert' ? 'pages/components/sidebar-expert.html' : 'pages/components/sidebar-client.html';
+
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch(sidebarFile).then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+
+  if (window.lucide) lucide.createIcons();
+
+  await loadConnections();
+};
+
+window.switchConnTab = function(tab) {
+  currentConnTab = tab;
+  document.querySelectorAll('#connections-tabs .filter-tab').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  loadConnections();
+};
+
+async function loadConnections() {
+  const container = document.getElementById('connections-grid');
+  if (!container) return;
+  const user = getCurrentUser();
+
+  try {
+    let networkItems = []; // { userId, connectionId }
+    if (currentConnTab === 'connections') {
+      const allConns = await dbGetAll('connections');
+      const myConns = allConns.filter(c => c.status === 'connected' && (c.userA === user.id || c.userB === user.id));
+      networkItems = myConns.map(c => ({
+        userId: c.userA === user.id ? c.userB : c.userA,
+        connectionId: c.id,
+      }));
+    } else if (currentConnTab === 'following') {
+      const allFollows = await dbGetByIndex('follows', 'followerId', user.id);
+      networkItems = allFollows.map(f => ({ userId: f.followedId, connectionId: f.id }));
+    } else if (currentConnTab === 'followers') {
+      const allFollows = await dbGetByIndex('follows', 'followedId', user.id);
+      networkItems = allFollows.map(f => ({ userId: f.followerId, connectionId: f.id }));
+    }
+
+    if (networkItems.length === 0) {
+      container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No ${currentConnTab} found.</div>`;
+      return;
+    }
+
+    const users = await dbGetAll('users');
+    const experts = await dbGetAll('experts');
+
+    let html = '';
+    for (const item of networkItems) {
+      const u = users.find(x => x.id === item.userId);
+      if (!u) continue;
+      let displayName = u.email;
+      let title = u.role;
+      let location = '';
+      if (u.role === 'expert') {
+        const profile = experts.find(e => e.userId === u.id);
+        if (profile) { displayName = profile.displayName; title = profile.title; location = profile.location; }
+      }
+
+      const initials = displayName.substring(0,2).toUpperCase();
+      const cardId = 'conn-card-' + item.userId;
+
+      html += `
+        <div class="card" id="${cardId}" style="padding: 30px 20px; text-align: center; border-radius: var(--radius-lg); transition: opacity 0.3s, transform 0.3s;">
+          <div class="avatar" style="width:72px; height:72px; margin: 0 auto 16px; font-size: 24px;">${initials}</div>
+          <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 4px;">${escHtml(displayName)}</h3>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">${escHtml(title)}</p>
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
+            <i data-lucide="map-pin" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:4px;"></i>${escHtml(location || 'Global')}
+          </div>
+          <div class="flex gap-2 justify-center">
+            <button class="btn btn-primary" style="font-size:12px; padding: 6px 12px;" onclick="window.navigate('#/messages/${u.id}')">Message</button>
+            <button class="btn btn-outline" style="font-size:12px; padding: 6px 12px;"
+              onclick="openRemoveModal('${item.userId}','${item.connectionId}','${cardId}','${escHtml(displayName)}')">Remove</button>
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
+    if (window.lucide) lucide.createIcons();
+  } catch (err) {
+    console.error(err);
+    container.innerHTML = `<div class="text-danger">Failed to load network. Check DB schema.</div>`;
+  }
+}
+
+// ── Remove Connection Modal ──────────────────────────────────
+function openRemoveModal(userId, connectionId, cardId, name) {
+  __removeTarget = { userId, connectionId, cardId, name };
+  const msg = document.getElementById('remove-conn-msg');
+  if (msg) {
+    msg.innerHTML = 'Remove <strong>' + escHtml(name) + '</strong> from your network? This will also remove you from their connections.';
+  }
+  document.getElementById('remove-conn-modal').classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('remove-conn-modal')] });
+}
+
+function closeRemoveModal() {
+  document.getElementById('remove-conn-modal').classList.remove('open');
+  __removeTarget = null;
+}
+
+async function confirmRemoveConnection() {
+  if (!__removeTarget) return;
+  const { userId, connectionId, cardId, name } = __removeTarget;
+  const btn = document.getElementById('remove-conn-confirm-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Removing…'; }
+
+  try {
+    // Try dbDelete first, fall back to dbPut with status removed
+    try {
+      await dbDelete('connections', connectionId);
+    } catch(e) {
+      // fallback: mark as removed
+      const allConns = await dbGetAll('connections').catch(() => []);
+      const conn = allConns.find(c => c.id === connectionId);
+      if (conn) {
+        conn.status = 'removed';
+        await dbPut('connections', conn);
+      }
+    }
+
+    // Animate card out
+    const card = document.getElementById(cardId);
+    if (card) {
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.95)';
+      setTimeout(function() {
+        card.style.maxHeight = card.offsetHeight + 'px';
+        card.style.overflow = 'hidden';
+        card.style.transition = 'max-height 0.3s ease, margin 0.3s ease, padding 0.3s ease, opacity 0.3s';
+        requestAnimationFrame(function() {
+          card.style.maxHeight = '0';
+          card.style.padding = '0';
+          card.style.marginBottom = '0';
+          setTimeout(function() { card.remove(); }, 320);
+        });
+      }, 300);
+    }
+
+    closeRemoveModal();
+    showToast('Removed from network', 'success');
+  } catch(e) {
+    showToast('Failed to remove connection. Please try again.', 'error');
+    console.error(e);
+  }
+
+  if (btn) { btn.disabled = false; btn.innerHTML = '<i data-lucide="user-minus" style="width:14px;height:14px;"></i> Remove'; }
+  if (window.lucide) lucide.createIcons({ nodes: [btn?.parentElement] });
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

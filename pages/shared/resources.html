@@ -1,0 +1,69 @@
+<!-- resources.html — Humiint Resources Page -->
+<div class="page-layout">
+
+  <div id="navbar-slot"></div>
+  <div id="sidebar-slot"></div>
+
+  <main class="main-content">
+
+    <div class="page-header" style="margin-bottom:2rem;">
+      <div>
+        <h1 style="font-size:2rem;font-weight:700;color:var(--text-primary);margin:0 0 0.5rem;">Resources</h1>
+        <p style="color:var(--text-secondary);margin:0;">Guides, templates, and platform documentation to help you get the most out of Humiint.</p>
+      </div>
+    </div>
+
+    <div id="cms-content-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;">
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+          <div style="font-weight:600;font-size:1rem;margin-bottom:0.5rem;color:var(--text-primary);">Getting Started</div>
+          <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6;margin:0;">Platform guides and onboarding documentation for new users.</p>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+          <div style="font-weight:600;font-size:1rem;margin-bottom:0.5rem;color:var(--text-primary);">Expert Handbook</div>
+          <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6;margin:0;">Best practices for creating listings, managing bookings, and growing your profile.</p>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+          <div style="font-weight:600;font-size:1rem;margin-bottom:0.5rem;color:var(--text-primary);">Client Guide</div>
+          <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6;margin:0;">How to post jobs, evaluate candidates, and manage your hiring pipeline.</p>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;">
+          <div style="font-weight:600;font-size:1rem;margin-bottom:0.5rem;color:var(--text-primary);">Billing &amp; Payments</div>
+          <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.6;margin:0;">Fee structures, payout schedules, and wallet management explained.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+window.__pageInit = async function() {
+  async function inject(slotId, path) {
+    try {
+      const res = await fetch(path);
+      if (!res.ok) return;
+      const slot = document.getElementById(slotId);
+      if (slot) slot.outerHTML = await res.text();
+    } catch(e) {}
+  }
+  await inject('navbar-slot', 'pages/components/navbar.html');
+  const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+  if (user) {
+    const map = {
+      expert: 'pages/components/sidebar-expert.html',
+      client: 'pages/components/sidebar-client.html',
+      admin:  'pages/components/sidebar-admin.html'
+    };
+    if (map[user.role]) await inject('sidebar-slot', map[user.role]);
+  }
+  if (window.lucide) lucide.createIcons();
+  document.title = 'Resources — Humiint';
+
+  try {
+    const page = await dbGet('cmsPages', 'resources');
+    const el = document.getElementById('cms-content-body');
+    if (el && page && page.content && page.content.trim()) el.innerHTML = page.content;
+  } catch(e) {}
+};
+</script>

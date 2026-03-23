@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Forum & Q&A — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .forum-layout { display:grid; grid-template-columns:1fr 300px; gap:var(--space-6); align-items:start; }
+
+    .forum-filters { display:flex; gap:var(--space-2); flex-wrap:wrap; margin-bottom:var(--space-5); }
+    .forum-chip {
+      padding:6px 14px; border-radius:var(--radius-full); font-size:12px; font-weight:500;
+      background:var(--bg-elevated); border:1px solid var(--border-dim);
+      color:var(--text-secondary); cursor:pointer; transition:all var(--transition-fast);
+    }
+    .forum-chip:hover { border-color:var(--border-mid); color:var(--text-primary); }
+    .forum-chip.active { background:var(--cta-dim); border-color:var(--cta); color:var(--cta); }
+
+    .q-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-bottom: var(--space-3);
+      transition: border-color var(--transition-fast);
+      cursor: pointer;
+    }
+    .q-card:hover { border-color: var(--border-mid); }
+    .q-card__title { font-size:16px; font-weight:600; margin-bottom:var(--space-2); color:var(--text-primary); line-height:1.4; }
+    .q-card__body  { font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:var(--space-3); }
+    .q-card__meta  { display:flex; align-items:center; gap:var(--space-4); font-size:12px; color:var(--text-muted); flex-wrap:wrap; }
+    .q-card__author { display:flex; align-items:center; gap:var(--space-2); }
+    .q-author-av { width:24px; height:24px; border-radius:50%; background:linear-gradient(135deg,var(--cta),#7C3AED); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#fff; flex-shrink:0; }
+    .q-stat { display:flex; align-items:center; gap:4px; }
+    .q-tag { font-size:11px; font-weight:600; padding:2px 8px; border-radius:var(--radius-full); background:var(--bg-elevated); border:1px solid var(--border-dim); color:var(--text-muted); }
+    .q-answered { border-left:3px solid var(--success); }
+    .answered-badge { font-size:11px; font-weight:700; color:var(--success); border:1px solid rgba(34,197,94,.3); border-radius:var(--radius-full); padding:2px 8px; background:var(--success-dim); }
+
+    /* Vote column */
+    .q-row { display:flex; gap:var(--space-4); }
+    .q-votes {
+      display:flex; flex-direction:column; align-items:center; gap:4px;
+      min-width:48px; padding-top:2px;
+    }
+    .vote-btn {
+      width:28px; height:28px; border-radius:var(--radius-sm); background:none;
+      border:1px solid var(--border-dim); color:var(--text-muted); cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition:all var(--transition-fast);
+    }
+    .vote-btn:hover { border-color:var(--cta); color:var(--cta); }
+    .vote-btn.voted { border-color:var(--cta); color:var(--cta); background:var(--cta-dim); }
+    .vote-count { font-family:var(--font-mono); font-size:15px; font-weight:700; color:var(--text-primary); }
+
+    /* Right panel */
+    .forum-sidebar .card { padding:var(--space-5); margin-bottom:var(--space-4); }
+    .top-contributor { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-2) 0; font-size:13px; }
+    .tc-rank { font-family:var(--font-mono); font-size:12px; color:var(--text-muted); width:20px; }
+    .tc-av   { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--cta),#7C3AED); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; }
+    .tc-body { flex:1; }
+    .tc-name { font-weight:600; color:var(--text-primary); }
+    .tc-pts  { font-size:11px; color:var(--text-muted); }
+
+    /* Question detail modal */
+    .q-detail-modal { display:none; position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); overflow-y:auto; }
+    .q-detail-modal.open { display:flex; align-items:flex-start; justify-content:center; padding:var(--space-6); }
+    .q-detail-box { background:var(--bg-surface); border:1px solid var(--border-mid); border-radius:var(--radius-xl); padding:var(--space-6); max-width:720px; width:100%; }
+    .answer-card { background:var(--bg-elevated); border:1px solid var(--border-dim); border-radius:var(--radius-lg); padding:var(--space-4); margin-bottom:var(--space-3); }
+    .answer-card.accepted { border-color:var(--success); }
+    .accepted-mark { font-size:11px; font-weight:700; color:var(--success); display:flex; align-items:center; gap:4px; margin-bottom:var(--space-2); }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">Forum &amp; Q&amp;A</h1>
+        <p class="page-header__sub">Ask questions, share insights, and learn from the Humiint community.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openAskModal()">
+        <i data-lucide="message-square-plus" style="width:16px;height:16px;"></i>
+        Ask a Question
+      </button>
+    </div>
+
+    <!-- Search -->
+    <div style="position:relative;margin-bottom:var(--space-4);">
+      <i data-lucide="search" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-muted);pointer-events:none;"></i>
+      <input type="text" class="form-input" id="forum-search" placeholder="Search questions…" style="padding-left:44px;" oninput="filterQuestions(this.value)">
+    </div>
+
+    <!-- Filter chips -->
+    <div class="forum-filters" id="forum-chips">
+      <span class="forum-chip active" data-cat="all">All Topics</span>
+      <span class="forum-chip" data-cat="ai-ml">AI &amp; ML</span>
+      <span class="forum-chip" data-cat="finance">Finance</span>
+      <span class="forum-chip" data-cat="strategy">Strategy</span>
+      <span class="forum-chip" data-cat="engineering">Engineering</span>
+      <span class="forum-chip" data-cat="career">Career</span>
+      <span class="forum-chip" data-cat="platform">Platform</span>
+    </div>
+
+    <!-- Sort tabs -->
+    <div class="filter-tabs mb-4">
+      <button class="filter-tab active" onclick="setSortMode('recent',this)">Recent</button>
+      <button class="filter-tab" onclick="setSortMode('votes',this)">Most Voted</button>
+      <button class="filter-tab" onclick="setSortMode('unanswered',this)">Unanswered</button>
+    </div>
+
+    <div class="forum-layout">
+      <!-- Questions list -->
+      <div id="questions-list"></div>
+
+      <!-- Right sidebar -->
+      <div class="forum-sidebar">
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:var(--space-4);">Community Stats</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);">
+            <div style="text-align:center;">
+              <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:var(--cta);" id="stat-questions">—</div>
+              <div style="font-size:11px;color:var(--text-muted);">Questions</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:var(--success);" id="stat-answers">—</div>
+              <div style="font-size:11px;color:var(--text-muted);">Answers</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:var(--space-4);">Top Contributors</div>
+          <div id="top-contributors"></div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:var(--space-4);">Popular Tags</div>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-2);" id="popular-tags"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Ask Question Modal -->
+<div class="modal-overlay" id="ask-modal" onclick="if(event.target===this)closeAskModal()">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h2 class="modal-title">Ask a Question</h2>
+      <button class="modal-close" onclick="closeAskModal()">
+        <i data-lucide="x" style="width:18px;height:18px;"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Title <span style="color:var(--danger);">*</span></label>
+        <input type="text" class="form-input" id="ask-title" placeholder="What's your question? Be specific.">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Details</label>
+        <textarea class="form-input" id="ask-body" rows="4" placeholder="Add more context, what you've tried, what you're looking for…"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="ask-cat">
+            <option value="ai-ml">AI &amp; ML</option>
+            <option value="finance">Finance</option>
+            <option value="strategy">Strategy</option>
+            <option value="engineering">Engineering</option>
+            <option value="career">Career</option>
+            <option value="platform">Platform</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tags (comma-separated)</label>
+          <input type="text" class="form-input" id="ask-tags" placeholder="e.g., LLMs, deployment">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeAskModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitQuestion()">
+        <i data-lucide="send" style="width:14px;height:14px;"></i> Post Question
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Question Detail Modal -->
+<div class="q-detail-modal" id="q-detail-modal">
+  <div class="q-detail-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-5);">
+      <h2 style="font-family:var(--font-display);font-size:22px;line-height:1.3;flex:1;margin-right:var(--space-4);" id="detail-title">Question</h2>
+      <button class="btn btn-ghost btn-sm" onclick="closeDetailModal()"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+    </div>
+    <div id="detail-body" style="font-size:14px;color:var(--text-secondary);line-height:1.8;margin-bottom:var(--space-5);"></div>
+    <div id="detail-meta" style="margin-bottom:var(--space-6);"></div>
+    <hr style="border:none;border-top:1px solid var(--border-dim);margin-bottom:var(--space-5);">
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:var(--space-4);" id="answers-heading">Answers</h3>
+    <div id="detail-answers" style="margin-bottom:var(--space-5);"></div>
+    <div style="background:var(--bg-elevated);border-radius:var(--radius-lg);padding:var(--space-4);">
+      <div style="font-size:13px;font-weight:600;margin-bottom:var(--space-3);">Your Answer</div>
+      <textarea class="form-input" id="answer-input" rows="3" placeholder="Share your knowledge…" style="margin-bottom:var(--space-3);"></textarea>
+      <button class="btn btn-primary btn-sm" onclick="submitAnswer()">
+        <i data-lucide="send" style="width:13px;height:13px;"></i> Post Answer
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+var MOCK_QUESTIONS = [
+  { id:'q1', title:'How do I evaluate AI vendors for a non-technical executive team?', body:'We\'re a 500-person company looking to adopt AI for customer service automation. Our leadership team isn\'t technical. What framework would you recommend for evaluating AI vendors without getting lost in technical jargon?', category:'ai-ml', tags:['AI Strategy','Vendor Selection','Enterprise'], authorName:'Sarah K.', authorId:'u_sarah', votes:24, answers:[ { authorName:'Alex Chen', authorId:'u1', body:'Great question. I recommend the "3C Framework": Capability (can it actually do what you need?), Cost (TCO, not just license), and Company (will they be a long-term partner?). For non-technical leaders, I\'d focus demos on business outcomes — show the AI working on your actual data/use case before signing anything.', accepted:true, votes:18 }, { authorName:'Jordan Lee', authorId:'u2', body:'Add a 4th C: Compliance. Check their SOC2, GDPR posture early — it will save you months of legal back-and-forth later.', accepted:false, votes:7 } ], createdAt:'2026-03-15T10:00:00Z', answered:true },
+  { id:'q2', title:'What\'s the best way to structure a fractional CFO engagement?', body:'I\'m a CFO looking to offer fractional services for the first time. How should I structure the engagement — retainer, project-based, or hourly? What deliverables should I commit to per month?', category:'finance', tags:['Fractional CFO','Consulting','Engagement Structure'], authorName:'Michael T.', authorId:'u_michael', votes:18, answers:[ { authorName:'Jordan Lee', authorId:'u2', body:'Start with a 3-month retainer ($3-8K/month depending on company size). Deliverables should include: monthly close oversight, board/investor reporting, cash flow forecasting, and 2× weekly CFO calls. Avoid hourly billing for strategic work — it creates the wrong incentives.', accepted:true, votes:15 } ], createdAt:'2026-03-14T08:30:00Z', answered:true },
+  { id:'q3', title:'How do I get my first client on Humiint as a new expert?', body:'I just joined and completed my profile. What are the most effective ways to get my first booking or proposal accepted? Any tips from experienced members on the platform?', category:'platform', tags:['Getting Started','Platform Tips'], authorName:'Yuki M.', authorId:'u_yuki', votes:31, answers:[ { authorName:'Sam Rivera', authorId:'u3', body:'Three things that work well: 1) Complete your profile 100% (AI match score matters a lot), 2) Post on the social feed with genuine insights — don\'t pitch, demonstrate expertise, 3) Apply to 5-10 jobs a week with highly customized proposals. Your first client is the hardest, second one is 3× easier.', accepted:true, votes:22 } ], createdAt:'2026-03-13T14:00:00Z', answered:true },
+  { id:'q4', title:'Best practices for ML model monitoring in production?', body:'We deployed a classification model 3 months ago and I\'m seeing gradual accuracy degradation. What monitoring practices and tools would you recommend to detect and respond to model drift?', category:'engineering', tags:['MLOps','Model Monitoring','Production ML'], authorName:'Dev P.', authorId:'u_dev', votes:15, answers:[], createdAt:'2026-03-16T09:00:00Z', answered:false },
+  { id:'q5', title:'How do consultants on Humiint handle IP ownership in contracts?', body:'I\'m about to sign my first consulting contract and the client wants to own all IP. Is this standard? Should I be negotiating for different terms? What do most experienced consultants do?', category:'career', tags:['Contracts','IP','Legal'], authorName:'Rachel B.', authorId:'u_rachel', votes:9, answers:[ { authorName:'Alex Chen', authorId:'u1', body:'IP clauses are negotiable. Standard approach: client owns deliverables specific to the engagement, you retain rights to your pre-existing IP and general knowledge/methodologies. Ask for a carve-out for any tools or frameworks you bring to the engagement.', accepted:false, votes:11 } ], createdAt:'2026-03-12T11:00:00Z', answered:true },
+  { id:'q6', title:'What\'s a fair day rate for a senior strategy consultant in Southeast Asia?', body:'I\'m setting my rates for the first time. I have 8 years of McKinsey / Bain experience. What\'s the market rate for strategy consulting in Singapore and Hong Kong?', category:'strategy', tags:['Rates','Pricing','Southeast Asia'], authorName:'Anna W.', authorId:'u_anna', votes:22, answers:[], createdAt:'2026-03-17T07:30:00Z', answered:false },
+];
+
+var allQuestions  = MOCK_QUESTIONS.slice();
+var currentCat    = 'all';
+var sortMode      = 'recent';
+var searchQuery   = '';
+var currentQId    = null;
+var votedQuestions = {};
+
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  var user = getCurrentUser();
+  var sidebarFile = user.role === 'expert' ? 'pages/components/sidebar-expert.html' : 'pages/components/sidebar-client.html';
+  var [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch(sidebarFile).then(r => r.text()),
+  ]);
+  document.getElementById('navbar-placeholder').innerHTML = nb;
+  document.getElementById('sidebar-placeholder').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+
+  // Load from DB
+  try {
+    var dbQs = await dbGetAll('forumQuestions').catch(function(){ return []; });
+    if (dbQs.length) allQuestions = dbQs.concat(MOCK_QUESTIONS);
+  } catch(e) {}
+
+  initChips();
+  renderAll();
+  renderSidebar();
+  if (window.lucide) lucide.createIcons();
+};
+
+function initChips() {
+  document.querySelectorAll('#forum-chips .forum-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('#forum-chips .forum-chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      currentCat = chip.dataset.cat;
+      renderAll();
+    });
+  });
+}
+
+function setSortMode(mode, btn) {
+  sortMode = mode;
+  document.querySelectorAll('.filter-tab').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderAll();
+}
+
+function filterQuestions(val) {
+  searchQuery = val.toLowerCase().trim();
+  renderAll();
+}
+
+function getFiltered() {
+  var qs = allQuestions.slice();
+  if (currentCat !== 'all') qs = qs.filter(function(q){ return q.category === currentCat; });
+  if (searchQuery) qs = qs.filter(function(q){ return q.title.toLowerCase().includes(searchQuery) || (q.body||'').toLowerCase().includes(searchQuery); });
+  if (sortMode === 'votes') qs.sort(function(a,b){ return b.votes - a.votes; });
+  else if (sortMode === 'unanswered') qs = qs.filter(function(q){ return !q.answered; }).concat(qs.filter(function(q){ return q.answered; }));
+  else qs.sort(function(a,b){ return new Date(b.createdAt) - new Date(a.createdAt); });
+  return qs;
+}
+
+function renderAll() {
+  var qs = getFiltered();
+  var list = document.getElementById('questions-list');
+  if (!list) return;
+  if (!qs.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-state__title">No questions found</div><div class="empty-state__sub">Be the first to ask in this topic.</div></div>';
+    return;
+  }
+  list.innerHTML = qs.map(function(q) {
+    var initials = q.authorName.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
+    var timeStr  = q.createdAt ? new Date(q.createdAt).toLocaleDateString() : '';
+    var answered = q.answered;
+    return '<div class="q-row"><div class="q-votes">' +
+      '<button class="vote-btn' + (votedQuestions[q.id]?' voted':'') + '" onclick="voteQuestion(\'' + q.id + '\',event)"><i data-lucide="chevron-up" style="width:14px;height:14px;"></i></button>' +
+      '<div class="vote-count">' + (q.votes||0) + '</div>' +
+      '<div style="font-size:11px;color:var(--text-muted);">votes</div>' +
+      '<div style="font-size:11px;font-weight:600;color:' + (answered?'var(--success)':'var(--text-muted)') + ';text-align:center;">' + (q.answers||[]).length + '<br><span style="color:var(--text-muted);font-weight:400;">ans</span></div>' +
+    '</div>' +
+    '<div class="q-card' + (answered?' q-answered':'') + '" style="flex:1;cursor:pointer;" onclick="openDetail(\'' + q.id + '\')">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:var(--space-2);">' +
+        '<div class="q-card__title">' + esc(q.title) + '</div>' +
+        (answered ? '<span class="answered-badge" style="white-space:nowrap;"><i data-lucide="check-circle" style="width:11px;height:11px;margin-right:3px;display:inline-block;vertical-align:middle;"></i>Answered</span>' : '') +
+      '</div>' +
+      '<div class="q-card__body">' + esc((q.body||'').substring(0,160)) + (q.body&&q.body.length>160?'…':'') + '</div>' +
+      '<div class="q-card__meta">' +
+        '<div class="q-card__author"><div class="q-author-av">' + initials + '</div><span>' + esc(q.authorName) + '</span></div>' +
+        '<span style="display:flex;align-items:center;gap:3px;"><i data-lucide="clock" style="width:11px;height:11px;"></i>' + timeStr + '</span>' +
+        (q.tags||[]).map(function(t){ return '<span class="q-tag">' + esc(t) + '</span>'; }).join('') +
+      '</div>' +
+    '</div></div>';
+  }).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+function renderSidebar() {
+  var qEl = document.getElementById('stat-questions');
+  var aEl = document.getElementById('stat-answers');
+  if (qEl) qEl.textContent = allQuestions.length;
+  var totalAns = allQuestions.reduce(function(s,q){ return s+(q.answers||[]).length; },0);
+  if (aEl) aEl.textContent = totalAns;
+
+  var contribs = [
+    { name:'Alex Chen',   pts:142, init:'AC' },
+    { name:'Jordan Lee',  pts:98,  init:'JL' },
+    { name:'Sam Rivera',  pts:87,  init:'SR' },
+    { name:'Emma Schulz', pts:64,  init:'ES' },
+    { name:'David Kim',   pts:51,  init:'DK' },
+  ];
+  var tcEl = document.getElementById('top-contributors');
+  if (tcEl) tcEl.innerHTML = contribs.map(function(c,i){ return '<div class="top-contributor"><div class="tc-rank">#' + (i+1) + '</div><div class="tc-av">' + c.init + '</div><div class="tc-body"><div class="tc-name">' + c.name + '</div><div class="tc-pts">' + c.pts + ' pts</div></div></div>'; }).join('');
+
+  var tags = ['LLMs','Python','Financial Modeling','AI Strategy','MLOps','Valuation','Career Growth','Contracts','DCF','Getting Started'];
+  var tagsEl = document.getElementById('popular-tags');
+  if (tagsEl) tagsEl.innerHTML = tags.map(function(t){ return '<span class="q-tag" style="cursor:pointer;" onclick="searchTag(\'' + t + '\')">' + t + '</span>'; }).join('');
+}
+
+function voteQuestion(qId, e) {
+  e.stopPropagation();
+  if (votedQuestions[qId]) return;
+  votedQuestions[qId] = true;
+  var q = allQuestions.find(function(x){ return x.id === qId; });
+  if (q) q.votes = (q.votes||0) + 1;
+  renderAll();
+}
+
+function searchTag(tag) {
+  var input = document.getElementById('forum-search');
+  if (input) { input.value = tag; }
+  searchQuery = tag.toLowerCase();
+  renderAll();
+}
+
+function openDetail(qId) {
+  currentQId = qId;
+  var q = allQuestions.find(function(x){ return x.id === qId; });
+  if (!q) return;
+
+  var titleEl = document.getElementById('detail-title');
+  var bodyEl  = document.getElementById('detail-body');
+  var metaEl  = document.getElementById('detail-meta');
+  var ansHead = document.getElementById('answers-heading');
+  var ansEl   = document.getElementById('detail-answers');
+
+  if (titleEl) titleEl.textContent = q.title;
+  if (bodyEl)  bodyEl.textContent  = q.body || '';
+  if (metaEl) {
+    var initials = q.authorName.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
+    metaEl.innerHTML = '<div style="display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;">' +
+      '<div class="q-card__author"><div class="q-author-av">' + initials + '</div><span style="font-size:13px;color:var(--text-secondary);">Asked by <strong>' + esc(q.authorName) + '</strong></span></div>' +
+      '<span style="font-size:12px;color:var(--text-muted);">' + (q.createdAt ? new Date(q.createdAt).toLocaleDateString() : '') + '</span>' +
+      (q.tags||[]).map(function(t){ return '<span class="q-tag">' + esc(t) + '</span>'; }).join('') +
+    '</div>';
+  }
+
+  var answers = q.answers || [];
+  if (ansHead) ansHead.textContent = answers.length + ' Answer' + (answers.length!==1?'s':'');
+  if (ansEl) {
+    if (!answers.length) {
+      ansEl.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:var(--space-4) 0;">No answers yet — be the first to answer!</div>';
+    } else {
+      ansEl.innerHTML = answers.map(function(a) {
+        var aInit = a.authorName.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
+        return '<div class="answer-card' + (a.accepted?' accepted':'') + '">' +
+          (a.accepted ? '<div class="accepted-mark"><i data-lucide="check-circle" style="width:13px;height:13px;"></i> Accepted Answer</div>' : '') +
+          '<div style="font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:var(--space-3);">' + esc(a.body) + '</div>' +
+          '<div style="display:flex;align-items:center;gap:var(--space-3);font-size:12px;color:var(--text-muted);">' +
+            '<div class="q-author-av" style="width:24px;height:24px;font-size:9px;">' + aInit + '</div>' +
+            '<span>' + esc(a.authorName) + '</span>' +
+            '<span style="margin-left:auto;font-family:var(--font-mono);">▲ ' + (a.votes||0) + '</span>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  var modal = document.getElementById('q-detail-modal');
+  if (modal) { modal.classList.add('open'); }
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+
+function closeDetailModal() {
+  var modal = document.getElementById('q-detail-modal');
+  if (modal) modal.classList.remove('open');
+  currentQId = null;
+}
+
+async function submitAnswer() {
+  var inp = document.getElementById('answer-input');
+  var text = inp ? inp.value.trim() : '';
+  if (!text) return showToast('Please write an answer first.', 'error');
+
+  var user = getCurrentUser();
+  var q = allQuestions.find(function(x){ return x.id === currentQId; });
+  if (!q) return;
+
+  var answer = {
+    authorName: user.name || user.email,
+    authorId:   user.id,
+    body:       text,
+    accepted:   false,
+    votes:      0,
+    createdAt:  new Date().toISOString(),
+  };
+  q.answers = q.answers || [];
+  q.answers.push(answer);
+  q.answered = true;
+
+  try { await dbPut('forumQuestions', q); } catch(e) {}
+
+  if (inp) inp.value = '';
+  showToast('Answer posted!', 'success');
+  openDetail(currentQId); // re-render detail
+}
+
+function openAskModal() {
+  var modal = document.getElementById('ask-modal');
+  if (modal) modal.classList.add('open');
+}
+function closeAskModal() {
+  var modal = document.getElementById('ask-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+async function submitQuestion() {
+  var title = (document.getElementById('ask-title')?.value||'').trim();
+  var body  = (document.getElementById('ask-body')?.value||'').trim();
+  var cat   = document.getElementById('ask-cat')?.value || 'strategy';
+  var tagsRaw = (document.getElementById('ask-tags')?.value||'').trim();
+  var tags    = tagsRaw ? tagsRaw.split(',').map(function(s){return s.trim();}).filter(Boolean) : [];
+
+  if (!title) return showToast('Please enter a question title.', 'error');
+
+  var user = getCurrentUser();
+  var q = {
+    id: 'q' + Date.now(),
+    title, body, category: cat, tags,
+    authorName: user.name || user.email,
+    authorId: user.id,
+    votes: 0,
+    answers: [],
+    answered: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  try { await dbPut('forumQuestions', q); } catch(e) {}
+  allQuestions.unshift(q);
+  closeAskModal();
+  showToast('Question posted!', 'success');
+  renderAll();
+  renderSidebar();
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

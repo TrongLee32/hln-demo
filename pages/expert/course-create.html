@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Create Course — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* ── Wizard progress ── */
+    .wizard-progress {
+      background:var(--bg-surface); border:1px solid var(--border-dim);
+      border-radius:var(--radius-lg); padding:var(--space-4) var(--space-6);
+      margin-bottom:var(--space-5);
+    }
+    .step-track { display:flex; align-items:flex-start; }
+    .step-item  { display:flex; flex-direction:column; align-items:center; gap:7px; flex-shrink:0; }
+    .step-circle {
+      width:34px; height:34px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:13px; font-weight:700;
+      border:2px solid var(--border-mid); color:var(--text-muted);
+      background:var(--bg-elevated); flex-shrink:0;
+      transition:all var(--transition-base); cursor:default;
+    }
+    .step-circle.active  { border-color:var(--cta); color:var(--cta); background:var(--cta-dim); box-shadow:0 0 0 4px rgba(61,127,255,.12); }
+    .step-circle.done    { border-color:var(--success); background:var(--success-dim); color:var(--success); cursor:pointer; }
+    .step-circle.done:hover { opacity:.8; transform:scale(1.08); }
+    .step-connector { flex:1; height:2px; background:var(--border-mid); margin:16px 6px 0; min-width:24px; transition:background var(--transition-base); }
+    .step-connector.done { background:var(--success); }
+    .step-label { font-size:11px; font-weight:500; color:var(--text-muted); transition:color var(--transition-base); white-space:nowrap; }
+    .step-label.active { color:var(--cta); font-weight:600; }
+    .step-label.done   { color:var(--success); }
+
+    /* ── Wizard cards ── */
+    .wizard-step  { display:none; }
+    .wizard-step.visible { display:block; }
+    .wizard-card  { background:var(--bg-surface); border:1px solid var(--border-dim); border-radius:var(--radius-lg); padding:var(--space-6); margin-bottom:var(--space-5); }
+    .wizard-card__title { font-family:var(--font-display); font-size:20px; margin-bottom:var(--space-5); }
+    .wizard-nav   { display:flex; justify-content:space-between; align-items:center; padding-top:var(--space-4); border-top:1px solid var(--border-dim); margin-top:var(--space-5); }
+
+    /* ── Form elements ── */
+    .form-group   { margin-bottom:var(--space-4); }
+    .form-label   { display:block; font-size:12px; font-weight:600; color:var(--text-secondary); margin-bottom:6px; letter-spacing:.05em; text-transform:uppercase; }
+    .form-input, .form-select, .form-textarea {
+      width:100%; padding:10px 14px;
+      background:var(--bg-elevated); border:1px solid var(--border-mid);
+      border-radius:var(--radius-md); color:var(--text-primary); font-size:14px;
+      font-family:var(--font-body); outline:none;
+      transition:border-color var(--transition-fast);
+      box-sizing:border-box;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color:var(--cta); }
+    .form-select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238A94A8' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:32px; }
+    .form-textarea { resize:vertical; min-height:80px; line-height:1.6; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4); }
+    .form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:var(--space-4); }
+
+    /* ── Video preview (URL) ── */
+    .video-preview-wrap {
+      margin-top:var(--space-3); border-radius:var(--radius-md); overflow:hidden;
+      background:var(--bg-elevated); border:1px solid var(--border-dim);
+    }
+    .video-preview-wrap iframe { display:block; width:100%; aspect-ratio:16/9; border:none; }
+    .video-url-hint { font-size:12px; color:var(--text-muted); margin-top:5px; }
+
+    /* ── Promo video upload thumbnail ── */
+    .promo-upload-area {
+      display:flex; align-items:center; gap:var(--space-4);
+      padding:var(--space-4); background:var(--bg-elevated);
+      border:1px dashed var(--border-mid); border-radius:var(--radius-md);
+      cursor:pointer; transition:border-color var(--transition-fast);
+      margin-top:var(--space-2);
+    }
+    .promo-upload-area:hover { border-color:var(--cta); }
+    .promo-upload-area.has-file { border-style:solid; border-color:var(--border-mid); cursor:default; }
+    .promo-thumb-box {
+      width:320px; height:180px; flex-shrink:0;
+      background:#111827; border-radius:var(--radius-md);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:var(--space-2); position:relative; overflow:hidden;
+    }
+    .promo-thumb-box .play-icon {
+      width:52px; height:52px; border-radius:50%;
+      background:rgba(255,255,255,0.12); border:2px solid rgba(255,255,255,0.25);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .promo-thumb-filename {
+      font-size:12px; color:rgba(255,255,255,0.55); text-align:center;
+      max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      padding:0 var(--space-3);
+    }
+    .promo-thumb-duration {
+      font-size:11px; font-family:var(--font-mono); color:rgba(255,255,255,0.35);
+    }
+    .promo-upload-info { flex:1; min-width:0; }
+    .promo-upload-info h4 { font-size:15px; font-weight:600; color:var(--text-primary); margin:0 0 4px; }
+    .promo-upload-info p  { font-size:13px; color:var(--text-muted); margin:0 0 var(--space-3); line-height:1.5; }
+
+    /* ── Curriculum builder (NEW simple version) ── */
+    .curriculum-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-4); }
+    .module-list { display:flex; flex-direction:column; gap:var(--space-3); }
+
+    .module-block {
+      border:1px solid var(--border-mid); border-radius:var(--radius-lg); overflow:hidden;
+    }
+    .module-header {
+      background:var(--bg-elevated); padding:var(--space-3) var(--space-4);
+      display:flex; align-items:center; gap:var(--space-3);
+      cursor:pointer; user-select:none;
+    }
+    .module-header:hover { background:rgba(255,255,255,0.03); }
+    .module-chevron {
+      flex-shrink:0; color:var(--text-muted); transition:transform 0.2s;
+      display:flex; align-items:center;
+    }
+    .module-chevron.open { transform:rotate(180deg); }
+    .module-num {
+      font-family:var(--font-mono); font-size:11px; font-weight:700;
+      color:var(--text-muted); background:var(--bg-surface);
+      border:1px solid var(--border-dim); border-radius:var(--radius-sm);
+      padding:1px 7px; flex-shrink:0;
+    }
+    .module-title {
+      flex:1; font-size:14px; font-weight:600; color:var(--text-primary);
+    }
+    .module-meta { font-size:12px; color:var(--text-muted); flex-shrink:0; }
+    .module-del-btn {
+      background:none; border:none; color:var(--text-muted); cursor:pointer;
+      padding:4px; border-radius:var(--radius-sm); display:flex; align-items:center;
+      flex-shrink:0; transition:color var(--transition-fast);
+    }
+    .module-del-btn:hover { color:var(--danger); }
+
+    .module-body { padding:var(--space-3) var(--space-4) var(--space-4); display:none; }
+    .module-body.open { display:block; }
+
+    /* Inline add-module form */
+    .add-module-form {
+      display:none; background:var(--bg-elevated); border:1px solid var(--cta);
+      border-radius:var(--radius-lg); padding:var(--space-4);
+      margin-bottom:var(--space-3);
+    }
+    .add-module-form.open { display:block; }
+    .add-module-form h4 { font-size:14px; font-weight:600; color:var(--text-primary); margin:0 0 var(--space-3); }
+    .add-module-row { display:flex; gap:var(--space-3); align-items:flex-end; }
+    .add-module-row .form-group { flex:1; margin-bottom:0; }
+
+    /* Lesson rows */
+    .lesson-rows { display:flex; flex-direction:column; gap:var(--space-2); margin-bottom:var(--space-3); }
+    .lesson-row {
+      display:flex; align-items:center; gap:var(--space-3);
+      background:var(--bg-surface); border:1px solid var(--border-dim);
+      border-radius:var(--radius-md); padding:var(--space-2) var(--space-3);
+    }
+    .lesson-row .lesson-num-badge {
+      font-family:var(--font-mono); font-size:10px; color:var(--text-muted); flex-shrink:0; min-width:18px;
+    }
+    .lesson-row .lesson-title-inp {
+      flex:1; background:transparent; border:none; outline:none;
+      font-size:13px; color:var(--text-primary); font-family:var(--font-body);
+    }
+    .lesson-row .lesson-title-inp::placeholder { color:var(--text-muted); }
+    .lesson-row .lesson-dur-select {
+      width:110px; flex-shrink:0; background:var(--bg-elevated);
+      border:1px solid var(--border-dim); border-radius:var(--radius-sm);
+      color:var(--text-secondary); font-size:12px; font-family:var(--font-body);
+      padding:4px 24px 4px 8px; outline:none;
+      appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%238A94A8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 8px center;
+    }
+    .lesson-row .lesson-del-btn {
+      background:none; border:none; color:var(--text-muted); cursor:pointer;
+      padding:3px; flex-shrink:0; transition:color var(--transition-fast);
+      display:flex; align-items:center;
+    }
+    .lesson-row .lesson-del-btn:hover { color:var(--danger); }
+
+    .add-lesson-btn {
+      display:flex; align-items:center; justify-content:center; gap:6px;
+      width:100%; padding:var(--space-2); border:1px dashed var(--border-mid);
+      border-radius:var(--radius-md); background:none; color:var(--text-muted);
+      font-size:13px; font-family:var(--font-body); cursor:pointer;
+      transition:all var(--transition-fast);
+    }
+    .add-lesson-btn:hover { border-color:var(--cta); color:var(--cta); }
+
+    /* toggle */
+    .toggle-row   { display:flex; align-items:center; justify-content:space-between; padding:var(--space-2) var(--space-3); background:var(--bg-elevated); border:1px solid var(--border-dim); border-radius:var(--radius-md); }
+    .toggle-switch { position:relative; width:44px; height:24px; flex-shrink:0; }
+    .toggle-switch input { opacity:0; width:0; height:0; }
+    .toggle-slider { position:absolute; cursor:pointer; inset:0; background:var(--border-strong); border-radius:12px; transition:background var(--transition-fast); }
+    .toggle-slider::before { content:''; position:absolute; width:18px; height:18px; left:3px; top:3px; background:white; border-radius:50%; transition:transform var(--transition-fast); }
+    input:checked + .toggle-slider { background:var(--cta); }
+    input:checked + .toggle-slider::before { transform:translateX(20px); }
+
+    /* ── CKEditor override ── */
+    .ck.ck-editor__editable_inline { min-height:120px; }
+    .ck.ck-editor { border-radius:var(--radius-md) !important; border-color:var(--border-mid) !important; }
+    .ck-editor-placeholder { background:var(--bg-elevated); border:1px solid var(--border-mid); border-radius:var(--radius-md); min-height:120px; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:13px; }
+
+    /* ── Preview card (step 3) ── */
+    .preview-course-card {
+      background:var(--bg-elevated); border:1px solid var(--border-mid);
+      border-radius:var(--radius-lg); overflow:hidden;
+    }
+    .preview-thumb {
+      height:120px; background:linear-gradient(135deg,#1a1f3a 0%,#2d1f5e 100%);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .preview-body  { padding:var(--space-4); }
+    .preview-title { font-size:16px; font-weight:700; margin-bottom:4px; }
+    .preview-sub   { font-size:12px; color:var(--text-muted); margin-bottom:var(--space-3); }
+    .curriculum-summary { display:flex; flex-direction:column; gap:var(--space-2); margin-top:var(--space-4); }
+    .section-summary { font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:2px; }
+    .lesson-summary-row { display:flex; align-items:center; gap:var(--space-2); font-size:12px; color:var(--text-secondary); padding:3px 0 3px var(--space-4); border-left:2px solid var(--border-dim); margin-left:6px; }
+
+    /* ── Publish options ── */
+    .publish-toggle { display:flex; gap:var(--space-3); margin-bottom:var(--space-5); }
+    .publish-opt { flex:1; padding:var(--space-4); background:var(--bg-elevated); border:2px solid var(--border-dim); border-radius:var(--radius-md); cursor:pointer; text-align:center; transition:all var(--transition-base); }
+    .publish-opt:hover { border-color:var(--border-mid); }
+    .publish-opt.selected { border-color:var(--cta); background:var(--cta-dim); }
+    .publish-opt__label { font-weight:600; font-size:14px; margin-bottom:4px; }
+    .publish-opt__sub   { font-size:12px; color:var(--text-secondary); }
+
+    /* empty state */
+    .curriculum-empty { text-align:center; padding:var(--space-8) 0; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:var(--space-3);">
+        <button class="btn btn-ghost btn-sm" onclick="navigate('#/expert/courses')">
+          <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+        </button>
+        <div>
+          <h1 class="page-header__title" style="margin-bottom:0;" id="page-title">Create New Course</h1>
+        </div>
+      </div>
+      <div style="display:flex;gap:var(--space-2);">
+        <button class="btn btn-ghost btn-sm" onclick="saveDraft()" id="btn-save-draft">Save Draft</button>
+      </div>
+    </div>
+
+    <!-- Wizard progress -->
+    <div class="wizard-progress">
+      <div class="step-track">
+        <div class="step-item">
+          <div class="step-circle active" id="sc1" onclick="jumpToStep(1)">1</div>
+          <div class="step-label active" id="sl1">Basic Info</div>
+        </div>
+        <div class="step-connector" id="conn1"></div>
+        <div class="step-item">
+          <div class="step-circle" id="sc2" onclick="jumpToStep(2)">2</div>
+          <div class="step-label" id="sl2">Curriculum</div>
+        </div>
+        <div class="step-connector" id="conn2"></div>
+        <div class="step-item">
+          <div class="step-circle" id="sc3" onclick="jumpToStep(3)">3</div>
+          <div class="step-label" id="sl3">Publish</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: Basic Info -->
+    <div class="wizard-step visible" id="step-1">
+      <div class="wizard-card">
+        <div class="wizard-card__title">Course Information</div>
+        <div class="form-group">
+          <label class="form-label">Course Title <span style="color:var(--danger);">*</span></label>
+          <input class="form-input" id="inp-title" placeholder="e.g. LLM in Production: From Prototype to Scale" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subtitle</label>
+          <input class="form-input" id="inp-subtitle" placeholder="A short tagline for your course" maxlength="180">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Category <span style="color:var(--danger);">*</span></label>
+            <select class="form-select" id="inp-category">
+              <option value="">Select category…</option>
+              <option value="AI & Machine Learning">AI &amp; Machine Learning</option>
+              <option value="Data Engineering">Data Engineering</option>
+              <option value="Finance">Finance</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Product Management">Product Management</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Design">Design</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Legal & Compliance">Legal &amp; Compliance</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Level</label>
+            <select class="form-select" id="inp-level">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate" selected>Intermediate</option>
+              <option value="advanced">Advanced</option>
+              <option value="pro">Pro / Expert</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Language</label>
+            <select class="form-select" id="inp-language">
+              <option value="English" selected>English</option>
+              <option value="Vietnamese">Vietnamese</option>
+              <option value="Chinese">Chinese (Mandarin)</option>
+              <option value="Japanese">Japanese</option>
+              <option value="Korean">Korean</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Promo video section -->
+        <div class="form-group">
+          <label class="form-label">Promo / Intro Video</label>
+
+          <!-- URL input (existing) -->
+          <input class="form-input" id="inp-promo-video" placeholder="https://youtube.com/watch?v=... or https://vimeo.com/..." oninput="previewPromoVideo()" style="margin-bottom:8px;">
+          <div class="video-url-hint">Paste a YouTube / Vimeo URL above, or upload a local video file below.</div>
+          <div id="promo-video-preview" style="display:none;" class="video-preview-wrap"></div>
+
+          <!-- Hidden file input -->
+          <input type="file" id="promo-video-input" accept="video/*" style="display:none;" onchange="handlePromoVideoFile(event)">
+
+          <!-- Upload area -->
+          <div class="promo-upload-area" id="promo-upload-area" onclick="document.getElementById('promo-video-input').click()">
+            <div class="promo-thumb-box" id="promo-thumb-box">
+              <div class="play-icon">
+                <i data-lucide="play" style="width:22px;height:22px;color:rgba(255,255,255,0.7);margin-left:2px;"></i>
+              </div>
+              <div class="promo-thumb-filename" id="promo-thumb-filename" style="display:none;"></div>
+            </div>
+            <div class="promo-upload-info" id="promo-upload-info">
+              <h4>Upload a promo video</h4>
+              <p>MP4, MOV, or WebM · max 500 MB<br>A short 1–3 min preview helps students decide to enroll.</p>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation();document.getElementById('promo-video-input').click()">
+                <i data-lucide="upload-cloud" style="width:14px;height:14px;"></i>
+                Choose File
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Course Description</label>
+          <div id="desc-editor-container">
+            <div class="ck-editor-placeholder">Loading editor…</div>
+          </div>
+          <div class="video-url-hint" style="margin-top:6px;">Describe what students will learn, prerequisites, and what makes this course unique.</div>
+        </div>
+        <div class="wizard-nav">
+          <button class="btn btn-secondary" onclick="navigate('#/expert/courses')">Cancel</button>
+          <button class="btn btn-primary" onclick="goToStep(2)">
+            Continue <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Curriculum -->
+    <div class="wizard-step" id="step-2">
+      <div class="wizard-card">
+        <div class="curriculum-header">
+          <div class="wizard-card__title" style="margin-bottom:0;">Curriculum Builder</div>
+          <button class="btn btn-secondary btn-sm" onclick="openAddModuleForm()">
+            <i data-lucide="plus" style="width:14px;height:14px;"></i> Add Module
+          </button>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:var(--space-4);">
+          Organise your course into modules. Add lessons to each module with a title and duration.
+        </p>
+
+        <!-- Inline add-module form -->
+        <div class="add-module-form" id="add-module-form">
+          <h4>New Module</h4>
+          <div class="add-module-row">
+            <div class="form-group">
+              <label class="form-label">Module Title</label>
+              <input class="form-input" id="new-module-title" placeholder="e.g. Introduction to the Course" onkeydown="if(event.key==='Enter')confirmAddModule()">
+            </div>
+            <div style="display:flex;gap:var(--space-2);padding-bottom:0;flex-shrink:0;">
+              <button class="btn btn-primary btn-sm" onclick="confirmAddModule()">
+                <i data-lucide="check" style="width:13px;height:13px;"></i> Create Module
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="closeAddModuleForm()">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module list -->
+        <div class="module-list" id="module-list"></div>
+
+        <!-- Empty state -->
+        <div class="curriculum-empty" id="curriculum-empty">
+          <i data-lucide="layers" style="width:48px;height:48px;color:var(--text-muted);opacity:.4;display:block;margin:0 auto var(--space-3);"></i>
+          <div style="font-size:14px;color:var(--text-muted);">No modules yet — click "+ Add Module" to start building</div>
+        </div>
+
+        <div class="wizard-nav">
+          <button class="btn btn-secondary" onclick="goToStep(1)">
+            <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back
+          </button>
+          <button class="btn btn-primary" onclick="goToStep(3)">
+            Continue <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Preview & Publish -->
+    <div class="wizard-step" id="step-3">
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:var(--space-5);align-items:start;">
+        <div class="wizard-card">
+          <div class="wizard-card__title">Publish Options</div>
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:var(--space-5);">Choose how you'd like to release this course.</p>
+          <div class="publish-toggle">
+            <div class="publish-opt" id="pub-draft" onclick="selectPublish('draft')">
+              <div class="publish-opt__label"><i data-lucide="file-edit" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> Save as Draft</div>
+              <div class="publish-opt__sub">Work in progress — not visible to students</div>
+            </div>
+            <div class="publish-opt selected" id="pub-review" onclick="selectPublish('pending_approval')">
+              <div class="publish-opt__label"><i data-lucide="send" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> Submit for Review</div>
+              <div class="publish-opt__sub">Admin approves before going public</div>
+            </div>
+          </div>
+          <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:13px;color:var(--text-secondary);">
+            <i data-lucide="info" style="width:14px;height:14px;color:var(--warning);display:inline;vertical-align:-2px;margin-right:6px;"></i>
+            All courses on Humiint are <strong style="color:var(--text-primary);">free to enroll</strong> in Phase 2. Paid course monetization is coming in a future release.
+          </div>
+          <div style="margin-top:var(--space-4);">
+            <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:var(--space-2);">Downloadable Resources <span style="font-weight:400;color:var(--text-muted);">(optional)</span></div>
+            <div id="file-drop-zone" onclick="document.getElementById('course-file-input').click()" style="border:2px dashed var(--border-mid);border-radius:var(--radius-md);padding:var(--space-6);text-align:center;cursor:pointer;transition:border-color 0.15s;" onmouseover="this.style.borderColor='var(--cta)'" onmouseout="this.style.borderColor='var(--border-mid)'">
+              <i data-lucide="paperclip" style="width:20px;height:20px;color:var(--text-muted);margin-bottom:var(--space-2);"></i>
+              <p style="font-size:13px;color:var(--text-muted);margin:0;">Drop PDF or Word files here, or click to browse</p>
+            </div>
+            <input type="file" id="course-file-input" accept=".pdf,.docx" multiple style="display:none;" onchange="handleCourseFiles(event)">
+            <div id="attached-files-list" style="margin-top:var(--space-3);"></div>
+          </div>
+
+          <div class="wizard-nav">
+            <button class="btn btn-secondary" onclick="goToStep(2)">
+              <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back
+            </button>
+            <button class="btn btn-gold" onclick="submitCourse()" id="btn-submit">
+              <i data-lucide="check-circle" style="width:16px;height:16px;"></i>
+              <span id="btn-submit-label">Submit for Review</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preview sidebar -->
+        <div>
+          <div class="form-label" style="margin-bottom:var(--space-3);">Course Preview</div>
+          <div class="preview-course-card">
+            <div class="preview-thumb" id="preview-thumb">
+              <i data-lucide="graduation-cap" style="width:48px;height:48px;color:rgba(255,255,255,.2);"></i>
+            </div>
+            <div class="preview-body">
+              <div class="preview-title" id="preview-title">Course Title</div>
+              <div class="preview-sub" id="preview-sub">Subtitle</div>
+              <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-3);" id="preview-badges"></div>
+              <div class="curriculum-summary" id="preview-curriculum"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+/* ── State ─────────────────────────────────────────────────── */
+var currentStep   = 1;
+var publishMode   = 'pending_approval';
+
+window.courseAttachedFiles = [];
+var attachedFiles = window.courseAttachedFiles;
+function handleCourseFiles(e) {
+  const files = Array.from(e.target.files || []);
+  files.forEach(f => {
+    if (!attachedFiles.find(x => x.name === f.name)) {
+      attachedFiles.push({ name: f.name, size: f.size, type: f.type });
+    }
+  });
+  renderAttachedFilesList();
+}
+function renderAttachedFilesList() {
+  const container = document.getElementById('attached-files-list');
+  if (!container) return;
+  if (!attachedFiles.length) { container.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">No files attached yet.</p>'; return; }
+  container.innerHTML = attachedFiles.map((f, i) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+      <span style="font-size:13px;">${f.name} <span style="color:var(--text-muted);font-size:12px;">— ${(f.size/1024).toFixed(0)} KB</span></span>
+      <button onclick="attachedFiles.splice(${i},1);renderAttachedFilesList();" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;">Remove</button>
+    </div>`).join('');
+}
+function removeCourseFile(index) {
+  attachedFiles.splice(index, 1);
+  renderAttachedFilesList();
+}
+var editCourseId  = null;
+var descEditor    = null;
+var nextModId     = 1;
+// modules: [{id, moduleTitle, expanded, lessons:[{id, title, duration}]}]
+var modules       = [];
+var nextLesId     = 1;
+
+/* ── Shell + Init ────────────────────────────────────────────*/
+async function loadShell() {
+  try {
+    var [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initExpertSidebar) initExpertSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  editCourseId = window.getRouteParam ? getRouteParam('id') : null;
+  await loadCKEditor();
+  initDescEditor();
+  if (editCourseId) {
+    document.getElementById('page-title').textContent = 'Edit Course';
+    await loadExistingCourse(editCourseId);
+  }
+  renderModules();
+};
+
+/* ── CKEditor loader ────────────────────────────────────────*/
+function loadCKEditor() {
+  return new Promise(function(resolve) {
+    if (window.ClassicEditor) { resolve(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js';
+    s.onload = resolve;
+    s.onerror = resolve;
+    document.head.appendChild(s);
+  });
+}
+
+function initDescEditor() {
+  var container = document.getElementById('desc-editor-container');
+  if (!container) return;
+  if (!window.ClassicEditor) {
+    container.innerHTML = '<textarea class="form-textarea" id="desc-fallback" rows="6" placeholder="Describe your course…"></textarea>';
+    return;
+  }
+  container.innerHTML = '<div id="desc-editor-mount"></div>';
+  ClassicEditor.create(document.getElementById('desc-editor-mount'), {
+    toolbar: ['heading','|','bold','italic','link','|','bulletedList','numberedList','|','blockQuote'],
+    placeholder: 'Describe what students will learn, who this course is for, and what makes it unique…',
+  }).then(function(ed) {
+    descEditor = ed;
+    ed.ui.view.editable.element.style.minHeight = '140px';
+  }).catch(console.warn);
+}
+
+function getDescContent() {
+  if (descEditor) return descEditor.getData();
+  var fb = document.getElementById('desc-fallback');
+  return fb ? fb.value : '';
+}
+function setDescContent(html) {
+  if (descEditor) { descEditor.setData(html || ''); return; }
+  var fb = document.getElementById('desc-fallback');
+  if (fb) fb.value = html || '';
+}
+
+/* ── Load existing course (edit mode) ───────────────────────*/
+async function loadExistingCourse(id) {
+  try {
+    var course = await dbGet('courses', id);
+    if (!course) return;
+    document.getElementById('inp-title').value      = course.title || '';
+    document.getElementById('inp-subtitle').value   = course.subtitle || '';
+    document.getElementById('inp-category').value   = course.category || '';
+    document.getElementById('inp-level').value      = course.level || 'intermediate';
+    document.getElementById('inp-language').value   = course.language || 'English';
+    document.getElementById('inp-promo-video').value= course.promoVideoUrl || '';
+    setDescContent(course.description || '');
+    if (course.promoVideoUrl) previewPromoVideo();
+    // Load modules from saved data (support both old sections format and new modules format)
+    if (course.modules && course.modules.length) {
+      modules = course.modules.map(function(m) {
+        nextModId = Math.max(nextModId, (m.id||0)+1);
+        return {
+          id: m.id, moduleTitle: m.moduleTitle || m.title || '',
+          expanded: false,
+          lessons: (m.lessons||[]).map(function(l) {
+            nextLesId = Math.max(nextLesId, (l.id||0)+1);
+            return { id: l.id, title: l.title||'', duration: l.duration||'10min' };
+          })
+        };
+      });
+    } else if (course.sections && course.sections.length) {
+      // Migrate from old sections format
+      modules = course.sections.map(function(s) {
+        nextModId = Math.max(nextModId, (s.id||0)+1);
+        return {
+          id: s.id, moduleTitle: s.title||'',
+          expanded: false,
+          lessons: (s.lessons||[]).map(function(l) {
+            nextLesId = Math.max(nextLesId, (l.id||0)+1);
+            return { id: l.id, title: l.title||'', duration: l.durationMins ? l.durationMins+'min' : '10min' };
+          })
+        };
+      });
+    }
+  } catch(e) { console.warn('Load course error', e); }
+}
+
+/* ── Step navigation ────────────────────────────────────────*/
+function jumpToStep(n) { if (n <= currentStep) goToStep(n); }
+
+function goToStep(n) {
+  document.getElementById('step-' + currentStep).classList.remove('visible');
+  currentStep = n;
+  document.getElementById('step-' + n).classList.add('visible');
+
+  for (var i = 1; i <= 3; i++) {
+    var sc = document.getElementById('sc'+i);
+    var sl = document.getElementById('sl'+i);
+    sc.className = 'step-circle' + (i < n ? ' done' : i === n ? ' active' : '');
+    sl.className = 'step-label' + (i < n ? ' done' : i === n ? ' active' : '');
+    sc.innerHTML = i < n ? '<i data-lucide="check" style="width:14px;height:14px;"></i>' : String(i);
+    if (i < 3) {
+      var conn = document.getElementById('conn'+i);
+      if (conn) conn.className = 'step-connector' + (i < n ? ' done' : '');
+    }
+  }
+  if (n === 3) buildPreview();
+  if (window.lucide) lucide.createIcons();
+  window.scrollTo(0,0);
+}
+
+/* ── Video preview (URL) ────────────────────────────────────*/
+function previewPromoVideo() {
+  var url = document.getElementById('inp-promo-video').value.trim();
+  var wrap = document.getElementById('promo-video-preview');
+  if (!url) { wrap.style.display = 'none'; return; }
+  var embed = getVideoEmbed(url);
+  if (embed) {
+    wrap.style.display = 'block';
+    wrap.innerHTML = embed;
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+function getVideoEmbed(url) {
+  var ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (ytMatch) return '<iframe src="https://www.youtube.com/embed/' + ytMatch[1] + '" allowfullscreen></iframe>';
+  var vmMatch = url.match(/vimeo\.com\/(\d+)/);
+  if (vmMatch) return '<iframe src="https://player.vimeo.com/video/' + vmMatch[1] + '" allowfullscreen></iframe>';
+  if (/\.(mp4|webm|ogg)$/i.test(url)) return '<video src="' + url + '" controls style="width:100%;aspect-ratio:16/9;background:#000;"></video>';
+  return null;
+}
+
+/* ── Promo video file upload ────────────────────────────────*/
+function handlePromoVideoFile(event) {
+  var file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  var thumbBox     = document.getElementById('promo-thumb-box');
+  var fileNameEl   = document.getElementById('promo-thumb-filename');
+  var uploadArea   = document.getElementById('promo-upload-area');
+  var uploadInfo   = document.getElementById('promo-upload-info');
+
+  // Show mock thumbnail: dark box, play icon, filename
+  thumbBox.innerHTML = [
+    '<div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.12);border:2px solid rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;">',
+      '<i data-lucide="play" style="width:24px;height:24px;color:rgba(255,255,255,0.85);margin-left:3px;"></i>',
+    '</div>',
+    '<div style="font-size:12px;color:rgba(255,255,255,0.6);text-align:center;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 12px;">',
+      esc(file.name),
+    '</div>',
+    '<div style="font-size:11px;font-family:monospace;color:rgba(255,255,255,0.3);">',
+      formatFileSize(file.size),
+    '</div>',
+  ].join('');
+  if (window.lucide) lucide.createIcons({ nodes: [thumbBox] });
+
+  // Update upload info panel
+  uploadInfo.innerHTML = [
+    '<h4 style="color:var(--success);">Video ready</h4>',
+    '<p style="color:var(--text-secondary);">' + esc(file.name) + '<br>' + formatFileSize(file.size) + '</p>',
+    '<button type="button" class="btn btn-ghost btn-sm" onclick="event.stopPropagation();clearPromoVideo()" style="color:var(--danger);">',
+      '<i data-lucide="x" style="width:13px;height:13px;"></i> Remove',
+    '</button>',
+  ].join('');
+  if (window.lucide) lucide.createIcons({ nodes: [uploadInfo] });
+
+  uploadArea.classList.add('has-file');
+  // Disable URL preview since local file takes precedence
+  document.getElementById('promo-video-preview').style.display = 'none';
+
+  showToast('Promo video selected: ' + file.name, 'success');
+}
+
+function clearPromoVideo() {
+  document.getElementById('promo-video-input').value = '';
+  var thumbBox   = document.getElementById('promo-thumb-box');
+  var uploadInfo = document.getElementById('promo-upload-info');
+  var uploadArea = document.getElementById('promo-upload-area');
+
+  thumbBox.innerHTML = [
+    '<div class="play-icon">',
+      '<i data-lucide="play" style="width:22px;height:22px;color:rgba(255,255,255,0.7);margin-left:2px;"></i>',
+    '</div>',
+  ].join('');
+  uploadInfo.innerHTML = [
+    '<h4>Upload a promo video</h4>',
+    '<p>MP4, MOV, or WebM · max 500 MB<br>A short 1–3 min preview helps students decide to enroll.</p>',
+    '<button type="button" class="btn btn-secondary btn-sm" onclick="event.stopPropagation();document.getElementById(\'promo-video-input\').click()">',
+      '<i data-lucide="upload-cloud" style="width:14px;height:14px;"></i>',
+      ' Choose File',
+    '</button>',
+  ].join('');
+  if (window.lucide) lucide.createIcons({ nodes: [thumbBox, uploadInfo] });
+  uploadArea.classList.remove('has-file');
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+/* ── Module management ──────────────────────────────────────*/
+function openAddModuleForm() {
+  var form = document.getElementById('add-module-form');
+  form.classList.add('open');
+  setTimeout(function() {
+    var inp = document.getElementById('new-module-title');
+    if (inp) inp.focus();
+  }, 50);
+}
+
+function closeAddModuleForm() {
+  var form = document.getElementById('add-module-form');
+  form.classList.remove('open');
+  document.getElementById('new-module-title').value = '';
+}
+
+function confirmAddModule() {
+  var titleInp = document.getElementById('new-module-title');
+  var title = titleInp ? titleInp.value.trim() : '';
+  if (!title) { showToast('Please enter a module title', 'warning'); return; }
+
+  modules.push({ id: nextModId++, moduleTitle: title, expanded: true, lessons: [] });
+  closeAddModuleForm();
+  renderModules();
+}
+
+function deleteModule(modId) {
+  if (!confirm('Remove this module and all its lessons?')) return;
+  modules = modules.filter(function(m) { return m.id !== modId; });
+  renderModules();
+}
+
+function toggleModule(modId) {
+  var mod = modules.find(function(m) { return m.id === modId; });
+  if (!mod) return;
+  mod.expanded = !mod.expanded;
+  // Toggle DOM without full re-render for smoothness
+  var body    = document.getElementById('mbody-' + modId);
+  var chevron = document.getElementById('mchev-' + modId);
+  if (body)    body.classList.toggle('open', mod.expanded);
+  if (chevron) chevron.classList.toggle('open', mod.expanded);
+}
+
+function updateModuleTitle(modId, val) {
+  var mod = modules.find(function(m) { return m.id === modId; });
+  if (mod) mod.moduleTitle = val;
+}
+
+/* ── Lesson management ──────────────────────────────────────*/
+function addLesson(modId) {
+  var mod = modules.find(function(m) { return m.id === modId; });
+  if (!mod) return;
+  var lesId = nextLesId++;
+  mod.lessons.push({ id: lesId, title: '', duration: '10min' });
+  // Ensure module is expanded
+  mod.expanded = true;
+  renderModules();
+  // Auto-focus the new lesson title
+  setTimeout(function() {
+    var inp = document.getElementById('lt-' + lesId);
+    if (inp) inp.focus();
+  }, 60);
+}
+
+function deleteLesson(modId, lesId) {
+  var mod = modules.find(function(m) { return m.id === modId; });
+  if (!mod) return;
+  mod.lessons = mod.lessons.filter(function(l) { return l.id !== lesId; });
+  renderModules();
+}
+
+function updateLessonTitle(lesId, val) {
+  for (var i = 0; i < modules.length; i++) {
+    var l = modules[i].lessons.find(function(l) { return l.id === lesId; });
+    if (l) { l.title = val; return; }
+  }
+}
+
+function updateLessonDuration(lesId, val) {
+  for (var i = 0; i < modules.length; i++) {
+    var l = modules[i].lessons.find(function(l) { return l.id === lesId; });
+    if (l) { l.duration = val; return; }
+  }
+  // Update meta display
+  refreshModuleMeta();
+}
+
+function refreshModuleMeta() {
+  modules.forEach(function(mod) {
+    var metaEl = document.getElementById('mmeta-' + mod.id);
+    if (metaEl) metaEl.textContent = getModuleMeta(mod);
+  });
+}
+
+function durationToMins(dur) {
+  var m = parseInt(dur); // '10min' → 10, '60min' → 60
+  return isNaN(m) ? 0 : m;
+}
+
+function getModuleMeta(mod) {
+  var total = mod.lessons.reduce(function(s, l) { return s + durationToMins(l.duration); }, 0);
+  var count = mod.lessons.length;
+  var durStr = total >= 60
+    ? (Math.floor(total/60) + 'h ' + (total%60 ? (total%60)+'min' : '')).trim()
+    : (total ? total+'min' : '');
+  return count + ' lesson' + (count !== 1 ? 's' : '') + (durStr ? ' · ' + durStr : '');
+}
+
+/* ── Render ─────────────────────────────────────────────────*/
+function renderModules() {
+  var list  = document.getElementById('module-list');
+  var empty = document.getElementById('curriculum-empty');
+
+  if (!modules.length) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  list.innerHTML = modules.map(function(mod, mi) {
+    var lessonRows = mod.lessons.map(function(l, li) {
+      return [
+        '<div class="lesson-row" id="lr-' + l.id + '">',
+          '<span class="lesson-num-badge">' + (li+1) + '</span>',
+          '<input class="lesson-title-inp" id="lt-' + l.id + '"',
+            ' value="' + esc(l.title) + '"',
+            ' placeholder="Lesson title…"',
+            ' oninput="updateLessonTitle(' + l.id + ', this.value)">',
+          '<select class="lesson-dur-select" id="ld-' + l.id + '"',
+            ' onchange="updateLessonDuration(' + l.id + ', this.value);refreshModuleMeta()">',
+            ['5min','10min','15min','20min','30min','45min','60min'].map(function(d) {
+              return '<option value="' + d + '"' + (l.duration === d ? ' selected' : '') + '>' + d + '</option>';
+            }).join(''),
+          '</select>',
+          '<button class="lesson-del-btn" onclick="deleteLesson(' + mod.id + ',' + l.id + ')" title="Remove lesson">',
+            '<i data-lucide="x" style="width:13px;height:13px;"></i>',
+          '</button>',
+        '</div>',
+      ].join('');
+    }).join('');
+
+    return [
+      '<div class="module-block" id="mblock-' + mod.id + '">',
+        '<div class="module-header" onclick="toggleModule(' + mod.id + ')">',
+          '<span class="module-chevron' + (mod.expanded ? ' open' : '') + '" id="mchev-' + mod.id + '">',
+            '<i data-lucide="chevron-down" style="width:16px;height:16px;"></i>',
+          '</span>',
+          '<span class="module-num">M' + (mi+1) + '</span>',
+          '<span class="module-title" id="mtitle-' + mod.id + '">' + esc(mod.moduleTitle || 'Untitled Module') + '</span>',
+          '<span class="module-meta" id="mmeta-' + mod.id + '">' + getModuleMeta(mod) + '</span>',
+          '<button class="module-del-btn" onclick="event.stopPropagation();deleteModule(' + mod.id + ')" title="Delete module">',
+            '<i data-lucide="trash-2" style="width:14px;height:14px;"></i>',
+          '</button>',
+        '</div>',
+        '<div class="module-body' + (mod.expanded ? ' open' : '') + '" id="mbody-' + mod.id + '">',
+          '<div class="lesson-rows" id="lrows-' + mod.id + '">' + (lessonRows || '') + '</div>',
+          '<button class="add-lesson-btn" onclick="addLesson(' + mod.id + ')">',
+            '<i data-lucide="plus" style="width:13px;height:13px;"></i> Add Lesson',
+          '</button>',
+        '</div>',
+      '</div>',
+    ].join('');
+  }).join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+/* ── Step 3 Preview ─────────────────────────────────────────*/
+function buildPreview() {
+  var title   = document.getElementById('inp-title').value || 'Course Title';
+  var sub     = document.getElementById('inp-subtitle').value || '';
+  var level   = document.getElementById('inp-level').value;
+  var cat     = document.getElementById('inp-category').value;
+  var totalLessons = modules.reduce(function(s, m) { return s + m.lessons.length; }, 0);
+  var totalMins    = modules.reduce(function(s, m) {
+    return s + m.lessons.reduce(function(ss, l) { return ss + durationToMins(l.duration); }, 0);
+  }, 0);
+
+  document.getElementById('preview-title').textContent = title;
+  document.getElementById('preview-sub').textContent   = sub;
+
+  var levelColors = { beginner:'var(--success)', intermediate:'var(--cta)', advanced:'var(--warning)', pro:'var(--danger)' };
+  document.getElementById('preview-badges').innerHTML = [
+    cat ? '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:9999px;background:var(--cta-dim);color:var(--cta);">' + esc(cat) + '</span>' : '',
+    '<span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:9999px;background:var(--bg-elevated);color:' + (levelColors[level]||'var(--text-secondary)') + ';">' + (level||'intermediate').charAt(0).toUpperCase()+(level||'intermediate').slice(1) + '</span>',
+    '<span style="font-size:11px;color:var(--text-muted);">' + totalLessons + ' lessons · ' + (totalMins ? (totalMins >= 60 ? (Math.floor(totalMins/60) + 'h ' + (totalMins%60 ? totalMins%60+'min' : '')).trim() : totalMins+'min') : '—') + '</span>',
+  ].join('');
+
+  var currHtml = modules.map(function(mod) {
+    return '<div>' +
+      '<div class="section-summary">' + esc(mod.moduleTitle || 'Untitled Module') + '</div>' +
+      mod.lessons.map(function(l) {
+        return '<div class="lesson-summary-row"><i data-lucide="play-circle" style="width:12px;height:12px;flex-shrink:0;"></i>' + esc(l.title||'Untitled') + (l.duration ? ' <span style="color:var(--text-muted);margin-left:auto;">' + l.duration + '</span>' : '') + '</div>';
+      }).join('') +
+    '</div>';
+  }).join('');
+  document.getElementById('preview-curriculum').innerHTML = currHtml || '<div style="font-size:13px;color:var(--text-muted);">No curriculum yet</div>';
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('preview-curriculum')] });
+}
+
+function selectPublish(mode) {
+  publishMode = mode;
+  document.getElementById('pub-draft').classList.toggle('selected', mode === 'draft');
+  document.getElementById('pub-review').classList.toggle('selected', mode === 'pending_approval');
+  document.getElementById('btn-submit-label').textContent = mode === 'draft' ? 'Save as Draft' : 'Submit for Review';
+}
+
+/* ── Save / Submit ──────────────────────────────────────────*/
+function collectCourseData() {
+  return {
+    expertId:      window.getCurrentUser ? getCurrentUser().id : 'u1',
+    title:         document.getElementById('inp-title').value.trim(),
+    subtitle:      document.getElementById('inp-subtitle').value.trim(),
+    category:      document.getElementById('inp-category').value,
+    level:         document.getElementById('inp-level').value,
+    language:      document.getElementById('inp-language').value,
+    promoVideoUrl: document.getElementById('inp-promo-video').value.trim() || null,
+    description:   getDescContent(),
+    modules:       modules,
+    // Keep legacy sections for backward compat
+    sections:      modules.map(function(m) {
+      return {
+        id: m.id, title: m.moduleTitle,
+        lessons: m.lessons.map(function(l) {
+          return { id: l.id, title: l.title, type: 'video', durationMins: durationToMins(l.duration) };
+        })
+      };
+    }),
+    enrolledCount: 0, ratingAvg: 0, ratingCount: 0,
+    isFree:        true,
+    attachedFiles: attachedFiles.map(function(f) { return { name: f.name, size: f.size, type: f.type }; }),
+    createdAt:     new Date().toISOString(),
+    updatedAt:     new Date().toISOString(),
+  };
+}
+
+async function saveDraft() {
+  var data = collectCourseData();
+  if (!data.title) { showToast('Please enter a course title first', 'warning'); return; }
+  data.status = 'draft';
+  data.id = editCourseId || ('co_' + Date.now());
+  try {
+    await dbPut('courses', data);
+    editCourseId = data.id;
+    showToast('Draft saved!', 'success');
+  } catch(e) { showToast('Save failed', 'error'); }
+}
+
+async function submitCourse() {
+  var data = collectCourseData();
+  if (!data.title)    { showToast('Course title is required', 'error'); goToStep(1); return; }
+  if (!data.category) { showToast('Please select a category', 'error'); goToStep(1); return; }
+  if (!modules.length) { showToast('Add at least one module', 'error'); goToStep(2); return; }
+  data.status     = publishMode;
+  data.id         = editCourseId || ('co_' + Date.now());
+  data.publishedAt= publishMode === 'published' ? new Date().toISOString() : null;
+  try {
+    await dbPut('courses', data);
+    var msg = publishMode === 'draft' ? 'Course saved as draft.' : 'Course submitted for admin review!';
+    showToast(msg, 'success');
+    navigate('#/expert/courses');
+  } catch(e) { showToast('Save failed', 'error'); }
+}
+
+/* ── Helpers ────────────────────────────────────────────────*/
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+loadShell();
+</script>
+</body>
+</html>

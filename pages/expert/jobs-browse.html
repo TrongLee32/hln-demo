@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Browse Jobs — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .browse-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: var(--space-5);
+      align-items: start;
+    }
+
+    /* Filters sidebar */
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      position: sticky; top: 80px;
+    }
+    .filter-panel__title {
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: var(--space-4);
+    }
+    .filter-section { margin-bottom: var(--space-5); }
+    .filter-section__label {
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      margin-bottom: var(--space-2); display: block;
+    }
+    .filter-group { display: flex; flex-direction: column; gap: var(--space-2); }
+    .filter-radio, .filter-check {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--text-secondary);
+      cursor: pointer; padding: 4px 0;
+      transition: color var(--transition-fast);
+    }
+    .filter-radio:hover, .filter-check:hover { color: var(--text-primary); }
+    .filter-radio input, .filter-check input { accent-color: var(--cta); }
+    .filter-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-2);
+    }
+    .toggle-switch {
+      position: relative; width: 36px; height: 20px;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-switch__track {
+      position: absolute; inset: 0;
+      background: var(--bg-elevated); border-radius: 20px;
+      transition: background var(--transition-base); cursor: pointer;
+      border: 1px solid var(--border-mid);
+    }
+    .toggle-switch__track::after {
+      content: '';
+      position: absolute; top: 2px; left: 2px;
+      width: 14px; height: 14px;
+      background: var(--text-muted); border-radius: 50%;
+      transition: transform var(--transition-base), background var(--transition-base);
+    }
+    .toggle-switch input:checked + .toggle-switch__track { background: var(--cta); border-color: var(--cta); }
+    .toggle-switch input:checked + .toggle-switch__track::after {
+      transform: translateX(16px); background: white;
+    }
+
+    /* Search + results bar */
+    .results-toolbar {
+      display: flex; align-items: center; gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+    .search-wrap { position: relative; flex: 1; min-width: 200px; }
+    .search-wrap i, .search-wrap svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: var(--text-muted); pointer-events: none;
+    }
+    .search-input {
+      width: 100%; padding: 9px 12px 9px 38px;
+      background: var(--bg-surface); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md); color: var(--text-primary);
+      font-size: 14px; transition: border-color var(--transition-fast);
+    }
+    .search-input:focus { outline: none; border-color: var(--cta); }
+    .results-count { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+    .sort-select {
+      padding: 8px 12px; background: var(--bg-surface);
+      border: 1px solid var(--border-mid); border-radius: var(--radius-md);
+      color: var(--text-primary); font-size: 13px; cursor: pointer;
+    }
+    .sort-select:focus { outline: none; border-color: var(--cta); }
+
+    .ai-toggle-bar {
+      display: flex; align-items: center; gap: var(--space-3);
+      background: var(--bg-elevated); border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md); padding: 8px 14px;
+      font-size: 13px; color: var(--text-secondary);
+    }
+
+    /* Job card */
+    .job-list { display: flex; flex-direction: column; gap: var(--space-3); }
+    .job-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+    .job-card:hover { border-color: var(--border-mid); transform: translateY(-1px); }
+    .job-card__header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: var(--space-2);
+    }
+    .job-card__title { font-weight: 700; font-size: 16px; flex: 1; margin-right: var(--space-3); line-height: 1.3; }
+    .job-card__company {
+      font-size: 13px; color: var(--text-secondary);
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: var(--space-3);
+    }
+    .job-card__stats {
+      display: flex; gap: var(--space-4); flex-wrap: wrap;
+      margin-bottom: var(--space-3);
+    }
+    .job-card__stat {
+      font-size: 13px; color: var(--text-secondary);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .job-card__stat .val { font-family: var(--font-mono); color: var(--gold); font-size: 14px; font-weight: 500; }
+    .job-card__footer {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: var(--space-2);
+    }
+    .job-card__foot-meta { font-size: 12px; color: var(--text-muted); }
+    .job-card__actions { display: flex; gap: var(--space-2); }
+    .no-results { text-align: center; padding: var(--space-7); color: var(--text-muted); }
+
+    /* Applied badge overlay */
+    .job-card--applied { border-color: rgba(34,197,94,0.3); }
+    .applied-flag {
+      font-size: 11px; font-weight: 600;
+      color: var(--success); display: inline-flex; align-items: center; gap: 4px;
+    }
+
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <h1 class="page-header__title">Browse Jobs</h1>
+      <p class="page-header__sub">Discover projects matched to your expertise</p>
+    </div>
+
+    <div class="browse-layout">
+      <!-- Filter Panel -->
+      <aside class="filter-panel">
+        <div class="filter-panel__title">Filters</div>
+
+        <div class="filter-section">
+          <span class="filter-section__label">Budget Size</span>
+          <div class="filter-group">
+            <label class="filter-radio"><input type="radio" name="budget" value="any" checked> Any</label>
+            <label class="filter-radio"><input type="radio" name="budget" value="micro"> Micro ($0–5K)</label>
+            <label class="filter-radio"><input type="radio" name="budget" value="medium"> Medium ($5K–25K)</label>
+            <label class="filter-radio"><input type="radio" name="budget" value="large"> Large ($25K+)</label>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <span class="filter-section__label">Project Duration</span>
+          <div class="filter-group">
+            <label class="filter-radio"><input type="radio" name="duration" value="any" checked> Any</label>
+            <label class="filter-radio"><input type="radio" name="duration" value="short"> Short-term</label>
+            <label class="filter-radio"><input type="radio" name="duration" value="medium"> Medium (2–4 mo)</label>
+            <label class="filter-radio"><input type="radio" name="duration" value="long"> Long (6+ mo)</label>
+            <label class="filter-radio"><input type="radio" name="duration" value="ongoing"> Ongoing</label>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <span class="filter-section__label">Client Credibility</span>
+          <div class="filter-group">
+            <div class="filter-toggle">
+              <span style="font-size:13px;color:var(--text-secondary);">Payment Verified</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="filter-payment-verified">
+                <span class="toggle-switch__track"></span>
+              </label>
+            </div>
+            <div class="filter-toggle">
+              <span style="font-size:13px;color:var(--text-secondary);">5+ Hires</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="filter-5plus-hires">
+                <span class="toggle-switch__track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <span class="filter-section__label">Workload</span>
+          <div class="filter-group">
+            <label class="filter-check"><input type="checkbox" name="workload" value="full_time"> Full-time</label>
+            <label class="filter-check"><input type="checkbox" name="workload" value="part_time"> Part-time</label>
+            <label class="filter-check"><input type="checkbox" name="workload" value="adhoc"> Ad-hoc</label>
+          </div>
+        </div>
+
+        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="clearFilters()">
+          <i data-lucide="x" style="width:13px;height:13px;"></i>
+          Clear Filters
+        </button>
+      </aside>
+
+      <!-- Results -->
+      <div>
+        <div class="results-toolbar">
+          <div class="search-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" id="search-input" class="search-input" placeholder="Search jobs, skills, companies…">
+          </div>
+          <div class="ai-toggle-bar">
+            <label class="toggle-switch" style="flex-shrink:0;">
+              <input type="checkbox" id="ai-sort-toggle" checked>
+              <span class="toggle-switch__track"></span>
+            </label>
+            <span style="display:flex;align-items:center;gap:5px;">
+              <i data-lucide="sparkles" style="width:13px;height:13px;color:var(--cta);"></i>
+              AI Matched
+            </span>
+          </div>
+          <select class="sort-select" id="sort-select">
+            <option value="match">Sort: Best Match</option>
+            <option value="date">Sort: Newest</option>
+            <option value="budget">Sort: Highest Budget</option>
+          </select>
+        </div>
+        <div class="results-count" id="results-count" style="margin-bottom:var(--space-3);">Loading jobs…</div>
+        <div class="job-list" id="job-list">
+          <div class="job-card"><div class="skeleton skeleton-text" style="width:70%;height:16px;margin-bottom:8px;"></div><div class="skeleton skeleton-text" style="width:50%;height:12px;"></div></div>
+          <div class="job-card"><div class="skeleton skeleton-text" style="width:70%;height:16px;margin-bottom:8px;"></div><div class="skeleton skeleton-text" style="width:50%;height:12px;"></div></div>
+          <div class="job-card"><div class="skeleton skeleton-text" style="width:70%;height:16px;margin-bottom:8px;"></div><div class="skeleton skeleton-text" style="width:50%;height:12px;"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+const EXPERT_ID = getCurrentUser()?.id || 'u1';
+let allJobs = [];
+let allClients = {};
+let matchScoreMap = {};
+let appliedJobIds = new Set();
+
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+async function initPage() {
+  // Load all published jobs
+  try {
+    const jobs = await dbGetByIndex('jobs', 'status', 'published');
+    allJobs = jobs;
+  } catch(e) {}
+
+  // Load clients
+  const clientIds = [...new Set(allJobs.map(j => j.clientId))];
+  for (const cid of clientIds) {
+    try { allClients[cid] = await dbGet('clients', cid); } catch(e) {}
+  }
+
+  // Load match scores for this expert
+  try {
+    const scores = await getTopJobsForExpert(EXPERT_ID, 50);
+    for (const s of scores) { matchScoreMap[s.jobId] = s; }
+  } catch(e) {}
+
+  // Load applied jobs
+  try {
+    const apps = await dbGetByIndex('applications', 'expertId', EXPERT_ID);
+    for (const a of apps) appliedJobIds.add(a.jobId);
+  } catch(e) {}
+
+  setupListeners();
+  renderJobs();
+}
+
+function setupListeners() {
+  const debouncedRender = debounce(renderJobs, 250);
+  document.getElementById('search-input').addEventListener('input', debouncedRender);
+  document.getElementById('ai-sort-toggle').addEventListener('change', () => {
+    const sortSel = document.getElementById('sort-select');
+    sortSel.value = document.getElementById('ai-sort-toggle').checked ? 'match' : 'date';
+    renderJobs();
+  });
+  document.getElementById('sort-select').addEventListener('change', renderJobs);
+  document.querySelectorAll('input[name="budget"]').forEach(el => el.addEventListener('change', renderJobs));
+  document.querySelectorAll('input[name="duration"]').forEach(el => el.addEventListener('change', renderJobs));
+  document.getElementById('filter-payment-verified').addEventListener('change', renderJobs);
+  document.getElementById('filter-5plus-hires').addEventListener('change', renderJobs);
+  document.querySelectorAll('input[name="workload"]').forEach(el => el.addEventListener('change', renderJobs));
+}
+
+function getFilters() {
+  const budget = document.querySelector('input[name="budget"]:checked')?.value || 'any';
+  const duration = document.querySelector('input[name="duration"]:checked')?.value || 'any';
+  const paymentVerified = document.getElementById('filter-payment-verified').checked;
+  const fivePlusHires = document.getElementById('filter-5plus-hires').checked;
+  const workloads = [...document.querySelectorAll('input[name="workload"]:checked')].map(el => el.value);
+  const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+  const sortBy = document.getElementById('sort-select').value;
+  return { budget, duration, paymentVerified, fivePlusHires, workloads, searchQuery, sortBy };
+}
+
+function getBudgetNum(job) {
+  if (job.budgetType === 'fixed') return job.budgetAmount || 0;
+  if (job.budgetType === 'hourly') return ((job.hourlyRateMin || 0) + (job.hourlyRateMax || 0)) / 2 * 100;
+  return 0;
+}
+
+function renderJobs() {
+  const f = getFilters();
+  let jobs = [...allJobs];
+
+  // Search filter
+  if (f.searchQuery) {
+    jobs = jobs.filter(j => {
+      const client = allClients[j.clientId];
+      const companyName = client ? client.companyName.toLowerCase() : '';
+      return j.title.toLowerCase().includes(f.searchQuery)
+        || (j.requiredSkills || []).some(s => s.toLowerCase().includes(f.searchQuery))
+        || companyName.includes(f.searchQuery)
+        || (j.description || '').toLowerCase().includes(f.searchQuery);
+    });
+  }
+
+  // Budget filter
+  if (f.budget !== 'any') {
+    jobs = jobs.filter(j => {
+      const amt = getBudgetNum(j);
+      if (f.budget === 'micro') return amt <= 5000;
+      if (f.budget === 'medium') return amt > 5000 && amt <= 25000;
+      if (f.budget === 'large') return amt > 25000;
+      return true;
+    });
+  }
+
+  // Duration filter
+  if (f.duration !== 'any') {
+    jobs = jobs.filter(j => j.duration === f.duration);
+  }
+
+  // Payment verified
+  if (f.paymentVerified) {
+    jobs = jobs.filter(j => {
+      const c = allClients[j.clientId];
+      return c && c.isPaymentVerified;
+    });
+  }
+
+  // 5+ hires
+  if (f.fivePlusHires) {
+    jobs = jobs.filter(j => {
+      const c = allClients[j.clientId];
+      return c && (c.totalHires || 0) >= 5;
+    });
+  }
+
+  // Sort
+  jobs.sort((a, b) => {
+    if (f.sortBy === 'match') {
+      const sa = matchScoreMap[a.id]?.score || 0;
+      const sb2 = matchScoreMap[b.id]?.score || 0;
+      return sb2 - sa;
+    } else if (f.sortBy === 'date') {
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    } else if (f.sortBy === 'budget') {
+      return getBudgetNum(b) - getBudgetNum(a);
+    }
+    return 0;
+  });
+
+  const countEl = document.getElementById('results-count');
+  const sortLabel = f.sortBy === 'match' ? 'sorted by match' : f.sortBy === 'date' ? 'sorted by date' : 'sorted by budget';
+  if (countEl) countEl.textContent = `${jobs.length} job${jobs.length !== 1 ? 's' : ''} · ${sortLabel}`;
+
+  const list = document.getElementById('job-list');
+  if (!list) return;
+
+  if (!jobs.length) {
+    list.innerHTML = '<div class="no-results"><i data-lucide="search" style="width:40px;height:40px;display:block;margin:0 auto 12px;"></i><div style="color:var(--text-secondary);">No jobs match your filters</div></div>';
+    if (window.lucide) lucide.createIcons({ nodes: [list] });
+    return;
+  }
+
+  const cards = jobs.map(job => {
+    const client = allClients[job.clientId] || {};
+    const scoreObj = matchScoreMap[job.id];
+    const score = scoreObj ? scoreObj.score : null;
+    const sc = score !== null ? matchClass(score) : 'low';
+    const isApplied = appliedJobIds.has(job.id);
+    const skills = (job.requiredSkills || []).slice(0, 4);
+    const niceSkills = (job.niceToHaveSkills || []).slice(0, 2);
+
+    const verifiedBadge = client.isPaymentVerified
+      ? `<span style="display:inline-flex;align-items:center;gap:3px;color:var(--success);font-size:12px;font-weight:600;"><i data-lucide="shield-check" style="width:11px;height:11px;"></i> Payment Verified</span>`
+      : '';
+
+    return `
+    <div class="job-card${isApplied ? ' job-card--applied' : ''}">
+      <div class="job-card__header">
+        <div class="job-card__title">${job.title}</div>
+        ${score !== null ? `<span class="badge-match ${sc}" style="flex-shrink:0;">${score}%</span>` : ''}
+      </div>
+      <div class="job-card__company">
+        ${client.companyName || '—'} ${verifiedBadge ? `&nbsp;·&nbsp; ${verifiedBadge}` : ''}
+      </div>
+      <div class="job-card__stats">
+        <span class="job-card__stat"><i data-lucide="dollar-sign" style="width:13px;height:13px;"></i> <span class="val">${budgetDisplay(job)}</span></span>
+        <span class="job-card__stat"><i data-lucide="calendar" style="width:13px;height:13px;"></i> ${durationLabel(job.duration)}</span>
+      </div>
+      <div class="skills-row">
+        ${skills.map(s => `<span class="skill-tag skill-tag-required">${s}</span>`).join('')}
+        ${niceSkills.map(s => `<span class="skill-tag skill-tag-nice">${s}</span>`).join('')}
+      </div>
+      <div class="job-card__footer">
+        <span class="job-card__foot-meta">${job.applicantCount || 0} applicants &nbsp;·&nbsp; Posted ${timeAgo(job.createdAt)}</span>
+        <div class="job-card__actions">
+          ${isApplied
+            ? `<span class="applied-flag"><i data-lucide="check-circle" style="width:13px;height:13px;"></i> Applied</span>`
+            : `<button class="btn btn-secondary btn-sm" onclick="saveJob('${job.id}')">
+                <i data-lucide="bookmark" style="width:13px;height:13px;"></i> Save
+              </button>`
+          }
+          <button class="btn btn-primary btn-sm" onclick="navigate('#/expert/job/${job.id}')">
+            View Job
+            <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  list.innerHTML = cards;
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+function saveJob(jobId) {
+  showToast('Job saved to your list', 'success');
+}
+
+function clearFilters() {
+  document.querySelector('input[name="budget"][value="any"]').checked = true;
+  document.querySelector('input[name="duration"][value="any"]').checked = true;
+  document.getElementById('filter-payment-verified').checked = false;
+  document.getElementById('filter-5plus-hires').checked = false;
+  document.querySelectorAll('input[name="workload"]').forEach(el => el.checked = false);
+  document.getElementById('search-input').value = '';
+  renderJobs();
+}
+
+loadShell();
+</script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* ── KPI Grid ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      position: relative;
+      overflow: hidden;
+      transition: border-color var(--transition-base), transform var(--transition-fast);
+    }
+    .kpi-card:hover { border-color: var(--border-mid); transform: translateY(-2px); }
+    .kpi-card__glow {
+      position: absolute; top: -40px; right: -40px;
+      width: 120px; height: 120px;
+      border-radius: 50%; opacity: 0.07; pointer-events: none;
+    }
+    .kpi-card__icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: var(--space-4);
+    }
+    .kpi-card__value {
+      font-family: var(--font-mono);
+      font-size: 36px; font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1;
+      margin-bottom: var(--space-2);
+    }
+    .kpi-card__label { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-2); }
+    .kpi-card__delta {
+      font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .kpi-card__delta.up { color: var(--success); }
+    .kpi-card__delta.down { color: var(--danger); }
+
+    /* ── Mid Row: Charts ── */
+    .mid-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+      margin-bottom: var(--space-6);
+    }
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+    .chart-card__header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-5);
+    }
+    .chart-card__title { font-size: 16px; font-weight: 600; }
+    .chart-card__badge {
+      font-size: 12px; font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      background: var(--success-dim);
+      color: var(--success);
+    }
+    .bar-chart {
+      display: flex; align-items: flex-end;
+      gap: var(--space-2);
+      height: 120px;
+    }
+    .bar-col {
+      flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 120px;
+    }
+    .bar-fill {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      transition: height 0.6s ease;
+      min-height: 4px;
+    }
+    .bar-label { font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); }
+    .bar-value { font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); }
+
+    /* ── Main Layout: Chart + Activity ── */
+    .bottom-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: var(--space-5);
+      margin-bottom: var(--space-6);
+    }
+    .activity-feed {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+    .activity-feed__header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .activity-feed__title { font-size: 16px; font-weight: 600; }
+    .activity-item {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-item__icon {
+      width: 34px; height: 34px; border-radius: var(--radius-md); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .activity-item__body { flex: 1; min-width: 0; }
+    .activity-item__text { font-size: 13px; color: var(--text-primary); line-height: 1.4; }
+    .activity-item__time { font-size: 11px; color: var(--text-secondary); margin-top: 2px; font-family: var(--font-mono); }
+
+    /* ── Quick Actions ── */
+    .quick-actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+    }
+    .qa-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      display: flex; flex-direction: column; gap: var(--space-3);
+      transition: border-color var(--transition-base);
+    }
+    .qa-card:hover { border-color: var(--border-mid); }
+    .qa-card__top { display: flex; align-items: center; justify-content: space-between; }
+    .qa-card__icon {
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qa-card__count {
+      font-family: var(--font-mono); font-size: 28px; font-weight: 500;
+      line-height: 1;
+    }
+    .qa-card__label { font-size: 14px; font-weight: 600; }
+    .qa-card__sub { font-size: 12px; color: var(--text-secondary); }
+
+    /* Live pulse dot */
+    .live-dot {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--success);
+    }
+    .live-dot::before {
+      content: '';
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    /* Section header */
+    .section-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+    .section-hd__title { font-family: var(--font-display); font-size: 18px; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-container"></div>
+  <div id="sidebar-container"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <div class="page-header__eyebrow">Admin Console</div>
+        <h1 class="page-header__title" style="margin-bottom:var(--space-2);">Platform Overview</h1>
+        <p class="page-header__sub" id="header-sub">Loading...</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--space-3);">
+        <span class="live-dot">System Healthy</span>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('#/admin/users')">
+          <i data-lucide="users" style="width:14px;height:14px;"></i>
+          Manage Users
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="kpi-grid">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- Charts Row -->
+    <div class="mid-row">
+      <!-- User Growth Chart -->
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <div>
+            <div class="chart-card__title">User Growth</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">New registrations — last 6 months</div>
+          </div>
+          <span class="chart-card__badge">+23% MoM</span>
+        </div>
+        <div class="bar-chart" id="user-growth-chart"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--border-dim);">
+          <span style="font-size:12px;color:var(--text-secondary);">Total new users (6mo)</span>
+          <span style="font-family:var(--font-mono);font-size:13px;color:var(--text-primary);font-weight:500;" id="growth-total">—</span>
+        </div>
+      </div>
+
+      <!-- Revenue Chart -->
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <div>
+            <div class="chart-card__title">Platform Revenue</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Monthly earnings — last 6 months</div>
+          </div>
+          <span class="chart-card__badge" style="background:rgba(201,168,76,0.15);color:var(--gold);">+10.5% MoM</span>
+        </div>
+        <div class="bar-chart" id="revenue-chart"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--border-dim);">
+          <span style="font-size:12px;color:var(--text-secondary);">Total revenue (6mo)</span>
+          <span style="font-family:var(--font-mono);font-size:13px;color:var(--gold);font-weight:500;" id="revenue-total">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts + Activity Feed -->
+    <div class="bottom-layout">
+      <!-- Platform Health -->
+      <div>
+        <div class="section-hd">
+          <h2 class="section-hd__title">Platform Health Metrics</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+          <div class="chart-card">
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-2);">Expert Verification Rate</div>
+            <div style="font-family:var(--font-mono);font-size:26px;font-weight:500;color:var(--success);margin-bottom:var(--space-3);">78%</div>
+            <div style="height:6px;background:var(--border-mid);border-radius:3px;">
+              <div style="height:100%;width:78%;background:var(--success);border-radius:3px;"></div>
+            </div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:var(--space-2);">312 of 400 experts verified</div>
+          </div>
+          <div class="chart-card">
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-2);">Job Fill Rate</div>
+            <div style="font-family:var(--font-mono);font-size:26px;font-weight:500;color:var(--cta);margin-bottom:var(--space-3);">64%</div>
+            <div style="height:6px;background:var(--border-mid);border-radius:3px;">
+              <div style="height:100%;width:64%;background:var(--cta);border-radius:3px;"></div>
+            </div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:var(--space-2);">150 of 234 active jobs filled</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Feed -->
+      <div class="activity-feed">
+        <div class="activity-feed__header">
+          <div class="activity-feed__title">Recent Activity</div>
+          <span class="live-dot" style="font-size:11px;">Live</span>
+        </div>
+        <div id="activity-feed-list">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-hd">
+      <h2 class="section-hd__title">Action Required</h2>
+    </div>
+    <div class="quick-actions-row">
+      <div class="qa-card" style="border-color:rgba(245,158,11,0.25);">
+        <div class="qa-card__top">
+          <div class="qa-card__icon" style="background:var(--warning-dim);color:var(--warning);">
+            <i data-lucide="user-check" style="width:20px;height:20px;"></i>
+          </div>
+          <span style="font-size:11px;padding:2px 8px;border-radius:var(--radius-full);background:var(--warning-dim);color:var(--warning);font-weight:600;" id="qa-verify-badge">—</span>
+        </div>
+        <div class="qa-card__count" style="color:var(--warning);" id="qa-verify-count">—</div>
+        <div class="qa-card__label">Pending Expert Verifications</div>
+        <div class="qa-card__sub">Experts awaiting identity & credential review</div>
+        <button class="btn btn-sm" style="background:var(--warning-dim);color:var(--warning);border:1px solid rgba(245,158,11,0.3);margin-top:auto;" onclick="navigate('#/admin/users')">
+          <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+          Review Now
+        </button>
+      </div>
+
+      <div class="qa-card" style="border-color:rgba(244,63,94,0.25);">
+        <div class="qa-card__top">
+          <div class="qa-card__icon" style="background:var(--danger-dim);color:var(--danger);">
+            <i data-lucide="flag" style="width:20px;height:20px;"></i>
+          </div>
+          <span style="font-size:11px;padding:2px 8px;border-radius:var(--radius-full);background:var(--danger-dim);color:var(--danger);font-weight:600;" id="qa-flagged-badge">—</span>
+        </div>
+        <div class="qa-card__count" style="color:var(--danger);" id="qa-flagged-count">—</div>
+        <div class="qa-card__label">Flagged Content</div>
+        <div class="qa-card__sub">Posts, profiles, and messages under review</div>
+        <button class="btn btn-sm" style="background:var(--danger-dim);color:var(--danger);border:1px solid rgba(244,63,94,0.3);margin-top:auto;" onclick="navigate('#/admin/content')">
+          <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+          Review Now
+        </button>
+      </div>
+
+      <div class="qa-card" style="border-color:rgba(61,127,255,0.25);">
+        <div class="qa-card__top">
+          <div class="qa-card__icon" style="background:var(--cta-dim);color:var(--cta);">
+            <i data-lucide="book-open" style="width:20px;height:20px;"></i>
+          </div>
+          <span style="font-size:11px;padding:2px 8px;border-radius:var(--radius-full);background:var(--cta-dim);color:var(--cta);font-weight:600;" id="qa-courses-badge">—</span>
+        </div>
+        <div class="qa-card__count" style="color:var(--cta);" id="qa-courses-count">—</div>
+        <div class="qa-card__label">Pending Course Reviews</div>
+        <div class="qa-card__sub">New courses awaiting content moderation</div>
+        <button class="btn btn-sm" style="background:var(--cta-dim);color:var(--cta);border:1px solid rgba(61,127,255,0.3);margin-top:auto;" onclick="navigate('#/admin/courses')">
+          <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+          Review Now
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+window.__pageInit = async function() {
+  if (!guardRole('admin')) return;
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch('pages/components/sidebar-admin.html').then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (window.initAdminSidebar) initAdminSidebar();
+  if (window.lucide) lucide.createIcons();
+  await initDashboard();
+};
+
+async function initDashboard() {
+  // Header greeting
+  const now = new Date();
+  const hour = now.getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const subEl = document.getElementById('header-sub');
+  if (subEl) subEl.textContent = `${dateStr} — ${greet}, Admin`;
+
+  // Mock KPIs
+  const kpis = { totalUsers: 1847, activeJobs: 234, gmv: 142500, revenue: 14250 };
+  const userGrowth = [42, 58, 71, 89, 103, 124];
+  const revenueData = [8200, 10400, 11800, 13200, 12900, 14250];
+  const months = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
+
+  // Try to load real counts
+  let userCount = kpis.totalUsers;
+  let jobCount = kpis.activeJobs;
+  try {
+    const users = await dbGetAll('users');
+    if (users && users.length > 0) userCount = users.length;
+    const jobs = await dbGetAll('jobs');
+    if (jobs) jobCount = jobs.filter(j => j.status === 'published').length || kpis.activeJobs;
+  } catch(e) { /* use mock */ }
+
+  // Render KPIs
+  const grid = document.getElementById('kpi-grid');
+  if (grid) {
+    grid.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-card__glow" style="background:var(--cta);"></div>
+        <div class="kpi-card__icon" style="background:var(--cta-dim);color:var(--cta);">
+          <i data-lucide="users" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="kpi-card__value">${userCount.toLocaleString()}</div>
+        <div class="kpi-card__label">Total Users</div>
+        <span class="kpi-card__delta up">
+          <i data-lucide="trending-up" style="width:12px;height:12px;"></i>
+          +23% MoM
+        </span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card__glow" style="background:var(--success);"></div>
+        <div class="kpi-card__icon" style="background:var(--success-dim);color:var(--success);">
+          <i data-lucide="briefcase" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="kpi-card__value">${jobCount.toLocaleString()}</div>
+        <div class="kpi-card__label">Active Jobs</div>
+        <span class="kpi-card__delta up">
+          <i data-lucide="trending-up" style="width:12px;height:12px;"></i>
+          +12% MoM
+        </span>
+      </div>
+      <div class="kpi-card" style="border-color:rgba(201,168,76,0.2);">
+        <div class="kpi-card__glow" style="background:var(--gold);"></div>
+        <div class="kpi-card__icon" style="background:var(--gold-dim);color:var(--gold);">
+          <i data-lucide="dollar-sign" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="kpi-card__value" style="color:var(--gold);">${formatUSD(kpis.gmv)}</div>
+        <div class="kpi-card__label">GMV This Month</div>
+        <span class="kpi-card__delta up">
+          <i data-lucide="trending-up" style="width:12px;height:12px;"></i>
+          +10.5% MoM
+        </span>
+      </div>
+      <div class="kpi-card" style="border-color:rgba(45,212,191,0.2);">
+        <div class="kpi-card__glow" style="background:#2DD4BF;"></div>
+        <div class="kpi-card__icon" style="background:rgba(45,212,191,0.12);color:#2DD4BF;">
+          <i data-lucide="trending-up" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="kpi-card__value" style="color:#2DD4BF;">${formatUSD(kpis.revenue)}</div>
+        <div class="kpi-card__label">Platform Revenue</div>
+        <span class="kpi-card__delta up" style="color:#2DD4BF;">
+          <i data-lucide="trending-up" style="width:12px;height:12px;"></i>
+          10% platform fee
+        </span>
+      </div>
+    `;
+    if (window.lucide) lucide.createIcons({ nodes: [grid] });
+  }
+
+  // User Growth Chart
+  renderBarChart('user-growth-chart', userGrowth, months, 'var(--cta)', false);
+  const growthTotal = document.getElementById('growth-total');
+  if (growthTotal) growthTotal.textContent = userGrowth.reduce((a,b) => a+b, 0).toLocaleString() + ' users';
+
+  // Revenue Chart
+  renderBarChart('revenue-chart', revenueData, months, 'var(--gold)', true);
+  const revTotal = document.getElementById('revenue-total');
+  if (revTotal) revTotal.textContent = formatUSD(revenueData.reduce((a,b) => a+b, 0));
+
+  // Activity Feed
+  renderActivityFeed();
+
+  // Quick Action badges
+  let pendingVerify = 12, flagged = 7, pendingCourses = 5;
+  try {
+    const experts = await dbGetAll('experts');
+    if (experts) pendingVerify = experts.filter(e => !e.isVerified).length || 12;
+    const courses = await dbGetAll('courses');
+    if (courses) pendingCourses = courses.filter(c => c.status === 'pending_review').length || 5;
+  } catch(e) { /* use mock */ }
+
+  ['verify', 'flagged', 'courses'].forEach((key, i) => {
+    const counts = [pendingVerify, flagged, pendingCourses];
+    const countEl = document.getElementById(`qa-${key}-count`);
+    const badgeEl = document.getElementById(`qa-${key}-badge`);
+    if (countEl) countEl.textContent = counts[i];
+    if (badgeEl) badgeEl.textContent = counts[i] + ' pending';
+  });
+}
+
+function renderBarChart(containerId, data, labels, color, isMoney) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const max = Math.max(...data);
+  container.innerHTML = data.map((val, i) => {
+    const px = Math.max(4, Math.round((val / max) * 112));
+    const display = isMoney ? ('$' + (val >= 1000 ? (val/1000).toFixed(1) + 'k' : val)) : val;
+    return `
+      <div class="bar-col">
+        <div class="bar-value">${display}</div>
+        <div class="bar-fill" style="height:${px}px;background:${color};opacity:${0.5 + (i/data.length)*0.5};"></div>
+        <div class="bar-label">${labels[i]}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderActivityFeed() {
+  const feed = document.getElementById('activity-feed-list');
+  if (!feed) return;
+
+  const activities = [
+    { icon: 'user-plus', color: 'var(--cta)', bg: 'var(--cta-dim)', text: '<strong>Sarah Mitchell</strong> joined as Expert', time: '2m ago' },
+    { icon: 'briefcase', color: 'var(--success)', bg: 'var(--success-dim)', text: '<strong>Acme Fintech</strong> posted a new job: <em>CFO Advisory</em>', time: '8m ago' },
+    { icon: 'file-check-2', color: 'var(--gold)', bg: 'var(--gold-dim)', text: 'Contract signed between <strong>J. Park</strong> & <strong>NovaTech</strong>', time: '15m ago' },
+    { icon: 'star', color: 'var(--warning)', bg: 'var(--warning-dim)', text: '<strong>Alex Chen</strong> upgraded to Platinum featured slot', time: '34m ago' },
+    { icon: 'flag', color: 'var(--danger)', bg: 'var(--danger-dim)', text: 'Content flagged: job post from <strong>user_u312</strong>', time: '1h ago' },
+    { icon: 'graduation-cap', color: '#2DD4BF', bg: 'rgba(45,212,191,0.12)', text: 'New course submitted: <em>Financial Modeling 2025</em>', time: '2h ago' },
+    { icon: 'shield-check', color: 'var(--success)', bg: 'var(--success-dim)', text: '<strong>Dr. Chen Wei</strong> identity verified successfully', time: '3h ago' },
+    { icon: 'dollar-sign', color: 'var(--gold)', bg: 'var(--gold-dim)', text: 'Payment of <strong>$18,500</strong> processed (contract #c19)', time: '4h ago' },
+  ];
+
+  feed.innerHTML = activities.map(a => `
+    <div class="activity-item">
+      <div class="activity-item__icon" style="background:${a.bg};color:${a.color};">
+        <i data-lucide="${a.icon}" style="width:16px;height:16px;"></i>
+      </div>
+      <div class="activity-item__body">
+        <div class="activity-item__text">${a.text}</div>
+        <div class="activity-item__time">${a.time}</div>
+      </div>
+    </div>`).join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [feed] });
+}
+</script>
+</body>
+</html>

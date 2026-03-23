@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CVs & Cover Letters — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .doc-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-4);
+      transition: border-color var(--transition-fast);
+      margin-bottom: var(--space-3);
+    }
+    .doc-card:hover { border-color: var(--border-mid); }
+    .doc-icon {
+      width: 48px; height: 56px; border-radius: var(--radius-md); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; letter-spacing: .03em;
+      border: 1px solid;
+    }
+    .doc-icon--cv  { background: rgba(61,127,255,.1); border-color: rgba(61,127,255,.3); color: var(--cta); }
+    .doc-icon--cl  { background: rgba(201,168,76,.1); border-color: rgba(201,168,76,.3); color: var(--gold); }
+    .doc-body { flex:1; min-width:0; }
+    .doc-name  { font-size:15px; font-weight:600; margin-bottom:3px; }
+    .doc-meta  { font-size:12px; color:var(--text-muted); margin-bottom:var(--space-3); }
+    .doc-tags  { display:flex; gap:var(--space-2); flex-wrap:wrap; }
+    .doc-tag   { font-size:11px; padding:2px 8px; border-radius:var(--radius-full); background:var(--bg-elevated); border:1px solid var(--border-dim); color:var(--text-muted); }
+    .doc-actions { display:flex; gap:var(--space-2); flex-shrink:0; }
+
+    .template-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-4); }
+    .tmpl-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-align: center;
+    }
+    .tmpl-card:hover { border-color:var(--cta); transform:translateY(-2px); }
+    .tmpl-card.selected { border-color:var(--cta); background:var(--cta-dim); }
+    .tmpl-preview {
+      height: 100px; border-radius: var(--radius-md); margin-bottom: var(--space-3);
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 12px; justify-content: center;
+    }
+    .tmpl-line { border-radius: 2px; background: rgba(255,255,255,.15); }
+
+    .cv-builder {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: var(--space-6);
+    }
+    .cv-preview-panel {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      color: #1a1a1a;
+      font-family: 'Georgia', serif;
+      min-height: 500px;
+      position: sticky;
+      top: var(--space-5);
+    }
+    .cv-preview__name  { font-size:22px; font-weight:700; margin-bottom:2px; }
+    .cv-preview__title { font-size:14px; color:#555; margin-bottom:12px; }
+    .cv-preview__contact { font-size:12px; color:#777; margin-bottom:16px; border-bottom:2px solid #1a1a1a; padding-bottom:12px; }
+    .cv-preview__section { margin-bottom:16px; }
+    .cv-preview__section h3 { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; border-bottom:1px solid #ddd; padding-bottom:4px; margin-bottom:10px; color:#1a1a1a; }
+    .cv-preview__item { margin-bottom:10px; }
+    .cv-preview__item-title { font-size:13px; font-weight:700; }
+    .cv-preview__item-sub   { font-size:12px; color:#555; margin-bottom:4px; }
+    .cv-preview__item-desc  { font-size:12px; color:#444; line-height:1.6; }
+
+    /* Doc Preview Modal */
+    .doc-preview-paper {
+      background: #fff;
+      color: #1a1a1a;
+      font-family: 'Georgia', serif;
+      border-radius: var(--radius-md);
+      padding: 40px 48px;
+      min-height: 400px;
+      line-height: 1.8;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        #e8e8e8 27px,
+        #e8e8e8 28px
+      );
+    }
+    .doc-preview-paper .dp-name { font-size:22px; font-weight:700; margin-bottom:2px; border-bottom:2px solid #1a1a1a; padding-bottom:8px; margin-bottom:12px; }
+    .doc-preview-paper .dp-title { font-size:14px; color:#555; margin-bottom:4px; }
+    .doc-preview-paper .dp-contact { font-size:12px; color:#777; margin-bottom:20px; }
+    .doc-preview-paper .dp-section { margin-bottom:16px; }
+    .doc-preview-paper .dp-section h4 { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#333; margin-bottom:6px; }
+    .doc-preview-paper .dp-skill-row { display:flex; flex-wrap:wrap; gap:6px; }
+    .doc-preview-paper .dp-skill { background:#f0f0f0; border:1px solid #ddd; border-radius:4px; font-size:12px; padding:2px 8px; color:#333; }
+
+    /* Upload drop zone interactive */
+    .upload-drop-zone {
+      border:2px dashed var(--border-mid);
+      border-radius:var(--radius-lg);
+      padding:var(--space-8);
+      text-align:center;
+      margin-bottom:var(--space-4);
+      cursor:pointer;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .upload-drop-zone:hover { border-color:var(--cta); background:rgba(61,127,255,.04); }
+    .upload-drop-zone.has-file { border-color:var(--success); background:rgba(34,197,94,.04); }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title">CVs &amp; Cover Letters</h1>
+        <p class="page-header__sub">Build, manage and share your professional documents.</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="filter-tabs mb-6" id="doc-tabs">
+      <button class="filter-tab active" onclick="switchDocTab('cvs', this)">My CVs</button>
+      <button class="filter-tab" onclick="switchDocTab('cover-letters', this)">Cover Letters</button>
+    </div>
+
+    <!-- CVs Tab -->
+    <div id="tab-cvs">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-5);">
+        <div style="font-size:13px;color:var(--text-muted);" id="cv-count"></div>
+        <div style="display:flex;gap:var(--space-2);">
+          <button class="btn btn-secondary" onclick="openUploadModal('cv')">
+            <i data-lucide="upload" style="width:14px;height:14px;"></i> Upload CV
+          </button>
+          <button class="btn btn-primary" onclick="openBuilderModal()">
+            <i data-lucide="wand-2" style="width:14px;height:14px;"></i> Build with AI
+          </button>
+        </div>
+      </div>
+      <div id="cv-list"></div>
+    </div>
+
+    <!-- Cover Letters Tab -->
+    <div id="tab-cover-letters" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-5);">
+        <div style="font-size:13px;color:var(--text-muted);" id="cl-count"></div>
+        <div style="display:flex;gap:var(--space-2);">
+          <button class="btn btn-secondary" onclick="openUploadModal('cl')">
+            <i data-lucide="upload" style="width:14px;height:14px;"></i> Upload Letter
+          </button>
+          <button class="btn btn-primary" onclick="openCLModal()">
+            <i data-lucide="wand-2" style="width:14px;height:14px;"></i> Generate with AI
+          </button>
+        </div>
+      </div>
+      <div id="cl-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Hidden file input for real file picking -->
+<input type="file" id="cv-file-input" accept=".pdf,.docx,.doc" style="display:none;" onchange="handleFileSelected(event)">
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="upload-modal" onclick="if(event.target===this)closeUploadModal()">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="upload-modal-title">Upload Document</h2>
+      <button class="modal-close" onclick="closeUploadModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="upload-drop-zone" id="upload-drop-zone" onclick="document.getElementById('cv-file-input').click()">
+        <i data-lucide="upload-cloud" style="width:40px;height:40px;color:var(--text-muted);margin-bottom:var(--space-3);display:block;margin-left:auto;margin-right:auto;" id="upload-zone-icon"></i>
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px;" id="upload-zone-title">Click to upload</div>
+        <div style="font-size:12px;color:var(--text-muted);" id="upload-zone-sub">PDF, DOCX or DOC — Max 5MB</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Document Name</label>
+        <input type="text" class="form-input" id="upload-name" placeholder="e.g., Senior Consultant CV — March 2026">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags (optional)</label>
+        <input type="text" class="form-input" id="upload-tags" placeholder="e.g., AI, Strategy, Finance">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeUploadModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUpload()">
+        <i data-lucide="upload" style="width:14px;height:14px;"></i> Save Document
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CV Builder Modal -->
+<div class="modal-overlay" id="builder-modal" onclick="if(event.target===this)closeBuilderModal()">
+  <div class="modal" style="max-width:900px;">
+    <div class="modal-header">
+      <h2 class="modal-title">CV Builder</h2>
+      <button class="modal-close" onclick="closeBuilderModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:var(--space-5);">
+        <div style="font-size:13px;font-weight:600;margin-bottom:var(--space-3);">Choose a Template</div>
+        <div class="template-grid" id="template-grid">
+          <div class="tmpl-card selected" data-tmpl="classic" onclick="selectTemplate('classic',this)">
+            <div class="tmpl-preview" style="background:linear-gradient(135deg,#1a1f3a,#0d1a2a);">
+              <div class="tmpl-line" style="height:8px;width:60%;"></div>
+              <div class="tmpl-line" style="height:4px;width:40%;opacity:.6;"></div>
+              <div class="tmpl-line" style="height:3px;width:80%;opacity:.3;margin-top:4px;"></div>
+              <div class="tmpl-line" style="height:3px;width:70%;opacity:.3;"></div>
+            </div>
+            <div style="font-size:13px;font-weight:600;">Classic</div>
+          </div>
+          <div class="tmpl-card" data-tmpl="modern" onclick="selectTemplate('modern',this)">
+            <div class="tmpl-preview" style="background:linear-gradient(135deg,#0a2016,#1a4a2e);">
+              <div style="display:flex;gap:8px;">
+                <div style="width:28px;height:28px;border-radius:50%;background:rgba(34,197,94,.3);flex-shrink:0;"></div>
+                <div style="flex:1;"><div class="tmpl-line" style="height:6px;width:80%;margin-bottom:4px;"></div><div class="tmpl-line" style="height:3px;width:50%;opacity:.5;"></div></div>
+              </div>
+              <div class="tmpl-line" style="height:3px;width:90%;opacity:.3;margin-top:8px;"></div>
+              <div class="tmpl-line" style="height:3px;width:75%;opacity:.3;"></div>
+            </div>
+            <div style="font-size:13px;font-weight:600;">Modern</div>
+          </div>
+          <div class="tmpl-card" data-tmpl="executive" onclick="selectTemplate('executive',this)">
+            <div class="tmpl-preview" style="background:linear-gradient(135deg,#1a1206,#2a1e06);">
+              <div class="tmpl-line" style="height:10px;width:50%;background:rgba(201,168,76,.4);"></div>
+              <div class="tmpl-line" style="height:3px;width:30%;opacity:.4;margin-top:4px;"></div>
+              <div style="border-left:3px solid rgba(201,168,76,.4);padding-left:8px;margin-top:8px;">
+                <div class="tmpl-line" style="height:3px;width:80%;opacity:.3;margin-bottom:4px;"></div>
+                <div class="tmpl-line" style="height:3px;width:65%;opacity:.3;"></div>
+              </div>
+            </div>
+            <div style="font-size:13px;font-weight:600;">Executive</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cv-builder">
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:var(--space-4);">Your Information</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-input" id="cv-name" placeholder="Your Name" oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Professional Title</label>
+              <input type="text" class="form-input" id="cv-title" placeholder="e.g., Senior AI Consultant" oninput="updatePreview()">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contact &amp; Links</label>
+            <input type="text" class="form-input" id="cv-contact" placeholder="email@example.com · +65 9XXX XXXX · linkedin.com/in/yourname" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Professional Summary</label>
+            <textarea class="form-input" id="cv-summary" rows="3" placeholder="2-3 sentence executive summary of your expertise and value proposition." oninput="updatePreview()"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Experience (one role per line: Title | Company | Years | Description)</label>
+            <textarea class="form-input" id="cv-experience" rows="5" placeholder="Senior Consultant | McKinsey & Co | 2018–2022 | Led $500M digital transformation programs for Fortune 50 clients." oninput="updatePreview()"></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);">
+            <div class="form-group">
+              <label class="form-label">Education</label>
+              <textarea class="form-input" id="cv-education" rows="3" placeholder="MBA | Harvard Business School | 2018" oninput="updatePreview()"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Skills (comma-separated)</label>
+              <textarea class="form-input" id="cv-skills" rows="3" placeholder="AI Strategy, Machine Learning, Financial Modeling, Leadership" oninput="updatePreview()"></textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Document Name</label>
+            <input type="text" class="form-input" id="cv-doc-name" placeholder="e.g., AI Consulting CV 2026">
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:var(--space-3);">Live Preview</div>
+          <div class="cv-preview-panel" id="cv-preview">
+            <div class="cv-preview__name" id="prev-name">Your Name</div>
+            <div class="cv-preview__title" id="prev-title">Professional Title</div>
+            <div class="cv-preview__contact" id="prev-contact">email@example.com</div>
+            <div class="cv-preview__section">
+              <h3>Summary</h3>
+              <div style="font-size:12px;color:#444;line-height:1.6;" id="prev-summary">Your professional summary will appear here.</div>
+            </div>
+            <div class="cv-preview__section" id="prev-exp-section">
+              <h3>Experience</h3>
+              <div id="prev-exp" style="font-size:12px;color:#777;">Add experience above</div>
+            </div>
+            <div class="cv-preview__section" id="prev-edu-section">
+              <h3>Education</h3>
+              <div id="prev-edu" style="font-size:12px;color:#777;">Add education above</div>
+            </div>
+            <div class="cv-preview__section" id="prev-skills-section">
+              <h3>Skills</h3>
+              <div id="prev-skills" style="font-size:12px;color:#444;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeBuilderModal()">Cancel</button>
+      <button class="btn btn-secondary" onclick="openCVPreviewModal()">
+        <i data-lucide="download" style="width:14px;height:14px;"></i> Export PDF
+      </button>
+      <button class="btn btn-primary" onclick="saveBuiltCV()">
+        <i data-lucide="save" style="width:14px;height:14px;"></i> Save CV
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Cover Letter Modal -->
+<div class="modal-overlay" id="cl-modal" onclick="if(event.target===this)closeCLModal()">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h2 class="modal-title">Generate Cover Letter</h2>
+      <button class="modal-close" onclick="closeCLModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="background:rgba(61,127,255,.07);border:1px solid rgba(61,127,255,.2);border-radius:var(--radius-md);padding:var(--space-4);margin-bottom:var(--space-4);display:flex;gap:var(--space-3);font-size:13px;color:var(--text-secondary);">
+        <i data-lucide="sparkles" style="width:16px;height:16px;color:var(--cta);flex-shrink:0;margin-top:1px;"></i>
+        <span>AI will generate a tailored cover letter based on the job details you provide.</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Job Title &amp; Company</label>
+        <input type="text" class="form-input" id="cl-job" placeholder="e.g., Senior AI Strategist at TechCorp">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Key Requirements (from job description)</label>
+        <textarea class="form-input" id="cl-requirements" rows="3" placeholder="Paste 2-3 key requirements or skills the role requires…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tone</label>
+        <select class="form-select" id="cl-tone">
+          <option value="professional">Professional &amp; Formal</option>
+          <option value="confident">Confident &amp; Direct</option>
+          <option value="warm">Warm &amp; Personable</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Document Name</label>
+        <input type="text" class="form-input" id="cl-doc-name" placeholder="e.g., Cover Letter — TechCorp AI Role">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeCLModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="generateCL()">
+        <i data-lucide="sparkles" style="width:14px;height:14px;"></i> Generate Letter
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CV Export / Preview Modal (from builder) -->
+<div class="modal-overlay" id="cv-preview-modal" onclick="if(event.target===this)closeCVPreviewModal()">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h2 class="modal-title">CV Preview</h2>
+      <button class="modal-close" onclick="closeCVPreviewModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="modal-body" style="padding-top:var(--space-2);">
+      <div class="doc-preview-paper" id="cv-preview-modal-content"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeCVPreviewModal()">Close</button>
+      <button class="btn btn-primary" onclick="showToast('Downloading PDF…','info');closeCVPreviewModal();">
+        <i data-lucide="download" style="width:14px;height:14px;"></i> Download PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Document Preview Modal -->
+<div class="modal-overlay" id="doc-preview-modal" onclick="if(event.target===this)closeDocPreviewModal()">
+  <div class="modal" style="max-width:680px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="doc-preview-modal-title">Document Preview</h2>
+      <button class="modal-close" onclick="closeDocPreviewModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="modal-body" style="padding-top:var(--space-2);">
+      <div class="doc-preview-paper" id="doc-preview-content"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeDocPreviewModal()">Close</button>
+      <button class="btn btn-primary" onclick="shareDocFromPreview()">
+        <i data-lucide="share-2" style="width:14px;height:14px;"></i> Share Link
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+var uploadingType = 'cv';
+var selectedTemplate = 'classic';
+var cvDocs = [];
+var clDocs = [];
+var pendingUploadFile = null;
+var previewingDocId = null;
+
+var MOCK_CVS = [
+  { id:'cv1', name:'Senior AI Consultant CV', type:'cv', tags:['AI','Strategy','Enterprise'], size:'245 KB', updatedAt:'2026-03-10', template:'classic' },
+  { id:'cv2', name:'Financial Advisory CV — HK Market', type:'cv', tags:['Finance','Advisory','APAC'], size:'312 KB', updatedAt:'2026-02-28', template:'executive' },
+];
+var MOCK_CLS = [
+  { id:'cl1', name:'Cover Letter — FinTech CFO Role', type:'cl', tags:['Finance','CFO'], size:'98 KB', updatedAt:'2026-03-05' },
+];
+
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  var user = getCurrentUser();
+  var [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+  ]);
+  document.getElementById('navbar-placeholder').innerHTML = nb;
+  document.getElementById('sidebar-placeholder').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (window.initExpertSidebar) initExpertSidebar();
+
+  try {
+    var docs = await dbGetAll('documents').catch(function(){ return []; });
+    cvDocs = docs.filter(function(d){ return d.type === 'cv'; });
+    clDocs = docs.filter(function(d){ return d.type === 'cl'; });
+  } catch(e) {}
+
+  if (!cvDocs.length) cvDocs = MOCK_CVS.slice();
+  if (!clDocs.length) clDocs = MOCK_CLS.slice();
+
+  // Pre-fill builder from profile
+  try {
+    var expert = await dbGet('experts', user.id).catch(function(){ return null; });
+    if (expert) {
+      var nameEl = document.getElementById('cv-name');
+      var titleEl = document.getElementById('cv-title');
+      var summEl  = document.getElementById('cv-summary');
+      var skillEl = document.getElementById('cv-skills');
+      if (nameEl && expert.displayName) nameEl.value = expert.displayName;
+      if (titleEl && expert.title) titleEl.value = expert.title;
+      if (summEl  && expert.bio) summEl.value = expert.bio;
+      if (skillEl && expert.skills) skillEl.value = (expert.skills||[]).join(', ');
+    }
+  } catch(e) {}
+
+  renderDocs();
+  if (window.lucide) lucide.createIcons();
+};
+
+function switchDocTab(tab, btn) {
+  document.querySelectorAll('.filter-tab').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  document.getElementById('tab-cvs').style.display = tab === 'cvs' ? '' : 'none';
+  document.getElementById('tab-cover-letters').style.display = tab === 'cover-letters' ? '' : 'none';
+}
+
+function renderDocs() {
+  renderCVList();
+  renderCLList();
+}
+
+function renderCVList() {
+  var listEl = document.getElementById('cv-list');
+  var countEl = document.getElementById('cv-count');
+  if (countEl) countEl.textContent = cvDocs.length + ' CV' + (cvDocs.length!==1?'s':'');
+  if (!listEl) return;
+  if (!cvDocs.length) {
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-state__icon"><i data-lucide="file-text" style="width:48px;height:48px;"></i></div><div class="empty-state__title">No CVs yet</div><div class="empty-state__sub">Upload an existing CV or build one with AI.</div></div>';
+    if (window.lucide) lucide.createIcons({ nodes: [listEl] });
+    return;
+  }
+  listEl.innerHTML = cvDocs.map(function(doc) {
+    return '<div class="doc-card">' +
+      '<div class="doc-icon doc-icon--cv">CV</div>' +
+      '<div class="doc-body">' +
+        '<div class="doc-name">' + esc(doc.name) + '</div>' +
+        '<div class="doc-meta">' + (doc.size||'') + (doc.updatedAt ? ' · Updated ' + doc.updatedAt : '') + (doc.template ? ' · ' + doc.template.charAt(0).toUpperCase()+doc.template.slice(1) + ' template' : '') + '</div>' +
+        '<div class="doc-tags">' + (doc.tags||[]).map(function(t){ return '<span class="doc-tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+      '</div>' +
+      '<div class="doc-actions">' +
+        '<button class="btn btn-secondary btn-sm" onclick="previewDoc(\'' + doc.id + '\')"><i data-lucide="eye" style="width:13px;height:13px;"></i> Preview</button>' +
+        '<button class="btn btn-secondary btn-sm" onclick="shareDoc(\'' + doc.id + '\')"><i data-lucide="share-2" style="width:13px;height:13px;"></i> Share</button>' +
+        '<button class="btn btn-ghost btn-sm" onclick="deleteDoc(\'' + doc.id + '\',\'cv\')"><i data-lucide="trash-2" style="width:13px;height:13px;color:var(--danger);"></i></button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [listEl] });
+}
+
+function renderCLList() {
+  var listEl = document.getElementById('cl-list');
+  var countEl = document.getElementById('cl-count');
+  if (countEl) countEl.textContent = clDocs.length + ' letter' + (clDocs.length!==1?'s':'');
+  if (!listEl) return;
+  if (!clDocs.length) {
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-state__icon"><i data-lucide="mail" style="width:48px;height:48px;"></i></div><div class="empty-state__title">No cover letters yet</div><div class="empty-state__sub">Generate a tailored cover letter with AI assistance.</div></div>';
+    if (window.lucide) lucide.createIcons({ nodes: [listEl] });
+    return;
+  }
+  listEl.innerHTML = clDocs.map(function(doc) {
+    return '<div class="doc-card">' +
+      '<div class="doc-icon doc-icon--cl">CL</div>' +
+      '<div class="doc-body">' +
+        '<div class="doc-name">' + esc(doc.name) + '</div>' +
+        '<div class="doc-meta">' + (doc.size||'') + (doc.updatedAt ? ' · Updated ' + doc.updatedAt : '') + '</div>' +
+        '<div class="doc-tags">' + (doc.tags||[]).map(function(t){ return '<span class="doc-tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+      '</div>' +
+      '<div class="doc-actions">' +
+        '<button class="btn btn-secondary btn-sm" onclick="previewDoc(\'' + doc.id + '\')"><i data-lucide="eye" style="width:13px;height:13px;"></i> Preview</button>' +
+        '<button class="btn btn-secondary btn-sm" onclick="shareDoc(\'' + doc.id + '\')"><i data-lucide="share-2" style="width:13px;height:13px;"></i> Share</button>' +
+        '<button class="btn btn-ghost btn-sm" onclick="deleteDoc(\'' + doc.id + '\',\'cl\')"><i data-lucide="trash-2" style="width:13px;height:13px;color:var(--danger);"></i></button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [listEl] });
+}
+
+function openUploadModal(type) {
+  uploadingType = type;
+  pendingUploadFile = null;
+  var titleEl = document.getElementById('upload-modal-title');
+  if (titleEl) titleEl.textContent = type === 'cv' ? 'Upload CV' : 'Upload Cover Letter';
+  // Reset drop zone
+  var dz = document.getElementById('upload-drop-zone');
+  var dzTitle = document.getElementById('upload-zone-title');
+  var dzSub = document.getElementById('upload-zone-sub');
+  if (dz) dz.classList.remove('has-file');
+  if (dzTitle) dzTitle.textContent = 'Click to upload';
+  if (dzSub) dzSub.textContent = 'PDF, DOCX or DOC — Max 5MB';
+  document.getElementById('upload-name').value = '';
+  document.getElementById('upload-tags').value = '';
+  // Reset the file input so same file can be re-picked
+  document.getElementById('cv-file-input').value = '';
+  var modal = document.getElementById('upload-modal');
+  if (modal) modal.classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+function closeUploadModal() {
+  var modal = document.getElementById('upload-modal');
+  if (modal) modal.classList.remove('open');
+  pendingUploadFile = null;
+}
+
+function handleFileSelected(event) {
+  var file = event.target.files && event.target.files[0];
+  if (!file) return;
+  // Validate size (5 MB)
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('File is too large. Maximum size is 5MB.', 'error');
+    return;
+  }
+  pendingUploadFile = file;
+  // Update drop zone UI
+  var dz = document.getElementById('upload-drop-zone');
+  var dzTitle = document.getElementById('upload-zone-title');
+  var dzSub = document.getElementById('upload-zone-sub');
+  if (dz) dz.classList.add('has-file');
+  if (dzTitle) dzTitle.textContent = file.name;
+  var sizeKB = Math.round(file.size / 1024);
+  if (dzSub) dzSub.textContent = (sizeKB > 1024 ? (sizeKB/1024).toFixed(1) + ' MB' : sizeKB + ' KB') + ' · ' + file.type;
+  // Auto-fill name if empty
+  var nameEl = document.getElementById('upload-name');
+  if (nameEl && !nameEl.value.trim()) {
+    nameEl.value = file.name.replace(/\.[^.]+$/, '');
+  }
+}
+
+async function saveUpload() {
+  var name = (document.getElementById('upload-name')?.value||'').trim();
+  var tagsRaw = (document.getElementById('upload-tags')?.value||'').trim();
+  if (!name) return showToast('Please enter a document name.', 'error');
+
+  var sizeStr;
+  if (pendingUploadFile) {
+    var sizeKB = Math.round(pendingUploadFile.size / 1024);
+    sizeStr = sizeKB > 1024 ? (sizeKB/1024).toFixed(1) + ' MB' : sizeKB + ' KB';
+  } else {
+    sizeStr = Math.floor(Math.random()*300+80) + ' KB';
+  }
+
+  var doc = {
+    id: uid ? uid() : ('doc' + Date.now()),
+    userId: getCurrentUser ? getCurrentUser().id : 'u1',
+    name: name,
+    type: uploadingType,
+    tags: tagsRaw ? tagsRaw.split(',').map(function(s){return s.trim();}).filter(Boolean) : [],
+    size: sizeStr,
+    fileName: pendingUploadFile ? pendingUploadFile.name : null,
+    mimeType: pendingUploadFile ? pendingUploadFile.type : null,
+    uploadedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString().split('T')[0],
+  };
+
+  // Save to IndexedDB via dbAdd (as required)
+  try {
+    await dbAdd('documents', doc);
+  } catch(e) {
+    // fallback to dbPut if dbAdd throws duplicate key
+    try { await dbPut('documents', doc); } catch(e2) {}
+  }
+
+  if (uploadingType === 'cv') cvDocs.push(doc);
+  else clDocs.push(doc);
+  closeUploadModal();
+  pendingUploadFile = null;
+  renderDocs();
+  showToast('Document saved!', 'success');
+}
+
+function openBuilderModal() {
+  var modal = document.getElementById('builder-modal');
+  if (modal) { modal.classList.add('open'); updatePreview(); }
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+function closeBuilderModal() {
+  var modal = document.getElementById('builder-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function selectTemplate(name, el) {
+  selectedTemplate = name;
+  document.querySelectorAll('.tmpl-card').forEach(function(c){ c.classList.remove('selected'); });
+  if (el) el.classList.add('selected');
+}
+
+function updatePreview() {
+  var name    = document.getElementById('cv-name')?.value || 'Your Name';
+  var title   = document.getElementById('cv-title')?.value || 'Professional Title';
+  var contact = document.getElementById('cv-contact')?.value || 'email@example.com';
+  var summary = document.getElementById('cv-summary')?.value || 'Your professional summary will appear here.';
+  var expRaw  = document.getElementById('cv-experience')?.value || '';
+  var eduRaw  = document.getElementById('cv-education')?.value || '';
+  var skills  = document.getElementById('cv-skills')?.value || '';
+
+  document.getElementById('prev-name').textContent    = name;
+  document.getElementById('prev-title').textContent   = title;
+  document.getElementById('prev-contact').textContent = contact;
+  document.getElementById('prev-summary').textContent = summary;
+
+  var expEl = document.getElementById('prev-exp');
+  if (expEl) {
+    var lines = expRaw.split('\n').filter(function(l){ return l.trim(); });
+    if (lines.length) {
+      expEl.innerHTML = lines.map(function(l) {
+        var parts = l.split('|').map(function(p){ return p.trim(); });
+        return '<div class="cv-preview__item"><div class="cv-preview__item-title">' + esc(parts[0]||'') + '</div>' +
+          (parts[1]||parts[2] ? '<div class="cv-preview__item-sub">' + esc((parts[1]||'') + (parts[2]?' · '+parts[2]:'')) + '</div>' : '') +
+          (parts[3] ? '<div class="cv-preview__item-desc">' + esc(parts[3]) + '</div>' : '') +
+        '</div>';
+      }).join('');
+    } else expEl.innerHTML = '<div style="font-size:12px;color:#aaa;">Add experience above</div>';
+  }
+
+  var eduEl = document.getElementById('prev-edu');
+  if (eduEl) {
+    var eduLines = eduRaw.split('\n').filter(function(l){ return l.trim(); });
+    if (eduLines.length) {
+      eduEl.innerHTML = eduLines.map(function(l) {
+        var parts = l.split('|').map(function(p){ return p.trim(); });
+        return '<div class="cv-preview__item"><div class="cv-preview__item-title">' + esc(parts[0]||'') + '</div>' +
+          (parts[1] ? '<div class="cv-preview__item-sub">' + esc(parts[1] + (parts[2]?' · '+parts[2]:'')) + '</div>' : '') +
+        '</div>';
+      }).join('');
+    } else eduEl.innerHTML = '<div style="font-size:12px;color:#aaa;">Add education above</div>';
+  }
+
+  var skillsEl = document.getElementById('prev-skills');
+  if (skillsEl) skillsEl.textContent = skills || 'Skills will appear here';
+}
+
+async function saveBuiltCV() {
+  var docName = (document.getElementById('cv-doc-name')?.value||'').trim() || 'My CV';
+  var doc = {
+    id: uid ? uid() : ('doc' + Date.now()),
+    name: docName,
+    type: 'cv',
+    tags: ['Built with AI'],
+    template: selectedTemplate,
+    size: Math.floor(Math.random()*200+120) + ' KB',
+    updatedAt: new Date().toISOString().split('T')[0],
+    // Capture builder fields so preview works
+    _builderName:    document.getElementById('cv-name')?.value || '',
+    _builderTitle:   document.getElementById('cv-title')?.value || '',
+    _builderContact: document.getElementById('cv-contact')?.value || '',
+    _builderSummary: document.getElementById('cv-summary')?.value || '',
+    _builderSkills:  document.getElementById('cv-skills')?.value || '',
+  };
+  try { await dbPut('documents', doc); } catch(e) {}
+  cvDocs.unshift(doc);
+  closeBuilderModal();
+  renderDocs();
+  showToast('CV saved successfully!', 'success');
+}
+
+function openCLModal() {
+  var modal = document.getElementById('cl-modal');
+  if (modal) { modal.classList.add('open'); }
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+function closeCLModal() {
+  var modal = document.getElementById('cl-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+async function generateCL() {
+  var job  = (document.getElementById('cl-job')?.value||'').trim();
+  var reqs = (document.getElementById('cl-requirements')?.value||'').trim();
+  var name = (document.getElementById('cl-doc-name')?.value||'').trim() || ('Cover Letter — ' + (job||'New Role'));
+  if (!job) return showToast('Please enter the job title and company.', 'error');
+
+  showToast('Generating cover letter…', 'info');
+
+  setTimeout(async function() {
+    var doc = {
+      id: uid ? uid() : ('doc' + Date.now()),
+      name: name,
+      type: 'cl',
+      tags: job.split(' ').slice(0,3),
+      size: Math.floor(Math.random()*80+60) + ' KB',
+      updatedAt: new Date().toISOString().split('T')[0],
+      _clJob: job,
+      _clReqs: reqs,
+    };
+    try { await dbPut('documents', doc); } catch(e) {}
+    clDocs.unshift(doc);
+    closeCLModal();
+    switchDocTab('cover-letters', document.querySelectorAll('.filter-tab')[1]);
+    renderDocs();
+    showToast('Cover letter generated and saved!', 'success');
+  }, 1200);
+}
+
+// ── Document Preview ──────────────────────────────────────────
+function previewDoc(id) {
+  // Find doc in both lists
+  var doc = null;
+  for (var i = 0; i < cvDocs.length; i++) { if (cvDocs[i].id === id) { doc = cvDocs[i]; break; } }
+  if (!doc) for (var j = 0; j < clDocs.length; j++) { if (clDocs[j].id === id) { doc = clDocs[j]; break; } }
+
+  previewingDocId = id;
+
+  var modal = document.getElementById('doc-preview-modal');
+  var modalTitle = document.getElementById('doc-preview-modal-title');
+  var content = document.getElementById('doc-preview-content');
+
+  if (modalTitle) modalTitle.textContent = doc ? esc(doc.name) : 'Document Preview';
+
+  // Get user info for preview
+  var user = getCurrentUser ? getCurrentUser() : {};
+  var userName = (doc && doc._builderName) || (user && user.name) || 'Alex Chen';
+  var userTitle = (doc && doc._builderTitle) || (user && user.title) || 'Senior AI & Strategy Consultant';
+  var userContact = (doc && doc._builderContact) || (user && user.email) || 'alex.chen@example.com  ·  linkedin.com/in/alexchen';
+  var userSummary = (doc && doc._builderSummary) ||
+    'Accomplished consultant with 10+ years driving digital transformation and AI-powered strategy across Fortune 500 enterprises. Proven track record in financial modelling, enterprise architecture, and cross-functional leadership across APAC and EMEA markets.';
+  var userSkills = (doc && doc._builderSkills)
+    ? doc._builderSkills.split(',').map(function(s){ return s.trim(); }).filter(Boolean)
+    : ['AI Strategy', 'Machine Learning', 'Financial Modelling', 'Digital Transformation', 'Stakeholder Management', 'Agile Delivery'];
+
+  var isCV = !doc || doc.type === 'cv';
+
+  if (isCV) {
+    content.innerHTML =
+      '<div class="dp-name">' + esc(userName) + '</div>' +
+      '<div class="dp-title">' + esc(userTitle) + '</div>' +
+      '<div class="dp-contact">' + esc(userContact) + '</div>' +
+
+      '<div class="dp-section">' +
+        '<h4>Professional Summary</h4>' +
+        '<p style="font-size:13px;color:#444;margin:0;">' + esc(userSummary) + '</p>' +
+      '</div>' +
+
+      '<div class="dp-section">' +
+        '<h4>Experience</h4>' +
+        '<div style="margin-bottom:10px;"><div style="font-size:13px;font-weight:700;">Senior AI Strategy Consultant</div>' +
+        '<div style="font-size:12px;color:#555;margin-bottom:3px;">Deloitte Digital &nbsp;·&nbsp; 2021 – Present</div>' +
+        '<div style="font-size:12px;color:#444;">Led cross-functional AI transformation programs for 8 enterprise clients, delivering $120M in efficiency gains. Designed ML pipelines and AI governance frameworks across regulated industries.</div></div>' +
+        '<div><div style="font-size:13px;font-weight:700;">Management Consultant</div>' +
+        '<div style="font-size:12px;color:#555;margin-bottom:3px;">McKinsey &amp; Company &nbsp;·&nbsp; 2018 – 2021</div>' +
+        '<div style="font-size:12px;color:#444;">Delivered strategic roadmaps for digital banking clients in Singapore, HK, and Australia. Spearheaded product strategy for a $500M fintech platform.</div></div>' +
+      '</div>' +
+
+      '<div class="dp-section">' +
+        '<h4>Education</h4>' +
+        '<div style="font-size:13px;font-weight:700;">MBA — Strategy &amp; Technology</div>' +
+        '<div style="font-size:12px;color:#555;">INSEAD &nbsp;·&nbsp; 2018</div>' +
+      '</div>' +
+
+      '<div class="dp-section">' +
+        '<h4>Skills</h4>' +
+        '<div class="dp-skill-row">' +
+          userSkills.map(function(s){ return '<span class="dp-skill">' + esc(s) + '</span>'; }).join('') +
+        '</div>' +
+      '</div>';
+  } else {
+    // Cover letter preview
+    var jobRef = (doc && doc._clJob) || 'the advertised position';
+    content.innerHTML =
+      '<div class="dp-name" style="font-size:16px;">' + esc(doc ? doc.name : 'Cover Letter') + '</div>' +
+      '<div class="dp-contact" style="margin-bottom:24px;">' + esc(userContact) + '&nbsp;·&nbsp;' + new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) + '</div>' +
+      '<p style="font-size:13px;color:#444;margin-bottom:12px;">Dear Hiring Manager,</p>' +
+      '<p style="font-size:13px;color:#444;margin-bottom:12px;">I am writing to express my strong interest in ' + esc(jobRef) + '. With over a decade of experience in AI strategy, digital transformation, and management consulting, I am confident in my ability to deliver immediate value to your organisation.</p>' +
+      '<p style="font-size:13px;color:#444;margin-bottom:12px;">Throughout my career at Deloitte Digital and McKinsey & Company, I have led complex, multi-million dollar engagements across APAC and EMEA — consistently delivering measurable outcomes for enterprise clients operating in financial services, technology, and healthcare sectors.</p>' +
+      '<p style="font-size:13px;color:#444;margin-bottom:12px;">I am particularly drawn to this opportunity because of its focus on [key requirement]. My experience designing AI governance frameworks and ML pipelines positions me well to contribute from day one.</p>' +
+      '<p style="font-size:13px;color:#444;margin-bottom:20px;">I would welcome the opportunity to discuss how my background aligns with your needs. Thank you for your consideration.</p>' +
+      '<p style="font-size:13px;color:#444;margin-bottom:4px;">Sincerely,</p>' +
+      '<p style="font-size:13px;font-weight:700;color:#1a1a1a;">' + esc(userName) + '</p>';
+  }
+
+  if (modal) modal.classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+
+function closeDocPreviewModal() {
+  var modal = document.getElementById('doc-preview-modal');
+  if (modal) modal.classList.remove('open');
+  previewingDocId = null;
+}
+
+function shareDocFromPreview() {
+  if (previewingDocId) shareDoc(previewingDocId);
+}
+
+function shareDoc(id) {
+  navigator.clipboard?.writeText(window.location.origin + '/docs/' + id)
+    .then(function(){ showToast('Share link copied!', 'success'); })
+    .catch(function(){ showToast('Share link copied!', 'success'); });
+}
+
+async function deleteDoc(id, type) {
+  if (!confirm('Delete this document?')) return;
+  try { await dbDelete('documents', id); } catch(e) {}
+  if (type === 'cv') cvDocs = cvDocs.filter(function(d){ return d.id !== id; });
+  else clDocs = clDocs.filter(function(d){ return d.id !== id; });
+  renderDocs();
+  showToast('Document deleted.', 'success');
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── CV Preview Modal (Export PDF preview from builder) ────────
+function openCVPreviewModal() {
+  var user = getCurrentUser ? getCurrentUser() : {};
+
+  // Read builder fields if open, or fall back to loaded expert profile values
+  var name    = (document.getElementById('cv-name')?.value    || '').trim() || (user && user.name) || 'Your Name';
+  var title   = (document.getElementById('cv-title')?.value   || '').trim() || 'Professional Title';
+  var contact = (document.getElementById('cv-contact')?.value || '').trim() || ((user && user.email) || 'email@example.com');
+  var summary = (document.getElementById('cv-summary')?.value || '').trim() ||
+    'Accomplished professional with extensive experience driving results across multiple industries.';
+  var expRaw  = (document.getElementById('cv-experience')?.value || '').trim();
+  var eduRaw  = (document.getElementById('cv-education')?.value  || '').trim();
+  var skillsRaw = (document.getElementById('cv-skills')?.value  || '').trim();
+  var skills  = skillsRaw
+    ? skillsRaw.split(',').map(function(s){ return s.trim(); }).filter(Boolean)
+    : ['AI Strategy', 'Digital Transformation', 'Stakeholder Management', 'Financial Modelling'];
+
+  // Build experience HTML
+  var expHtml = '';
+  if (expRaw) {
+    var expLines = expRaw.split('\n').filter(function(l){ return l.trim(); });
+    expHtml = expLines.map(function(l) {
+      var parts = l.split('|').map(function(p){ return p.trim(); });
+      return '<div style="margin-bottom:10px;">' +
+        '<div style="font-size:13px;font-weight:700;">' + esc(parts[0]||'') + '</div>' +
+        (parts[1]||parts[2] ? '<div style="font-size:12px;color:#555;margin-bottom:3px;">' + esc((parts[1]||'') + (parts[2] ? ' · ' + parts[2] : '')) + '</div>' : '') +
+        (parts[3] ? '<div style="font-size:12px;color:#444;line-height:1.6;">' + esc(parts[3]) + '</div>' : '') +
+      '</div>';
+    }).join('');
+  } else {
+    expHtml = '<div style="font-size:12px;color:#777;">No experience added</div>';
+  }
+
+  // Build education HTML
+  var eduHtml = '';
+  if (eduRaw) {
+    var eduLines = eduRaw.split('\n').filter(function(l){ return l.trim(); });
+    eduHtml = eduLines.map(function(l) {
+      var parts = l.split('|').map(function(p){ return p.trim(); });
+      return '<div style="margin-bottom:8px;">' +
+        '<div style="font-size:13px;font-weight:700;">' + esc(parts[0]||'') + '</div>' +
+        (parts[1] ? '<div style="font-size:12px;color:#555;">' + esc(parts[1] + (parts[2] ? ' · ' + parts[2] : '')) + '</div>' : '') +
+      '</div>';
+    }).join('');
+  } else {
+    eduHtml = '<div style="font-size:12px;color:#777;">No education added</div>';
+  }
+
+  var content = document.getElementById('cv-preview-modal-content');
+  if (content) {
+    content.innerHTML =
+      '<div class="dp-name">' + esc(name) + '</div>' +
+      '<div class="dp-title">' + esc(title) + '</div>' +
+      '<div class="dp-contact">' + esc(contact) + '</div>' +
+
+      '<div class="dp-section">' +
+        '<h4>Professional Summary</h4>' +
+        '<p style="font-size:13px;color:#444;margin:0;line-height:1.7;">' + esc(summary) + '</p>' +
+      '</div>' +
+
+      '<div class="dp-section">' +
+        '<h4>Experience</h4>' +
+        expHtml +
+      '</div>' +
+
+      '<div class="dp-section">' +
+        '<h4>Education</h4>' +
+        eduHtml +
+      '</div>' +
+
+      '<div class="dp-section">' +
+        '<h4>Skills</h4>' +
+        '<div class="dp-skill-row">' +
+          skills.map(function(s){ return '<span class="dp-skill">' + esc(s) + '</span>'; }).join('') +
+        '</div>' +
+      '</div>';
+  }
+
+  var modal = document.getElementById('cv-preview-modal');
+  if (modal) {
+    modal.classList.add('open');
+    if (window.lucide) lucide.createIcons({ nodes: [modal] });
+  }
+}
+
+function closeCVPreviewModal() {
+  var modal = document.getElementById('cv-preview-modal');
+  if (modal) modal.classList.remove('open');
+}
+</script>
+</body>
+</html>

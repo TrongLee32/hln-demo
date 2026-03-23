@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Notifications</title></head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-area">
+    <div id="navbar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-h1">Notifications</h1>
+          <p class="text-body text-muted">Stay updated on your activity</p>
+        </div>
+        <button class="btn btn-ghost" id="mark-all-btn" onclick="markAllRead()" style="display:none;">Mark all as read</button>
+      </div>
+
+      <div class="filter-tabs" id="notif-tabs" style="margin-bottom:1.5rem;">
+        <button class="filter-tab active" data-tab="all">All</button>
+        <button class="filter-tab" data-tab="unread">Unread <span id="unread-badge" class="badge" style="margin-left:4px;background:var(--accent-blue);color:white;display:none;"></span></button>
+        <button class="filter-tab" data-tab="application">Applications</button>
+        <button class="filter-tab" data-tab="message">Messages</button>
+        <button class="filter-tab" data-tab="system">System</button>
+      </div>
+
+      <div id="notif-list" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+const TYPE_CONFIG = {
+  application: { icon:'briefcase',     color:'var(--accent-blue)', label:'Application' },
+  message:     { icon:'message-circle', color:'var(--accent-blue)', label:'Message' },
+  contract:    { icon:'file-check',     color:'var(--success)',     label:'Contract' },
+  payment:     { icon:'dollar-sign',    color:'var(--success)',     label:'Payment' },
+  match:       { icon:'sparkles',       color:'var(--gold)',        label:'Match' },
+  system:      { icon:'info',           color:'var(--text-muted)',  label:'System' },
+  booking:     { icon:'calendar',       color:'var(--warning)',     label:'Booking' },
+};
+
+const MOCK_NOTIFS = [
+  { id:'n1', type:'match',       title:'New AI match found',            body:'Your profile matches 94% with "Senior AI Consultant" at Acme Fintech.',            time: new Date(Date.now()-1800000).toISOString(),    isRead:false, link:'#/expert/jobs-browse' },
+  { id:'n2', type:'application', title:'Application shortlisted',       body:'Aria Patel shortlisted your proposal for the AI Strategy project.',               time: new Date(Date.now()-3600000).toISOString(),    isRead:false, link:'#/expert/proposals' },
+  { id:'n3', type:'message',     title:'New message from Aria Patel',   body:'Looking forward to our kickoff call tomorrow!',                                   time: new Date(Date.now()-7200000).toISOString(),    isRead:false, link:'#/shared/messages' },
+  { id:'n4', type:'contract',    title:'Contract signed',               body:'The contract for ML Pipeline Project has been signed by both parties.',           time: new Date(Date.now()-86400000).toISOString(),   isRead:true,  link:'#/expert/workspace' },
+  { id:'n5', type:'payment',     title:'Payment received',              body:'$2,400 has been released to your wallet from Acme Fintech.',                      time: new Date(Date.now()-86400000*2).toISOString(), isRead:true,  link:'#/expert/earnings' },
+  { id:'n6', type:'application', title:'New applicant on your job',     body:'Alex Chen applied to your AI Strategy Consulting job posting.',                  time: new Date(Date.now()-86400000*2).toISOString(), isRead:true,  link:'#/client/jobs' },
+  { id:'n7', type:'system',      title:'Profile completeness updated',  body:'Your profile is now 92% complete. Add a portfolio piece to reach 100%.',         time: new Date(Date.now()-86400000*4).toISOString(), isRead:true,  link:null },
+  { id:'n8', type:'booking',     title:'Booking confirmed',             body:'Aria Patel confirmed the 1-hour AI Strategy Consultation for tomorrow at 2pm.',  time: new Date(Date.now()-86400000*5).toISOString(), isRead:true,  link:'#/expert/bookings' },
+];
+
+let notifications = [...MOCK_NOTIFS];
+let activeTab = 'all';
+
+function groupByDate(notifs) {
+  const now = Date.now();
+  const groups = { Today:[], Yesterday:[], 'This Week':[], Earlier:[] };
+  notifs.forEach(n => {
+    const diff = now - new Date(n.time).getTime();
+    if (diff < 86400000) groups['Today'].push(n);
+    else if (diff < 172800000) groups['Yesterday'].push(n);
+    else if (diff < 604800000) groups['This Week'].push(n);
+    else groups['Earlier'].push(n);
+  });
+  return groups;
+}
+
+const ACTION_LABELS = { application:'View Application', message:'Reply', contract:'View Contract', payment:'View Wallet', match:'View Job', booking:'View Booking' };
+
+function notifItem(n) {
+  const cfg = TYPE_CONFIG[n.type] || TYPE_CONFIG.system;
+  const actionLabel = ACTION_LABELS[n.type];
+  return `<div class="card" style="padding:1rem 1.25rem;display:flex;gap:1rem;align-items:flex-start;background:${n.isRead ? 'var(--bg-card)' : 'var(--bg-secondary)'};border-left:3px solid ${n.isRead ? 'transparent' : cfg.color};cursor:pointer;transition:opacity 0.2s;" onclick="markRead('${n.id}','${n.link||''}')">
+    <div style="width:40px;height:40px;border-radius:50%;background:${cfg.color}22;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <i data-lucide="${cfg.icon}" style="width:18px;height:18px;color:${cfg.color};"></i>
+    </div>
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
+        <strong style="font-size:0.9rem;">${n.title}</strong>
+        <span class="badge" style="background:${cfg.color}22;color:${cfg.color};font-size:0.65rem;">${cfg.label}</span>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.35rem;">${n.body}</p>
+      <span style="font-size:0.75rem;color:var(--text-muted);">${timeAgo(n.time)}</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;flex-shrink:0;">
+      ${!n.isRead ? '<div style="width:8px;height:8px;border-radius:50%;background:var(--accent-blue);margin-top:4px;"></div>' : ''}
+      ${actionLabel && n.link ? `<button class="btn btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.73rem;" onclick="event.stopPropagation();if(window.navigate)navigate('${n.link}');">${actionLabel}</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderNotifs() {
+  const filtered = notifications.filter(n => {
+    if (activeTab === 'all') return true;
+    if (activeTab === 'unread') return !n.isRead;
+    return n.type === activeTab;
+  });
+
+  const unreadCount = notifications.filter(n => !n.isRead).length;
+  const badge = document.getElementById('unread-badge');
+  badge.textContent = unreadCount;
+  badge.style.display = unreadCount ? 'inline' : 'none';
+  document.getElementById('mark-all-btn').style.display = unreadCount ? 'inline-flex' : 'none';
+
+  if (!filtered.length) {
+    document.getElementById('notif-list').innerHTML = `<div style="text-align:center;padding:4rem;color:var(--text-muted);">
+      <i data-lucide="bell-off" style="width:48px;height:48px;margin:0 auto 1rem;display:block;opacity:0.4;"></i>
+      <p>No notifications here</p>
+    </div>`;
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
+
+  const groups = groupByDate(filtered);
+  let html = '';
+  Object.entries(groups).forEach(([label, items]) => {
+    if (!items.length) return;
+    html += `<div style="font-size:0.73rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin:1.25rem 0 0.5rem;">${label}</div>`;
+    html += items.map(notifItem).join('');
+  });
+  document.getElementById('notif-list').innerHTML = html;
+  if (window.lucide) lucide.createIcons();
+}
+
+function markRead(id, link) {
+  const n = notifications.find(x => x.id === id);
+  if (n) { n.isRead = true; try { dbPut('notifications', n); } catch(e) {} }
+  renderNotifs();
+  if (link && window.navigate) navigate(link);
+}
+
+function markAllRead() {
+  notifications.forEach(n => { n.isRead = true; try { dbPut('notifications', n); } catch(e) {} });
+  renderNotifs();
+  showToast('All notifications marked as read', 'success');
+}
+
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  const user = getCurrentUser();
+  const sidebarFile = user.role === 'expert'
+    ? 'pages/components/sidebar-expert.html'
+    : user.role === 'client'
+    ? 'pages/components/sidebar-client.html'
+    : 'pages/components/sidebar-admin.html';
+
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch(sidebarFile).then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+
+  try {
+    const dbNotifs = await dbGetAll('notifications');
+    const userNotifs = dbNotifs.filter(n => n.userId === user.id || n.userId === user.userId);
+    if (userNotifs.length) notifications = userNotifs;
+  } catch(e) {}
+
+  document.getElementById('notif-tabs').querySelectorAll('.filter-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#notif-tabs .filter-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeTab = btn.dataset.tab;
+      renderNotifs();
+    });
+  });
+
+  renderNotifs();
+};
+</script>
+</body>
+</html>

@@ -1,13 +1,72 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>hln-demo</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Humiint — Expert Intelligence Platform</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="assets/js/lucide.min.js"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="assets/css/design-system.css" />
+  <link rel="stylesheet" href="assets/css/app.css" />
+</head>
+<body>
+
+  <!-- Main SPA mount point -->
+  <div id="app"></div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Core JS — order matters -->
+  <script src="js/db/db.js"></script>
+  <script src="js/db/seed.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth/auth.js"></script>
+  <script src="js/auth/guard.js"></script>
+  <script src="js/matching.js"></script>
+  <script src="js/router.js"></script>
+
+  <!-- Bootstrap -->
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await openDB();
+      await seedDatabase();
+      lucide.createIcons();
+
+      // Allow intro/signup without a session
+      const publicRoutes = ['#/intro', '#/signup'];
+      const hash = window.location.hash;
+      if (publicRoutes.includes(hash)) {
+        initRouter();
+        return;
+      }
+
+      // If no session, go to standalone login page
+      const user = getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      initRouter();
+
+      // Set unread notification count
+      try {
+        const notifs = await dbGetByIndex('notifications', 'userId', user.id);
+        const unread = notifs.filter(n => !n.isRead).length;
+        setState('unreadCount', unread);
+      } catch(e) {}
+    });
+  </script>
+
+</body>
 </html>

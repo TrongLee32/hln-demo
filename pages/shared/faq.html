@@ -1,0 +1,479 @@
+<!-- faq.html — Humiint FAQ Page -->
+<div class="page-layout">
+
+  <div id="navbar-slot"></div>
+  <div id="sidebar-slot"></div>
+
+  <main class="main-content">
+
+    <!-- ═══ PAGE HEADER ═══ -->
+    <div class="page-header">
+      <div>
+        <h1 style="font-family:'Roboto',serif;font-size:32px;color:var(--text-primary);margin:0 0 8px;letter-spacing:-0.02em;">
+          Frequently Asked Questions
+        </h1>
+        <p style="font-size:15px;color:var(--text-secondary);margin:0;line-height:1.6;">
+          Everything you need to know about working with Humiint.
+        </p>
+      </div>
+    </div>
+
+    <!-- ═══ BODY ═══ -->
+    <div class="faq-body">
+
+      <!-- Section filter pills -->
+      <div class="faq-filter-row">
+        <button class="faq-pill faq-pill--active" data-filter="all">All</button>
+        <button class="faq-pill" data-filter="clients">For Clients</button>
+        <button class="faq-pill" data-filter="experts">For Experts</button>
+        <button class="faq-pill" data-filter="payments">Payments &amp; Security</button>
+      </div>
+
+      <!-- ── FOR CLIENTS ── -->
+      <div class="faq-group" data-group="clients">
+        <div class="faq-group-label">
+          <i data-lucide="building-2"></i>
+          For Clients
+        </div>
+
+        <div class="faq-item" data-group="clients">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>How does Humiint's AI matching work?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Our 7-signal matching engine analyzes over 35 data points per expert — including
+              domain depth, prior project outcomes, communication style, availability, industry
+              exposure, certification relevance, and engagement history. When you post a job,
+              the engine scores every eligible expert against your specific requirements in real
+              time, surfacing ranked matches rather than generic search results. You see a
+              percentage match score alongside each profile so you can make informed decisions
+              quickly.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="clients">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>What's the typical time-to-hire?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Most clients receive qualified proposals within 24–48 hours of posting a job.
+              For specialised roles, expect 2–4 business days. Once you select a candidate,
+              contracts are generated and signed digitally — most engagements kick off within
+              the same week. The average time from job post to signed contract on Humiint
+              is 3.2 days.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="clients">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>How are experts vetted?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Every expert completes our 5A verification framework before their profile goes
+              live: <strong>Ability</strong> (skills assessment and portfolio review),
+              <strong>Availability</strong> (capacity and timezone confirmation),
+              <strong>Authenticity</strong> (identity and credential verification),
+              <strong>Achievement</strong> (reference checks and work history validation),
+              and <strong>Alignment</strong> (platform conduct and professional standards review).
+              Ongoing reputation monitoring ensures standards are maintained post-approval.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="clients">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>What are the fees?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Humiint charges a transparent service fee on contracts facilitated through the
+              platform. Fees are displayed clearly before any contract is finalised — there
+              are no hidden charges, no "processing" add-ons, and no surprise deductions.
+              Enterprise clients on annual plans benefit from reduced rates. See our
+              <a href="#" onclick="navigate('#/shared/tos');return false;" style="color:var(--gold);">pricing page</a>
+              for full details.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="clients">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>What if I'm not satisfied with a hire?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Humiint offers a satisfaction guarantee on all fixed-price contracts. If deliverables
+              do not meet the agreed scope and an expert fails to revise them within a fair window,
+              you can open a dispute. Our resolution team reviews submissions, communication logs,
+              and contract terms to make a fair determination. For hourly contracts, milestones can
+              be set to keep work reviewable at regular intervals.
+            </p>
+          </div>
+        </div>
+
+      </div><!-- /clients group -->
+
+      <!-- ── FOR EXPERTS ── -->
+      <div class="faq-group" data-group="experts">
+        <div class="faq-group-label">
+          <i data-lucide="user-check"></i>
+          For Experts
+        </div>
+
+        <div class="faq-item" data-group="experts">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>How do I get verified?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              After creating your expert profile, you'll be prompted to start the verification flow.
+              This involves uploading identification, linking professional credentials, completing
+              a short domain assessment, and providing at least two professional references.
+              Most verifications complete within 3–5 business days. Verified experts receive a
+              badge on their profile and are given priority placement in search results.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="experts">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>How does pricing work?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              You set your own hourly rate or fixed-project fee when submitting proposals.
+              Humiint retains a service fee from the total contract value — this is shown
+              transparently during proposal creation so you always know your net earnings
+              before committing. As you build a track record on the platform, you unlock
+              higher-tier status that reduces the platform service fee.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="experts">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>When do I get paid?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              For milestone-based contracts, payment is released to your Humiint wallet within
+              48 hours of a client approving a milestone. For hourly contracts, you submit a
+              weekly timesheet and funds are released after a 5-day review window if no dispute
+              is raised. Withdrawals to your bank account or supported payment method process
+              within 1–3 business days.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="experts">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>Can I set my own rates?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Absolutely. Humiint does not cap or mandate expert rates. You set your public
+              hourly rate on your profile, and you can adjust per-proposal to reflect scope,
+              urgency, or client type. The platform provides benchmark data showing how your
+              rates compare to similar experts in your field so you can price competitively
+              with full information.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="experts">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>What is the 5A framework?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              The 5A framework is Humiint's expert verification standard. Each letter represents
+              a dimension evaluated during onboarding and tracked over time:
+            </p>
+            <ul class="faq-list">
+              <li><strong>Ability</strong> — proven skills, domain assessments, portfolio quality</li>
+              <li><strong>Availability</strong> — capacity, responsiveness, timezone fit</li>
+              <li><strong>Authenticity</strong> — verified identity, credentials, and work history</li>
+              <li><strong>Achievement</strong> — track record, references, measurable outcomes</li>
+              <li><strong>Alignment</strong> — professional conduct, communication standards, platform ethos</li>
+            </ul>
+            <p>Experts who score highly across all five dimensions earn Elite or Gold tier status.</p>
+          </div>
+        </div>
+
+      </div><!-- /experts group -->
+
+      <!-- ── PAYMENTS & SECURITY ── -->
+      <div class="faq-group" data-group="payments">
+        <div class="faq-group-label">
+          <i data-lucide="shield"></i>
+          Payments &amp; Security
+        </div>
+
+        <div class="faq-item" data-group="payments">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>Is my payment information secure?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Yes. Humiint uses bank-grade 256-bit TLS encryption for all data in transit.
+              Payment processing is handled by PCI DSS Level 1 certified processors — we never
+              store raw card numbers or sensitive financial credentials on our own servers.
+              All financial activity is logged and monitored for anomalies in real time.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="payments">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>What payment methods are accepted?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              Clients can fund contracts via major credit and debit cards (Visa, Mastercard,
+              Amex), ACH bank transfer (US), SEPA direct debit (EU), and wire transfer for
+              large enterprise engagements. Expert withdrawals support local bank transfer
+              in 50+ countries, SWIFT wire, and select digital wallets. Cryptocurrency
+              payments are not currently supported.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item" data-group="payments">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>How does escrow work?</span>
+            <span class="faq-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="faq-answer">
+            <p>
+              When a contract is signed, the agreed budget (or first milestone amount for staged
+              projects) is charged to the client and held in a secure escrow account managed by
+              Humiint. The funds are not accessible to the expert until the client approves a
+              milestone or the contract completes. This protects clients from non-delivery and
+              assures experts that funds exist before they begin work. Escrow disputes are
+              handled by our resolution team with binding decisions issued within 10 business days.
+            </p>
+          </div>
+        </div>
+
+      </div><!-- /payments group -->
+
+    </div><!-- /faq-body -->
+  </main>
+
+</div><!-- /page-layout -->
+
+<!-- ════════════════════ STYLES ════════════════════ -->
+<style>
+.faq-body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 8px 0 80px;
+}
+
+/* Filter pills */
+.faq-filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+.faq-pill {
+  font-family: 'Roboto', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 16px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.faq-pill:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.faq-pill--active {
+  background: rgba(201,168,76,0.12);
+  border-color: rgba(201,168,76,0.4);
+  color: var(--gold);
+}
+
+/* Group labels */
+.faq-group {
+  margin-bottom: 40px;
+}
+.faq-group-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Roboto', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.faq-group-label svg { width: 15px; height: 15px; }
+
+/* Accordion items */
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: var(--bg-card);
+  transition: border-color 0.18s ease;
+}
+.faq-item:hover { border-color: rgba(201,168,76,0.2); }
+.faq-item.faq-item--open { border-color: rgba(201,168,76,0.35); }
+
+.faq-question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Roboto', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: color 0.15s ease;
+}
+.faq-question:hover { color: var(--gold); }
+.faq-item--open .faq-question { color: var(--gold); }
+
+.faq-chevron {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  transition: transform 0.22s ease, color 0.15s ease;
+}
+.faq-chevron svg { width: 18px; height: 18px; }
+.faq-item--open .faq-chevron {
+  transform: rotate(180deg);
+  color: var(--gold);
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.25s ease;
+  opacity: 0;
+}
+.faq-item--open .faq-answer {
+  opacity: 1;
+}
+.faq-answer p, .faq-answer ul {
+  padding: 0 22px 20px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.faq-answer p + p { padding-top: 0; }
+.faq-list {
+  padding-left: 40px !important;
+  list-style: disc;
+}
+.faq-list li {
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.faq-list li strong { color: var(--text-primary); }
+
+/* Hide group */
+.faq-group--hidden { display: none; }
+.faq-item--hidden { display: none; }
+</style>
+
+<!-- ════════════════════ SCRIPT ════════════════════ -->
+<script>
+window.__pageInit = async function() {
+  async function inject(slotId, path) {
+    try {
+      const res = await fetch(path);
+      if (!res.ok) return;
+      const slot = document.getElementById(slotId);
+      if (slot) slot.outerHTML = await res.text();
+    } catch(e) {}
+  }
+  await inject('navbar-slot', 'pages/components/navbar.html');
+  const user = getCurrentUser();
+  if (user) {
+    const map = {
+      expert: 'pages/components/sidebar-expert.html',
+      client: 'pages/components/sidebar-client.html',
+      admin:  'pages/components/sidebar-admin.html'
+    };
+    if (map[user.role]) await inject('sidebar-slot', map[user.role]);
+  }
+  if (window.lucide) lucide.createIcons();
+  document.title = 'FAQ — Humiint';
+  try {
+    const page = await dbGet('cmsPages', 'faq');
+    const el = document.getElementById('cms-content-body');
+    if (el && page && page.content && page.content.trim()) el.innerHTML = page.content;
+  } catch(e) {}
+
+  // Filter pills
+  document.querySelectorAll('.faq-pill').forEach(pill => {
+    pill.addEventListener('click', function() {
+      document.querySelectorAll('.faq-pill').forEach(p => p.classList.remove('faq-pill--active'));
+      this.classList.add('faq-pill--active');
+      const filter = this.dataset.filter;
+      document.querySelectorAll('.faq-group').forEach(group => {
+        if (filter === 'all' || group.dataset.group === filter) {
+          group.classList.remove('faq-group--hidden');
+        } else {
+          group.classList.add('faq-group--hidden');
+        }
+      });
+    });
+  });
+};
+
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const answer = item.querySelector('.faq-answer');
+  const isOpen = item.classList.contains('faq-item--open');
+
+  if (isOpen) {
+    item.classList.remove('faq-item--open');
+    answer.style.maxHeight = '0';
+    btn.setAttribute('aria-expanded', 'false');
+  } else {
+    item.classList.add('faq-item--open');
+    answer.style.maxHeight = answer.scrollHeight + 'px';
+    btn.setAttribute('aria-expanded', 'true');
+  }
+}
+</script>

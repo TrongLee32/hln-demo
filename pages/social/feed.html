@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Humiint Social — Feed</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/app.css" />
+  <script src="../../assets/js/lucide.min.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/state.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/db/index.js" defer></script>
+</head>
+<body>
+
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-area">
+    <div id="navbar-container"></div>
+    <main class="main-content">
+      
+      <!-- Unified Social Tabs -->
+      <div class="filter-tabs mb-6" style="border-bottom: 1px solid var(--border-dim);">
+        <button class="filter-tab active" onclick="navigate('#/social/feed')">Humiint Feed</button>
+        <button class="filter-tab" onclick="navigate('#/social/mypage')">My Page</button>
+        <button class="filter-tab" onclick="navigate('#/social/network')">Network</button>
+        <button class="filter-tab" onclick="navigate('#/social/discover')">Discover</button>
+      </div>
+
+      <div class="flex gap-6 max-w-4xl max-w-full">
+        <div class="flex-1">
+          <!-- Composer -->
+          <div class="card mb-6" style="padding: 20px;">
+            <div class="flex gap-3 mb-3">
+              <div class="avatar" id="feed-composer-avatar" style="width:40px;height:40px;"></div>
+              <textarea class="form-input" id="feed-composer-text" placeholder="Share an insight, milestone, or announcement..." rows="2" style="resize:none;"></textarea>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <select class="form-select" id="feed-composer-type" style="min-width:140px;">
+                  <option value="" disabled selected>Category</option>
+                  <option value="Insight">Insight</option>
+                  <option value="Milestone">Milestone</option>
+                  <option value="Announcement">Announcement</option>
+                  <option value="Question">Question</option>
+                </select>
+                <select class="form-select" id="feed-composer-access" style="min-width:120px;">
+                  <option value="public" selected>Public</option>
+                  <option value="follow">Followers</option>
+                  <option value="private">Private</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="window.feedCreatePost()">Post</button>
+            </div>
+          </div>
+
+          <!-- Feed Container -->
+          <div id="feed-container" class="flex-col gap-4">
+            <!-- Posts will be injected here via JS -->
+          </div>
+        </div>
+
+        <!-- Right Layout Sidebar -->
+        <div class="hidden lg:block w-72">
+          <div class="card p-4 sticky top-6">
+            <h3 class="font-semibold text-primary mb-4">Trending Topics</h3>
+            <div class="flex-col gap-3">
+              <span class="text-sm cursor-pointer hover:text-cta">#GrowthStrategy</span>
+              <span class="text-sm cursor-pointer hover:text-cta">#AIAutomation</span>
+              <span class="text-sm cursor-pointer hover:text-cta">#VCFunding</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+.post-card { padding: 20px; }
+.post-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.post-author { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.post-author-info h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.post-author-info p { margin: 2px 0 0; font-size: 13px; color: var(--text-secondary); }
+.post-meta { display: flex; align-items: center; gap: 8px; }
+.post-content { font-size: 14px; line-height: 1.6; color: var(--text-primary); margin-bottom: 16px; white-space: pre-wrap; }
+.post-actions { display: flex; gap: 16px; border-top: 1px solid var(--border-dim); padding-top: 12px; }
+.post-action-btn { background: none; border: none; color: var(--text-secondary); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: color var(--transition-fast); }
+.post-action-btn:hover { color: var(--cta); }
+.post-action-btn svg { width: 16px; height: 16px; }
+
+/* Comment Styles */
+.comments-section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-dim); }
+.comment { display: flex; gap: 10px; margin-bottom: 12px; }
+.comment-bubble { background: var(--bg-elevated); padding: 10px 14px; border-radius: var(--radius-lg); flex: 1; }
+.comment-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.comment-author { font-size: 13px; font-weight: 600; cursor: pointer; }
+.comment-text { font-size: 13px; color: var(--text-secondary); }
+.comment-actions { display: flex; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--text-muted); }
+.comment-actions button { background: none; border: none; font-size: 12px; color: var(--text-muted); cursor: pointer; }
+.comment-actions button:hover { color: var(--text-primary); }
+.reply { margin-left: left; padding-left: 10px; border-left: 2px solid var(--border-dim); margin-top: 8px; }
+.comment-input-wrap { display: flex; gap: 8px; margin-top: 12px; }
+.comment-input { flex: 1; background: var(--bg-surface); border: 1px solid var(--border-dim); border-radius: var(--radius-md); padding: 8px 12px; font-size: 13px; outline: none; }
+</style>
+
+<script>
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  const user = getCurrentUser();
+  const sidebarFile = user.role === 'expert' ? 'pages/components/sidebar-expert.html' : 'pages/components/sidebar-client.html';
+
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch(sidebarFile).then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+
+  const avatarEl = document.getElementById('feed-composer-avatar');
+  if (avatarEl) avatarEl.textContent = user.initials || user.email.substring(0,2).toUpperCase();
+
+  await loadFeed();
+};
+
+async function loadFeed() {
+  const container = document.getElementById('feed-container');
+  if (!container) return;
+  const user = getCurrentUser();
+
+  try {
+    const allPosts = await dbGetAll('posts');
+    const allComments = await dbGetAll('comments');
+    const allLikes = await dbGetAll('reactions');
+    const users = await dbGetAll('users');
+    const experts = await dbGetAll('experts');
+    
+    // Filter feed: Public, or Follower of Author, or Self
+    // (Simplification: assuming public for all unless specifically private to user)
+    const follows = await dbGetByIndex('follows', 'followerId', user.id);
+    const followingIds = new Set(follows.map(f => f.followedId));
+
+    const feedPosts = allPosts.filter(p => {
+      if (p.authorId === user.id) return true;
+      if (p.accessLevel === 'private') return false;
+      if (p.accessLevel === 'follow' && !followingIds.has(p.authorId)) return false;
+      return true; // public
+    }).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    const userMap = {};
+    for (const u of users) {
+      let displayName = u.email;
+      let title = u.role;
+      if (u.role === 'expert') {
+        const profile = experts.find(e => e.userId === u.id);
+        if (profile) { displayName = profile.displayName; title = profile.title; }
+      }
+      userMap[u.id] = { displayName, title, initials: displayName.substring(0,2).toUpperCase() };
+    }
+
+    if (feedPosts.length === 0) {
+      container.innerHTML = `<div class="empty-state">No posts to show.</div>`;
+      return;
+    }
+
+    let html = '';
+    for (const post of feedPosts) {
+      const author = userMap[post.authorId] || { displayName: 'Unknown', title: '', initials: '?' };
+      const postComments = allComments.filter(c => c.postId === post.id).sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
+      const postLikes = allLikes.filter(r => r.postId === post.id && r.type === 'like');
+      const hasLiked = postLikes.some(r => r.userId === user.id);
+
+      // Render top level comments and replies
+      const topLevel = postComments.filter(c => !c.parentCommentId);
+      
+      let commentsHtml = '';
+      if (topLevel.length > 0) {
+        commentsHtml += `<div class="comments-section" id="comments-${post.id}" style="display:none;">`;
+        for (const c of topLevel) {
+          const cAuthor = userMap[c.authorId];
+          const replies = postComments.filter(r => r.parentCommentId === c.id);
+          
+          let repliesHtml = '';
+          for (const r of replies) {
+            const rAuthor = userMap[r.authorId];
+            repliesHtml += `
+              <div class="comment reply">
+                <div class="avatar" style="width:24px;height:24px;font-size:10px;">${rAuthor.initials}</div>
+                <div class="comment-bubble" style="padding: 8px 10px;">
+                  <div class="comment-header"><span class="comment-author" onclick="navigate('#/social/profile/${r.authorId}')">${rAuthor.displayName}</span> <span style="font-size:10px;color:var(--text-muted)">${new Date(r.createdAt).toLocaleDateString()}</span></div>
+                  <div class="comment-text">${escapeHtml(r.content)}</div>
+                </div>
+              </div>
+            `;
+          }
+
+          commentsHtml += `
+            <div class="comment">
+              <div class="avatar" style="width:32px;height:32px;font-size:12px;cursor:pointer;" onclick="navigate('#/social/profile/${c.authorId}')">${cAuthor.initials}</div>
+              <div class="flex-1">
+                <div class="comment-bubble">
+                  <div class="comment-header"><span class="comment-author" onclick="navigate('#/social/profile/${c.authorId}')">${cAuthor.displayName}</span> <span style="font-size:11px;color:var(--text-muted)">${new Date(c.createdAt).toLocaleDateString()}</span></div>
+                  <div class="comment-text">${escapeHtml(c.content)}</div>
+                  <div class="comment-actions">
+                    <button onclick="showToast('Liked comment')">Like</button>
+                    <button onclick="document.getElementById('reply-input-${c.id}').style.display='flex'">Reply</button>
+                  </div>
+                </div>
+                ${repliesHtml}
+                <div class="comment-input-wrap" id="reply-input-${c.id}" style="display:none; margin-left:10px;">
+                  <input type="text" id="reply-text-${c.id}" class="comment-input" placeholder="Write a reply..." onkeydown="window.handleCommentEntry(event, '${post.id}', '${c.id}')" />
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        commentsHtml += `</div>`;
+      }
+
+      html += `
+        <div class="card post-card">
+          <div class="post-header">
+            <div class="post-author" onclick="navigate('#/social/profile/${post.authorId}')">
+              <div class="avatar" style="width:44px;height:44px;">${author.initials}</div>
+              <div class="post-author-info">
+                <h3>${author.displayName}</h3>
+                <p>${author.title}</p>
+                <p style="font-size:11px; margin-top:2px; color: var(--text-muted);">${new Date(post.createdAt).toLocaleDateString()} &middot; <i data-lucide="${post.accessLevel==='public'?'globe':post.accessLevel==='private'?'lock':'users'}" style="width:10px;height:10px;display:inline;"></i> ${post.accessLevel}</p>
+              </div>
+            </div>
+            <div class="post-meta">
+              <span class="badge ${post.type === 'Milestone' ? 'badge-gold' : 'badge-blue'}">${post.type}</span>
+            </div>
+          </div>
+          <div class="post-content">
+            ${escapeHtml(post.content)}
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom: 8px;">
+            ${postLikes.length} Likes &middot; ${postComments.length} Comments
+          </div>
+          <div class="post-actions">
+            <button class="post-action-btn ${hasLiked?'text-cta':''}" onclick="window.toggleLike('${post.id}')"><i data-lucide="thumbs-up"></i> Like</button>
+            <button class="post-action-btn" onclick="window.toggleComments('${post.id}')"><i data-lucide="message-square"></i> Comment</button>
+            <button class="post-action-btn" style="margin-left:auto" onclick="window.sharePost('${post.id}')"><i data-lucide="share-2"></i> Share</button>
+          </div>
+          
+          ${commentsHtml}
+          <div class="comment-input-wrap" id="main-comment-${post.id}" style="display:none;">
+            <div class="avatar" style="width:32px;height:32px;font-size:12px;">${user.initials}</div>
+            <input type="text" id="comment-text-${post.id}" class="comment-input" placeholder="Add a comment..." onkeydown="window.handleCommentEntry(event, '${post.id}', null)" />
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = html;
+    if (window.lucide) lucide.createIcons();
+  } catch (err) {
+    console.error('Feed error', err);
+    container.innerHTML = `<div class="text-danger">Failed to load feed. Check DB version.</div>`;
+  }
+}
+
+window.feedCreatePost = async function() {
+  const textEl = document.getElementById('feed-composer-text');
+  const typeEl = document.getElementById('feed-composer-type');
+  const accessEl = document.getElementById('feed-composer-access');
+  const content = textEl.value.trim();
+  const type = typeEl.value;
+
+  if (!content) return showToast('Please enter some text.', 'error');
+  if (!type) return showToast('Please select a category.', 'error');
+
+  const user = getCurrentUser();
+  const post = {
+    id: 'p' + Date.now(),
+    authorId: user.id,
+    type,
+    accessLevel: accessEl.value,
+    content,
+    media: [],
+    aiScore: 99,
+    createdAt: new Date().toISOString()
+  };
+
+  try {
+    await dbPut('posts', post);
+    showToast('Post created successfully!', 'success');
+    textEl.value = '';
+    typeEl.value = '';
+    await loadFeed();
+  } catch (err) {
+    showToast('Failed to create post.', 'error');
+    console.error(err);
+  }
+};
+
+window.toggleComments = function(postId) {
+  const sec = document.getElementById('comments-' + postId);
+  if (sec) sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+  const inp = document.getElementById('main-comment-' + postId);
+  if (inp) {
+    inp.style.display = inp.style.display === 'none' ? 'flex' : 'none';
+    if (inp.style.display === 'flex') document.getElementById('comment-text-' + postId).focus();
+  }
+};
+
+window.handleCommentEntry = async function(e, postId, parentId) {
+  if (e.key === 'Enter') {
+    const input = e.target;
+    const text = input.value.trim();
+    if (!text) return;
+    try {
+      await dbPut('comments', {
+        id: 'c' + Date.now(),
+        postId,
+        parentCommentId: parentId,
+        authorId: getCurrentUser().id,
+        content: text,
+        createdAt: new Date().toISOString()
+      });
+      input.value = '';
+      loadFeed();
+      showToast('Comment added');
+    } catch(err) { showToast('Error adding comment', 'error'); }
+  }
+};
+
+window.toggleLike = async function(postId) {
+  const user = getCurrentUser();
+  const allLikes = await dbGetAll('reactions');
+  const existing = allLikes.find(r => r.postId === postId && r.userId === user.id && r.type === 'like');
+  if (existing) {
+    await dbDelete('reactions', existing.id);
+  } else {
+    await dbPut('reactions', { id: 'r'+Date.now(), postId, userId: user.id, type: 'like' });
+  }
+  loadFeed();
+};
+
+window.sharePost = function(postId) {
+  showToast('Link copied to clipboard', 'success');
+};
+
+function escapeHtml(str) { return String(str).replace(/[&<>'"]/g, match => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[match])); }
+</script>
+</body>
+</html>

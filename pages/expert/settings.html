@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Settings — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: var(--space-5);
+      align-items: start;
+    }
+    /* Left nav */
+    .settings-nav {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-2);
+      position: sticky; top: 80px;
+    }
+    .settings-nav-item {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: 10px var(--space-3); border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 500; color: var(--text-secondary);
+      cursor: pointer; transition: all var(--transition-fast);
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .settings-nav-item:hover { background: var(--border-dim); color: var(--text-primary); }
+    .settings-nav-item.active { background: var(--cta-dim); color: var(--cta); }
+    .settings-nav-item .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
+    .settings-nav-item.active .nav-icon { opacity: 1; color: var(--cta); }
+    /* Panel */
+    .settings-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+    .panel-header { margin-bottom: var(--space-6); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border-dim); }
+    .panel-title { font-family: var(--font-display); font-size: 22px; margin-bottom: 4px; }
+    .panel-sub { font-size: 14px; color: var(--text-secondary); }
+    /* Section dividers within panel */
+    .settings-section { margin-bottom: var(--space-6); }
+    .settings-section-title { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-4); }
+    /* Toggle row */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-3) 0; border-bottom: 1px solid var(--border-dim);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row__text { flex: 1; padding-right: var(--space-4); }
+    .toggle-row__label { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+    .toggle-row__sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    /* Toggle switch */
+    .toggle-switch {
+      position: relative; width: 44px; height: 24px; flex-shrink: 0;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute; inset: 0;
+      background: var(--border-mid); border-radius: var(--radius-full);
+      cursor: pointer; transition: background var(--transition-base);
+    }
+    .toggle-switch input:checked + .toggle-track { background: var(--cta); }
+    .toggle-thumb {
+      position: absolute; top: 4px; left: 4px;
+      width: 16px; height: 16px;
+      background: #fff; border-radius: 50%;
+      transition: transform var(--transition-base); pointer-events: none;
+    }
+    .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(20px); }
+    /* Radio cards */
+    .radio-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-3); }
+    .radio-cards-2 { grid-template-columns: repeat(2, 1fr); }
+    .radio-cards-4 { grid-template-columns: repeat(4, 1fr); }
+    .radio-card {
+      background: var(--bg-elevated); border: 2px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+      cursor: pointer; transition: all var(--transition-fast); text-align: center;
+    }
+    .radio-card:hover { border-color: var(--border-strong); }
+    .radio-card.selected { border-color: var(--cta); background: var(--cta-dim); }
+    .radio-card input { display: none; }
+    .radio-card__label { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .radio-card__sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    /* Availability cards */
+    .avail-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+    .avail-card {
+      background: var(--bg-elevated); border: 2px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: var(--space-4);
+      cursor: pointer; transition: all var(--transition-fast);
+      display: flex; align-items: center; gap: var(--space-3);
+    }
+    .avail-card:hover { border-color: var(--border-strong); }
+    .avail-card.selected { border-color: var(--cta); background: var(--cta-dim); }
+    .avail-card input { display: none; }
+    .avail-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .avail-dot--green  { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .avail-dot--blue   { background: var(--cta); box-shadow: 0 0 6px var(--cta); }
+    .avail-dot--yellow { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+    .avail-dot--red    { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+    /* Slider */
+    .slider-row { display: flex; align-items: center; gap: var(--space-4); }
+    .slider { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: var(--radius-full); background: var(--bg-elevated); outline: none; }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--cta); cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(61,127,255,0.25);
+    }
+    .slider-val { font-family: var(--font-mono); font-size: 14px; color: var(--cta); min-width: 60px; text-align: right; }
+    /* Days checkboxes */
+    .days-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+    .day-cb {
+      width: 44px; height: 44px; border-radius: var(--radius-md);
+      background: var(--bg-elevated); border: 2px solid var(--border-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all var(--transition-fast); user-select: none;
+    }
+    .day-cb:hover { border-color: var(--border-strong); }
+    .day-cb.selected { background: var(--cta-dim); border-color: var(--cta); color: var(--cta); }
+    /* Duration toggle cards */
+    .duration-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+    .duration-card {
+      background: var(--bg-elevated); border: 2px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: var(--space-3);
+      cursor: pointer; transition: all var(--transition-fast); text-align: center;
+    }
+    .duration-card:hover { border-color: var(--border-strong); }
+    .duration-card.selected { border-color: var(--cta); background: var(--cta-dim); }
+    .duration-card input { display: none; }
+    /* Payout card */
+    .payout-method-card {
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: var(--space-4);
+      display: flex; align-items: center; gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .payout-icon { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--cta-dim); color: var(--cta); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    /* Session rows */
+    .session-row {
+      background: var(--bg-elevated); border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+      display: flex; align-items: center; gap: var(--space-4);
+      margin-bottom: var(--space-2);
+    }
+    .session-icon { width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--border-dim); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    /* Danger zone */
+    .danger-zone {
+      background: var(--danger-dim); border: 1px solid rgba(239,68,68,0.3);
+      border-radius: var(--radius-md); padding: var(--space-4) var(--space-5);
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+    }
+    /* QR placeholder */
+    .qr-placeholder {
+      width: 140px; height: 140px;
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 12px; text-align: center;
+    }
+    /* Tab panels */
+    .settings-tab-content { display: none; }
+    .settings-tab-content.active { display: block; animation: fadeSlideUp 0.2s ease; }
+    /* copy-link */
+    .input-with-action { display: flex; gap: var(--space-2); }
+    .input-with-action .input { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+    .input-with-action .btn { border-radius: 0 var(--radius-md) var(--radius-md) 0; flex-shrink: 0; white-space: nowrap; }
+    /* Digest radio row */
+    .digest-row { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+    .digest-opt {
+      display: flex; align-items: center; gap: var(--space-2);
+      background: var(--bg-elevated); border: 2px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: 8px 16px;
+      cursor: pointer; font-size: 13px; font-weight: 500;
+      transition: all var(--transition-fast);
+    }
+    .digest-opt.selected { border-color: var(--cta); background: var(--cta-dim); color: var(--cta); }
+    .digest-opt input { display: none; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <h1 class="page-header__title">Settings</h1>
+      <p class="page-header__sub">Manage your account, availability, privacy and preferences.</p>
+    </div>
+
+    <div class="settings-layout">
+      <!-- Left Nav -->
+      <nav class="settings-nav">
+        <button class="settings-nav-item active" data-panel="profile" onclick="switchPanel('profile')">
+          <i data-lucide="user" class="nav-icon" style="width:18px;height:18px;"></i>
+          Profile &amp; Identity
+        </button>
+        <button class="settings-nav-item" data-panel="availability" onclick="switchPanel('availability')">
+          <i data-lucide="calendar" class="nav-icon" style="width:18px;height:18px;"></i>
+          Availability
+        </button>
+        <button class="settings-nav-item" data-panel="privacy" onclick="switchPanel('privacy')">
+          <i data-lucide="eye" class="nav-icon" style="width:18px;height:18px;"></i>
+          Privacy &amp; Visibility
+        </button>
+        <button class="settings-nav-item" data-panel="notifications" onclick="switchPanel('notifications')">
+          <i data-lucide="bell" class="nav-icon" style="width:18px;height:18px;"></i>
+          Notifications
+        </button>
+        <button class="settings-nav-item" data-panel="payment" onclick="switchPanel('payment')">
+          <i data-lucide="credit-card" class="nav-icon" style="width:18px;height:18px;"></i>
+          Payment &amp; Billing
+        </button>
+      </nav>
+
+      <!-- Right Panels -->
+      <div>
+
+        <!-- 1. Profile & Identity -->
+        <div class="settings-panel settings-tab-content active" id="panel-profile">
+          <div class="panel-header">
+            <div class="panel-title">Profile &amp; Identity</div>
+            <div class="panel-sub">How you appear to clients and other experts on Humiint.</div>
+          </div>
+          <div class="form-row" style="margin-bottom:var(--space-4);">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="label">Display Name</label>
+              <input class="input" id="pf-name" type="text" value="Alex Chen" placeholder="Your full name">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="label">Tagline / Title</label>
+              <input class="input" id="pf-tagline" type="text" value="Senior AI Consultant &amp; ML Architect" placeholder="Your professional title">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">Profile Visibility</label>
+            <div class="radio-cards">
+              <label class="radio-card selected" onclick="selectRadioCard(this,'pf-visibility')">
+                <input type="radio" name="pf-visibility" value="public" checked>
+                <div class="radio-card__label">Public</div>
+                <div class="radio-card__sub">Everyone can view</div>
+              </label>
+              <label class="radio-card" onclick="selectRadioCard(this,'pf-visibility')">
+                <input type="radio" name="pf-visibility" value="connections">
+                <div class="radio-card__label">Connections Only</div>
+                <div class="radio-card__sub">Your network only</div>
+              </label>
+              <label class="radio-card" onclick="selectRadioCard(this,'pf-visibility')">
+                <input type="radio" name="pf-visibility" value="private">
+                <div class="radio-card__label">Private</div>
+                <div class="radio-card__sub">Not discoverable</div>
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">Profile Link</label>
+            <div class="input-with-action">
+              <input class="input" id="pf-username" type="text" value="alex-chen" style="border-radius:var(--radius-md) 0 0 var(--radius-md);">
+              <button class="btn btn-secondary" style="border-radius:0 var(--radius-md) var(--radius-md) 0;white-space:nowrap;" onclick="copyLink()">
+                <i data-lucide="copy" style="width:14px;height:14px;"></i> Copy Link
+              </button>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">humiint.com/expert/<span id="slug-preview">alex-chen</span></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="label">Language</label>
+              <select class="select" id="pf-lang">
+                <option value="en">English</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="es">Spanish</option>
+                <option value="zh">Chinese</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="label">Timezone</label>
+              <select class="select" id="pf-tz">
+                <option>UTC-8 Pacific Time</option>
+                <option>UTC-5 Eastern Time</option>
+                <option selected>UTC+0 London</option>
+                <option>UTC+1 Paris / Berlin</option>
+                <option>UTC+8 Singapore / HK</option>
+                <option>UTC+9 Tokyo</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('profile')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Profile Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Availability -->
+        <div class="settings-panel settings-tab-content" id="panel-availability">
+          <div class="panel-header">
+            <div class="panel-title">Availability</div>
+            <div class="panel-sub">Control your current status and working schedule.</div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Current Status</div>
+            <div class="avail-cards">
+              <label class="avail-card selected" onclick="selectAvail(this)">
+                <input type="radio" name="avail-status" value="active" checked>
+                <span class="avail-dot avail-dot--green"></span>
+                <div>
+                  <div style="font-size:14px;font-weight:600;">Actively Available</div>
+                  <div style="font-size:12px;color:var(--text-muted);">Ready to start now</div>
+                </div>
+              </label>
+              <label class="avail-card" onclick="selectAvail(this)">
+                <input type="radio" name="avail-status" value="open">
+                <span class="avail-dot avail-dot--blue"></span>
+                <div>
+                  <div style="font-size:14px;font-weight:600;">Open to Opportunities</div>
+                  <div style="font-size:12px;color:var(--text-muted);">Considering right fit</div>
+                </div>
+              </label>
+              <label class="avail-card" onclick="selectAvail(this)">
+                <input type="radio" name="avail-status" value="future">
+                <span class="avail-dot avail-dot--yellow"></span>
+                <div>
+                  <div style="font-size:14px;font-weight:600;">Available From</div>
+                  <input type="date" class="input" style="margin-top:4px;padding:4px 8px;font-size:12px;" value="2025-04-01" onclick="event.stopPropagation();">
+                </div>
+              </label>
+              <label class="avail-card" onclick="selectAvail(this)">
+                <input type="radio" name="avail-status" value="booked">
+                <span class="avail-dot avail-dot--red"></span>
+                <div>
+                  <div style="font-size:14px;font-weight:600;">Fully Booked</div>
+                  <div style="font-size:12px;color:var(--text-muted);">Not accepting work</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Weekly Capacity</div>
+            <div class="slider-row">
+              <input type="range" class="slider" id="capacity-slider" min="0" max="40" value="20" oninput="document.getElementById('capacity-val').textContent=this.value+' hrs/week'">
+              <span class="slider-val" id="capacity-val">20 hrs/week</span>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Working Days</div>
+            <div class="days-row" id="days-row">
+              <div class="day-cb selected" data-day="Mon">Mon</div>
+              <div class="day-cb selected" data-day="Tue">Tue</div>
+              <div class="day-cb selected" data-day="Wed">Wed</div>
+              <div class="day-cb selected" data-day="Thu">Thu</div>
+              <div class="day-cb selected" data-day="Fri">Fri</div>
+              <div class="day-cb" data-day="Sat">Sat</div>
+              <div class="day-cb" data-day="Sun">Sun</div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Working Hours</div>
+            <div class="form-row" style="max-width:360px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">From</label>
+                <select class="select" id="wh-from">
+                  <option>08:00 AM</option><option>09:00 AM</option><option selected>09:30 AM</option><option>10:00 AM</option><option>12:00 PM</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">To</label>
+                <select class="select" id="wh-to">
+                  <option>04:00 PM</option><option>05:00 PM</option><option selected>06:00 PM</option><option>07:00 PM</option><option>08:00 PM</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Minimum Project Duration</div>
+            <div class="duration-cards">
+              <label class="duration-card selected" onclick="selectDuration(this)">
+                <input type="checkbox" checked>
+                <div style="font-size:13px;font-weight:600;">Short</div>
+                <div style="font-size:11px;color:var(--text-muted);">&lt;1 week</div>
+              </label>
+              <label class="duration-card selected" onclick="selectDuration(this)">
+                <input type="checkbox" checked>
+                <div style="font-size:13px;font-weight:600;">Medium</div>
+                <div style="font-size:11px;color:var(--text-muted);">1–4 weeks</div>
+              </label>
+              <label class="duration-card selected" onclick="selectDuration(this)">
+                <input type="checkbox" checked>
+                <div style="font-size:13px;font-weight:600;">Long</div>
+                <div style="font-size:11px;color:var(--text-muted);">1–3 months</div>
+              </label>
+              <label class="duration-card selected" onclick="selectDuration(this)">
+                <input type="checkbox" checked>
+                <div style="font-size:13px;font-weight:600;">Ongoing</div>
+                <div style="font-size:11px;color:var(--text-muted);">3+ months</div>
+              </label>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Auto-update availability</div>
+              <div class="toggle-row__sub">Automatically set to Fully Booked when all time slots are taken</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="auto-avail" checked>
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </div>
+
+          <div style="margin-top:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('availability')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Availability
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Privacy & Visibility -->
+        <div class="settings-panel settings-tab-content" id="panel-privacy">
+          <div class="panel-header">
+            <div class="panel-title">Privacy &amp; Visibility</div>
+            <div class="panel-sub">Control what information is visible to others.</div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Show hourly rate publicly</div>
+              <div class="toggle-row__sub">Clients can see your rate before hiring</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Show in search results</div>
+              <div class="toggle-row__sub">Allow clients to discover your profile</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Show full name</div>
+              <div class="toggle-row__sub">Or display as "A. Chen"</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Allow direct messages</div>
+              <div class="toggle-row__sub">From non-connections</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Show active status</div>
+              <div class="toggle-row__sub">Let others see when you were last active</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Show earnings badge</div>
+              <div class="toggle-row__sub">Display total earnings tier on profile</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-row__text">
+              <div class="toggle-row__label">Show profile views count</div>
+              <div class="toggle-row__sub">See who viewed your profile (requires Pro)</div>
+            </div>
+            <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
+
+          <div class="form-group" style="margin-top:var(--space-5);">
+            <label class="label">Custom Profile URL</label>
+            <div style="display:flex;align-items:center;gap:var(--space-2);">
+              <span style="font-size:13px;color:var(--text-muted);flex-shrink:0;">humiint.com/expert/</span>
+              <input class="input" type="text" value="alex-chen" placeholder="your-slug" style="max-width:220px;">
+            </div>
+          </div>
+
+          <div style="margin-top:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('privacy')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Privacy Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Notifications -->
+        <div class="settings-panel settings-tab-content" id="panel-notifications">
+          <div class="panel-header">
+            <div class="panel-title">Notifications</div>
+            <div class="panel-sub">Choose which updates you want to receive and how.</div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Email Notifications</div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">New job matching my skills</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Application status updates</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">New message received</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Contract milestones</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Payment received</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Weekly performance digest</div></div>
+              <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Push Notifications</div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">New job matching my skills</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Application status updates</div></div>
+              <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">New message received</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Contract milestones</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Payment received</div></div>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text"><div class="toggle-row__label">Weekly performance digest</div></div>
+              <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Digest Frequency</div>
+            <div class="digest-row">
+              <label class="digest-opt selected" onclick="selectDigest(this)">
+                <input type="radio" name="digest" value="daily">Daily
+              </label>
+              <label class="digest-opt" onclick="selectDigest(this)">
+                <input type="radio" name="digest" value="weekly">Weekly
+              </label>
+              <label class="digest-opt" onclick="selectDigest(this)">
+                <input type="radio" name="digest" value="never">Never
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Quiet Hours</div>
+            <div class="toggle-row" style="margin-bottom:var(--space-3);">
+              <div class="toggle-row__text">
+                <div class="toggle-row__label">Enable quiet hours</div>
+                <div class="toggle-row__sub">Suppress push notifications during these hours</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="quiet-toggle" onchange="toggleQuietHours(this)"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+            <div class="form-row" id="quiet-times" style="max-width:360px;opacity:0.4;pointer-events:none;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">From</label>
+                <select class="select"><option>10:00 PM</option><option>11:00 PM</option></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">Until</label>
+                <select class="select"><option>07:00 AM</option><option>08:00 AM</option></select>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('notifications')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Notification Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. Payment & Billing -->
+        <div class="settings-panel settings-tab-content" id="panel-payment">
+          <div class="panel-header">
+            <div class="panel-title">Payment &amp; Billing</div>
+            <div class="panel-sub">Manage your payout method, schedule and tax info.</div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Payout Method</div>
+            <div class="payout-method-card">
+              <div class="payout-icon"><i data-lucide="paypal" style="width:20px;height:20px;"></i></div>
+              <div style="flex:1;">
+                <div style="font-weight:600;font-size:14px;">PayPal</div>
+                <div style="font-size:13px;color:var(--text-secondary);">alex@example.com</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="showToast && showToast('Edit payout method', 'info')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="showToast && showToast('Payout method removed', 'info')">Remove</button>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="openPayoutModal()">
+              <i data-lucide="plus" style="width:14px;height:14px;"></i>
+              Add Payout Method
+            </button>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Payout Schedule</div>
+            <div class="radio-cards radio-cards-4">
+              <label class="radio-card" onclick="selectRadioCard(this,'payout-sched')">
+                <input type="radio" name="payout-sched" value="instant">
+                <div class="radio-card__label">Instant</div>
+              </label>
+              <label class="radio-card selected" onclick="selectRadioCard(this,'payout-sched')">
+                <input type="radio" name="payout-sched" value="weekly" checked>
+                <div class="radio-card__label">Weekly</div>
+              </label>
+              <label class="radio-card" onclick="selectRadioCard(this,'payout-sched')">
+                <input type="radio" name="payout-sched" value="biweekly">
+                <div class="radio-card__label">Bi-weekly</div>
+              </label>
+              <label class="radio-card" onclick="selectRadioCard(this,'payout-sched')">
+                <input type="radio" name="payout-sched" value="monthly">
+                <div class="radio-card__label">Monthly</div>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Tax Information</div>
+            <div class="form-row" style="margin-bottom:var(--space-4);">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">Country</label>
+                <select class="select">
+                  <option>United States</option><option selected>United Kingdom</option><option>Germany</option><option>Singapore</option><option>Canada</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="label">Tax ID / VAT Number</label>
+                <input class="input" type="text" placeholder="e.g. GB123456789">
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-row__text">
+                <div class="toggle-row__label">I'm a business (VAT registered)</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Invoice Settings</div>
+            <div class="form-group">
+              <label class="label">Business Name</label>
+              <input class="input" type="text" placeholder="Alex Chen Consulting Ltd." value="Alex Chen Consulting">
+            </div>
+            <div class="form-group">
+              <label class="label">Business Address</label>
+              <textarea class="input" rows="2" placeholder="Street, City, Postcode, Country">42 Innovation Street, London EC1A 1BB, United Kingdom</textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="label">Logo (for invoices)</label>
+              <div style="background:var(--bg-elevated);border:2px dashed var(--border-mid);border-radius:var(--radius-md);padding:var(--space-5);text-align:center;cursor:pointer;color:var(--text-muted);">
+                <i data-lucide="upload-cloud" style="width:28px;height:28px;display:block;margin:0 auto var(--space-2);opacity:0.5;"></i>
+                <div style="font-size:13px;">Click to upload or drag a PNG/SVG</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:var(--space-5);display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" onclick="saveSettings('payment')">
+              <i data-lucide="check" style="width:15px;height:15px;"></i>
+              Save Payment Settings
+            </button>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+
+    <!-- Delete confirmation modal -->
+    <div class="modal-overlay" id="delete-modal">
+      <div class="modal" style="max-width:440px;">
+        <div class="modal-header">
+          <div class="modal-title" style="color:var(--danger);">Delete Account</div>
+          <button class="modal-close" onclick="closeDeleteModal()"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
+        </div>
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:var(--space-4);">This will permanently delete your Humiint account, including all proposals, contracts, earnings history and course content. This cannot be undone.</p>
+        <div class="form-group">
+          <label class="label">Type <strong style="color:var(--danger);">DELETE</strong> to confirm</label>
+          <input class="input" id="delete-confirm-input" type="text" placeholder="DELETE">
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+          <button class="btn btn-danger" onclick="confirmDelete()">Permanently Delete</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  initPage();
+};
+
+function initPage() {
+  loadFromStorage();
+  initDayToggles();
+  // Update slug preview on input
+  const slugInput = document.getElementById('pf-username');
+  if (slugInput) slugInput.addEventListener('input', () => {
+    const el = document.getElementById('slug-preview');
+    if (el) el.textContent = slugInput.value || 'your-slug';
+  });
+}
+
+function loadFromStorage() {
+  const saved = localStorage.getItem('expert_settings');
+  if (!saved) return;
+  try {
+    const data = JSON.parse(saved);
+    if (data.name && document.getElementById('pf-name')) document.getElementById('pf-name').value = data.name;
+    if (data.tagline && document.getElementById('pf-tagline')) document.getElementById('pf-tagline').value = data.tagline;
+  } catch(e) {}
+}
+
+function saveSettings(section) {
+  const data = {};
+  if (section === 'profile') {
+    data.name = document.getElementById('pf-name')?.value;
+    data.tagline = document.getElementById('pf-tagline')?.value;
+  }
+  const existing = JSON.parse(localStorage.getItem('expert_settings') || '{}');
+  localStorage.setItem('expert_settings', JSON.stringify({ ...existing, ...data }));
+  if (window.showToast) showToast('Settings saved successfully', 'success');
+  else alert('Settings saved!');
+}
+
+function switchPanel(id) {
+  document.querySelectorAll('.settings-tab-content').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.settings-nav-item').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('active');
+  const btn = document.querySelector(`.settings-nav-item[data-panel="${id}"]`);
+  if (btn) btn.classList.add('active');
+  if (window.lucide) lucide.createIcons();
+}
+
+function selectRadioCard(el, name) {
+  document.querySelectorAll(`[name="${name}"]`).forEach(inp => {
+    inp.closest('.radio-card')?.classList.remove('selected');
+  });
+  el.classList.add('selected');
+}
+
+function selectAvail(el) {
+  document.querySelectorAll('.avail-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectDuration(el) {
+  el.classList.toggle('selected');
+}
+
+function selectDigest(el) {
+  document.querySelectorAll('.digest-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function initDayToggles() {
+  document.querySelectorAll('#days-row .day-cb').forEach(cb => {
+    cb.addEventListener('click', () => cb.classList.toggle('selected'));
+  });
+}
+
+function copyLink() {
+  const slug = document.getElementById('pf-username')?.value || 'alex-chen';
+  const url = 'https://humiint.com/expert/' + slug;
+  if (navigator.clipboard) navigator.clipboard.writeText(url);
+  if (window.showToast) showToast('Profile link copied!', 'success');
+}
+
+
+function toggle2FA(cb) {
+  const section = document.getElementById('qr-section');
+  if (section) {
+    section.style.display = cb.checked ? 'flex' : 'none';
+    if (cb.checked && window.lucide) lucide.createIcons({ nodes: [section] });
+  }
+}
+
+function toggleQuietHours(cb) {
+  const el = document.getElementById('quiet-times');
+  if (el) { el.style.opacity = cb.checked ? '1' : '0.4'; el.style.pointerEvents = cb.checked ? 'auto' : 'none'; }
+}
+
+function revokeSession(btn) {
+  const row = btn.closest('.session-row');
+  if (row) row.style.opacity = '0.4';
+  if (window.showToast) showToast('Session revoked', 'info');
+}
+
+function showDeleteModal() {
+  document.getElementById('delete-modal').classList.add('open');
+}
+function closeDeleteModal() {
+  document.getElementById('delete-modal').classList.remove('open');
+  const inp = document.getElementById('delete-confirm-input');
+  if (inp) inp.value = '';
+}
+function confirmDelete() {
+  const inp = document.getElementById('delete-confirm-input');
+  if (inp?.value !== 'DELETE') {
+    if (window.showToast) showToast('Please type DELETE to confirm', 'error');
+    return;
+  }
+  closeDeleteModal();
+  if (window.showToast) showToast('Account deletion requested. You will receive a confirmation email.', 'info');
+}
+
+loadShell();
+
+// ── Add Payout Method Modal ────────────────────────────────────
+var selectedPayoutType = 'bank';
+
+function openPayoutModal() {
+  selectedPayoutType = 'bank';
+  document.querySelectorAll('.pm-tile').forEach(function(t){ t.classList.remove('selected'); });
+  var first = document.querySelector('.pm-tile[data-pm="bank"]');
+  if (first) first.classList.add('selected');
+  renderPayoutFields('bank');
+  var modal = document.getElementById('payout-modal');
+  if (modal) modal.classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [modal] });
+}
+
+function closePayoutModal() {
+  var modal = document.getElementById('payout-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function selectPayoutType(type, el) {
+  selectedPayoutType = type;
+  document.querySelectorAll('.pm-tile').forEach(function(t){ t.classList.remove('selected'); });
+  if (el) el.classList.add('selected');
+  renderPayoutFields(type);
+}
+
+function renderPayoutFields(type) {
+  var container = document.getElementById('payout-fields');
+  if (!container) return;
+  var fields = {
+    bank: '<div class="form-group"><label class="label">Bank Name</label><input class="input" type="text" id="pm-bank-name" placeholder="e.g. DBS Bank, OCBC, Standard Chartered"></div>' +
+          '<div class="form-row"><div class="form-group" style="margin-bottom:0;"><label class="label">Account Holder Name</label><input class="input" type="text" id="pm-acct-name" placeholder="Full legal name"></div>' +
+          '<div class="form-group" style="margin-bottom:0;"><label class="label">Account Number</label><input class="input" type="text" id="pm-acct-num" placeholder="e.g. 0123456789"></div></div>' +
+          '<div class="form-row"><div class="form-group" style="margin-bottom:0;"><label class="label">SWIFT / BIC Code</label><input class="input" type="text" id="pm-swift" placeholder="e.g. DBSSSGSG"></div>' +
+          '<div class="form-group" style="margin-bottom:0;"><label class="label">Currency</label><select class="select" id="pm-currency"><option value="SGD" selected>SGD — Singapore Dollar</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="HKD">HKD — Hong Kong Dollar</option></select></div></div>',
+    paynow: '<div style="background:rgba(61,127,255,.07);border:1px solid rgba(61,127,255,.2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-4);">PayNow is Singapore\'s instant transfer network. Payments are received in SGD immediately.</div>' +
+            '<div class="form-group"><label class="label">PayNow Type</label><select class="select" id="pm-paynow-type" onchange="updatePayNowLabel(this.value)"><option value="mobile">Mobile Number</option><option value="nric">NRIC / FIN</option><option value="uen">UEN (Business)</option></select></div>' +
+            '<div class="form-group"><label class="label" id="pm-paynow-id-label">Mobile Number</label><input class="input" type="text" id="pm-paynow-id" placeholder="+65 9123 4567"></div>' +
+            '<div class="form-group"><label class="label">Display Name (optional)</label><input class="input" type="text" id="pm-paynow-name" placeholder="Name shown to payers"></div>',
+    wise: '<div style="background:rgba(61,127,255,.07);border:1px solid rgba(61,127,255,.2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-4);">Wise supports multi-currency payouts with low fees. Accepts SGD, USD, EUR, GBP and more.</div>' +
+          '<div class="form-group"><label class="label">Wise Email Address</label><input class="input" type="email" id="pm-wise-email" placeholder="your@email.com"></div>' +
+          '<div class="form-group"><label class="label">Payout Currency</label><select class="select" id="pm-wise-currency"><option value="SGD" selected>SGD — Singapore Dollar</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option></select></div>',
+    paypal: '<div class="form-group"><label class="label">PayPal Email Address</label><input class="input" type="email" id="pm-paypal-email" placeholder="your@paypal.com"></div>' +
+            '<div class="form-group"><label class="label">Payout Currency</label><select class="select" id="pm-paypal-currency"><option value="USD" selected>USD — US Dollar</option><option value="SGD">SGD — Singapore Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option></select></div>',
+    paylah: '<div style="background:rgba(61,127,255,.07);border:1px solid rgba(61,127,255,.2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-4);">DBS PayLah! is a Singapore mobile wallet. Payouts are in SGD to registered DBS/POSB users.</div>' +
+            '<div class="form-group"><label class="label">Mobile Number</label><input class="input" type="tel" id="pm-paylah-mobile" placeholder="+65 9123 4567"></div>' +
+            '<div class="form-group"><label class="label">Account Name</label><input class="input" type="text" id="pm-paylah-name" placeholder="Full name on DBS account"></div>',
+    grabpay: '<div style="background:rgba(61,127,255,.07);border:1px solid rgba(61,127,255,.2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-4);">GrabPay is a Singapore e-wallet accepted on the Grab platform. Payouts credited in SGD.</div>' +
+             '<div class="form-group"><label class="label">Mobile Number (GrabPay registered)</label><input class="input" type="tel" id="pm-grabpay-mobile" placeholder="+65 9123 4567"></div>',
+  };
+  container.innerHTML = fields[type] || '';
+  if (window.lucide) lucide.createIcons({ nodes: [container] });
+}
+
+function updatePayNowLabel(val) {
+  var lbl = document.getElementById('pm-paynow-id-label');
+  var inp = document.getElementById('pm-paynow-id');
+  var map = { mobile: { label: 'Mobile Number', placeholder: '+65 9123 4567' }, nric: { label: 'NRIC / FIN Number', placeholder: 'S1234567A' }, uen: { label: 'UEN (Business Registration)', placeholder: '202012345A' } };
+  if (lbl && map[val]) lbl.textContent = map[val].label;
+  if (inp && map[val]) inp.placeholder = map[val].placeholder;
+}
+
+function savePayoutMethod() {
+  showToast('Payout method added successfully!', 'success');
+  closePayoutModal();
+}
+</script>
+
+<!-- Add Payout Method Modal -->
+<div class="modal-overlay" id="payout-modal" onclick="if(event.target===this)closePayoutModal()">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header">
+      <h2 class="modal-title">Add Payout Method</h2>
+      <button class="modal-close" onclick="closePayoutModal()"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="label" style="margin-bottom:var(--space-3);display:block;">Select Method</label>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);margin-bottom:var(--space-5);">
+          <div class="pm-tile selected" data-pm="bank" onclick="selectPayoutType('bank',this)" style="background:var(--bg-elevated);border:2px solid var(--cta);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="landmark" style="width:22px;height:22px;color:var(--cta);display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">Bank Transfer</div>
+            <div style="font-size:10px;color:var(--text-muted);">Global</div>
+          </div>
+          <div class="pm-tile" data-pm="paynow" onclick="selectPayoutType('paynow',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="zap" style="width:22px;height:22px;color:var(--gold);display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">PayNow</div>
+            <div style="font-size:10px;color:var(--text-muted);">Singapore</div>
+          </div>
+          <div class="pm-tile" data-pm="wise" onclick="selectPayoutType('wise',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="globe" style="width:22px;height:22px;color:var(--success);display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">Wise</div>
+            <div style="font-size:10px;color:var(--text-muted);">Multi-currency</div>
+          </div>
+          <div class="pm-tile" data-pm="paypal" onclick="selectPayoutType('paypal',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="wallet" style="width:22px;height:22px;color:#009CDE;display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">PayPal</div>
+            <div style="font-size:10px;color:var(--text-muted);">Global</div>
+          </div>
+          <div class="pm-tile" data-pm="paylah" onclick="selectPayoutType('paylah',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="smartphone" style="width:22px;height:22px;color:#E2001A;display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">DBS PayLah!</div>
+            <div style="font-size:10px;color:var(--text-muted);">Singapore</div>
+          </div>
+          <div class="pm-tile" data-pm="grabpay" onclick="selectPayoutType('grabpay',this)" style="background:var(--bg-elevated);border:2px solid var(--border-dim);border-radius:var(--radius-md);padding:var(--space-3);cursor:pointer;text-align:center;transition:all .15s;">
+            <i data-lucide="car" style="width:22px;height:22px;color:#00B14F;display:block;margin:0 auto var(--space-1);"></i>
+            <div style="font-size:12px;font-weight:600;">GrabPay</div>
+            <div style="font-size:10px;color:var(--text-muted);">Singapore</div>
+          </div>
+        </div>
+      </div>
+      <div id="payout-fields"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closePayoutModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePayoutMethod()">
+        <i data-lucide="check" style="width:14px;height:14px;"></i> Save Payout Method
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+.pm-tile.selected { border-color: var(--cta) !important; background: var(--cta-dim) !important; }
+.pm-tile:hover { border-color: var(--border-strong) !important; }
+.pm-tile.selected:hover { border-color: var(--cta) !important; }
+</style>
+</body>
+</html>

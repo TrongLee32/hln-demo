@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Workspace — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* ── Project selector ── */
+    .project-selector {
+      display:flex; gap:var(--space-3); flex-wrap:wrap;
+      margin-bottom:var(--space-5);
+    }
+    .project-tab {
+      padding:var(--space-3) var(--space-4);
+      border-radius:var(--radius-md);
+      border:1px solid var(--border-dim);
+      background:var(--bg-surface);
+      cursor:pointer;
+      transition:all var(--transition-fast);
+      min-width:200px;
+    }
+    .project-tab:hover { border-color:var(--border-mid); background:var(--bg-elevated); }
+    .project-tab.active { border-color:var(--cta); background:rgba(61,127,255,0.06); }
+    .project-tab__title { font-size:14px; font-weight:600; color:var(--text-primary); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .project-tab__meta { font-size:12px; color:var(--text-muted); }
+    .project-tab__status { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
+
+    /* ── Workspace layout ── */
+    .workspace-outer {
+      display:grid;
+      grid-template-columns:1fr 300px;
+      gap:var(--space-5);
+      align-items:start;
+    }
+
+    /* ── Contract header ── */
+    .contract-header {
+      background:linear-gradient(135deg,var(--bg-surface) 0%,rgba(61,127,255,0.05) 100%);
+      border:1px solid rgba(61,127,255,0.2);
+      border-radius:var(--radius-lg);
+      padding:var(--space-5);
+      margin-bottom:var(--space-5);
+    }
+    .contract-header__top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:var(--space-4); }
+    .contract-header__title { font-family:var(--font-display); font-size:20px; font-weight:700; margin-bottom:4px; }
+    .contract-header__client { font-size:13px; color:var(--text-secondary); display:flex; align-items:center; gap:var(--space-2); }
+    .contract-value { font-family:var(--font-mono); font-size:22px; color:var(--gold); font-weight:500; }
+    .contract-type-label { font-size:12px; color:var(--text-muted); margin-top:2px; }
+    .progress-wrap { }
+    .progress-label { display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary); margin-bottom:5px; }
+    .progress-bar { height:6px; background:var(--border-mid); border-radius:3px; overflow:hidden; }
+    .progress-fill { height:100%; background:var(--cta); border-radius:3px; transition:width 0.6s; }
+
+    /* ── Kanban board ── */
+    .kanban-board {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:var(--space-4);
+      align-items:start;
+    }
+    .kanban-col {
+      background:var(--bg-elevated);
+      border-radius:var(--radius-lg);
+      border:1px solid var(--border-dim);
+      overflow:hidden;
+    }
+    .kanban-col__header {
+      padding:var(--space-3) var(--space-4);
+      border-bottom:1px solid var(--border-dim);
+      display:flex; align-items:center; gap:var(--space-2);
+    }
+    .kanban-col__dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .kanban-col__title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-secondary); flex:1; }
+    .kanban-col__count {
+      font-family:var(--font-mono); font-size:11px; font-weight:600;
+      background:var(--bg-surface); color:var(--text-muted);
+      padding:1px 7px; border-radius:var(--radius-full);
+    }
+    .kanban-cards { padding:var(--space-3); display:flex; flex-direction:column; gap:var(--space-3); min-height:120px; }
+
+    /* ── Kanban card ── */
+    .kanban-card {
+      background:var(--bg-surface);
+      border:1px solid var(--border-dim);
+      border-radius:var(--radius-md);
+      padding:var(--space-3) var(--space-4);
+      cursor:pointer;
+      transition:border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .kanban-card:hover { border-color:var(--border-mid); box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    .kanban-card--review { border-color:rgba(245,158,11,0.4); }
+    .kanban-card--overdue { border-color:rgba(239,68,68,0.35); }
+    .kanban-card__title { font-size:13px; font-weight:600; margin-bottom:var(--space-2); line-height:1.4; }
+    .kanban-card__deadline { font-size:11px; display:flex; align-items:center; gap:4px; margin-bottom:var(--space-3); }
+    .kanban-card__badges { display:flex; gap:var(--space-1); flex-wrap:wrap; margin-bottom:var(--space-2); }
+    .kanban-card__actions { display:flex; gap:var(--space-1); flex-wrap:wrap; margin-top:var(--space-2); }
+
+    /* payment badges */
+    .pbadge-escrowed { background:var(--gold-dim); color:var(--gold); border-radius:var(--radius-full); font-size:10px; font-weight:600; padding:1px 7px; }
+    .pbadge-released { background:var(--success-dim); color:var(--success); border-radius:var(--radius-full); font-size:10px; font-weight:600; padding:1px 7px; }
+
+    /* ── Right sidebar ── */
+    .sidebar-card {
+      background:var(--bg-surface); border:1px solid var(--border-dim);
+      border-radius:var(--radius-lg); padding:var(--space-5); margin-bottom:var(--space-4);
+    }
+    .sidebar-card__title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:var(--space-4); }
+    .info-row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:var(--space-2); }
+    .info-row__label { color:var(--text-muted); }
+    .info-row__value { font-weight:500; }
+    .escrow-meter { height:6px; background:var(--border-mid); border-radius:3px; margin:var(--space-3) 0; overflow:hidden; }
+    .escrow-fill { height:100%; background:linear-gradient(90deg,var(--success),var(--gold)); border-radius:3px; }
+
+    /* activity */
+    .activity-feed { display:flex; flex-direction:column; gap:var(--space-3); }
+    .activity-item { display:flex; gap:var(--space-3); }
+    .activity-avatar {
+      width:30px; height:30px; border-radius:50%; flex-shrink:0;
+      background:var(--bg-elevated); display:flex; align-items:center; justify-content:center;
+      font-size:10px; font-weight:700; color:var(--gold); border:1px solid var(--border-dim);
+    }
+    .activity-content { flex:1; min-width:0; }
+    .activity-name { font-size:12px; font-weight:600; }
+    .activity-text { font-size:12px; color:var(--text-secondary); margin-left:4px; }
+    .activity-time { font-size:11px; color:var(--text-muted); margin-top:1px; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.7);
+      display:flex; align-items:center; justify-content:center;
+      z-index:1000; opacity:0; pointer-events:none;
+      transition:opacity var(--transition-base);
+    }
+    .modal-overlay.open { opacity:1; pointer-events:all; }
+    .modal {
+      background:var(--bg-surface); border:1px solid var(--border-mid);
+      border-radius:var(--radius-xl); padding:var(--space-6);
+      width:100%; max-width:520px;
+      transform:translateY(20px); transition:transform var(--transition-base);
+      max-height:90vh; overflow-y:auto;
+    }
+    .modal-overlay.open .modal { transform:translateY(0); }
+    .modal__header { display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-5); }
+    .modal__title { font-family:var(--font-display); font-size:20px; font-weight:700; }
+    .modal__close { background:none; border:none; color:var(--text-muted); cursor:pointer; }
+    .modal__close:hover { color:var(--text-primary); }
+    .form-group { margin-bottom:var(--space-4); }
+    .form-label { display:block; font-size:13px; font-weight:600; color:var(--text-secondary); margin-bottom:6px; }
+    .form-textarea {
+      width:100%; padding:10px 12px; background:var(--bg-elevated);
+      border:1px solid var(--border-mid); border-radius:var(--radius-md);
+      color:var(--text-primary); font-size:14px; font-family:var(--font-body);
+      min-height:90px; resize:vertical; line-height:1.6; outline:none;
+      transition:border-color var(--transition-fast);
+    }
+    .form-textarea:focus { border-color:var(--cta); }
+    .upload-zone {
+      border:2px dashed var(--border-mid); border-radius:var(--radius-md);
+      padding:var(--space-5); text-align:center;
+      cursor:pointer; transition:border-color var(--transition-fast);
+      color:var(--text-muted);
+    }
+    .upload-zone:hover { border-color:var(--cta); color:var(--text-secondary); }
+
+    /* Task detail panel */
+    .task-detail-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.6);
+      z-index:900; opacity:0; pointer-events:none; transition:opacity var(--transition-base);
+    }
+    .task-detail-overlay.open { opacity:1; pointer-events:all; }
+    .task-detail-panel {
+      position:fixed; right:0; top:0; bottom:0; width:420px;
+      background:var(--bg-surface); border-left:1px solid var(--border-mid);
+      overflow-y:auto; padding:var(--space-6);
+      transform:translateX(100%); transition:transform var(--transition-base);
+      z-index:901;
+    }
+    .task-detail-overlay.open .task-detail-panel { transform:translateX(0); }
+    .task-detail__close { position:absolute; top:var(--space-4); right:var(--space-4); background:none; border:none; color:var(--text-muted); cursor:pointer; }
+    .comment-list { display:flex; flex-direction:column; gap:var(--space-3); }
+    .comment-item { display:flex; gap:var(--space-3); }
+    .comment-avatar {
+      width:32px; height:32px; border-radius:50%; flex-shrink:0;
+      background:var(--bg-elevated); display:flex; align-items:center; justify-content:center;
+      font-size:11px; font-weight:700; color:var(--gold); border:1px solid var(--border-dim);
+    }
+    .comment-body { flex:1; }
+    .comment-author { font-size:13px; font-weight:600; }
+    .comment-text { font-size:13px; color:var(--text-secondary); margin-top:2px; line-height:1.5; }
+    .comment-time { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+    /* Terminate button in contract details */
+    .terminate-btn {
+      margin-top:var(--space-3);
+      width:100%;
+      color:var(--danger);
+      border-color:rgba(239,68,68,0.3);
+    }
+    .terminate-btn:hover { background:rgba(239,68,68,0.08); }
+
+    /* Termination modal warning */
+    .termination-warning {
+      background:rgba(239,68,68,0.08);
+      border:1px solid rgba(239,68,68,0.25);
+      border-radius:var(--radius-md);
+      padding:var(--space-4);
+      margin-bottom:var(--space-4);
+      display:flex;
+      gap:var(--space-3);
+      font-size:13px;
+      color:var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-header__title" style="margin-bottom:0;">Assignments</h1>
+        <p class="page-header__sub" style="margin-top:4px;">Track and manage your active project assignments</p>
+      </div>
+    </div>
+
+    <div id="assignment-list"></div>
+
+    <!-- Empty state -->
+    <div id="workspace-empty" style="display:none;">
+      <div class="empty-state">
+        <div class="empty-state__icon"><i data-lucide="briefcase" style="width:56px;height:56px;"></i></div>
+        <div class="empty-state__title">No active projects</div>
+        <div class="empty-state__desc">Apply to jobs to get your first contract</div>
+        <button class="btn btn-primary" onclick="navigate('#/expert/jobs-browse')" style="margin-top:var(--space-4);">Browse Jobs</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Submit Output Modal -->
+<div class="modal-overlay" id="submit-modal">
+  <div class="modal">
+    <div class="modal__header">
+      <h2 class="modal__title">Submit Output</h2>
+      <button class="modal__close" onclick="closeModal()"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:var(--space-4);">
+      Submitting output for: <strong id="modal-asgn-title" style="color:var(--text-primary);"></strong>
+    </p>
+    <div class="form-group">
+      <div class="upload-zone" onclick="triggerUpload()">
+        <i data-lucide="upload-cloud" style="width:32px;height:32px;display:block;margin:0 auto var(--space-3);"></i>
+        <div style="font-size:14px;margin-bottom:4px;">Drag &amp; drop or click to upload</div>
+        <div style="font-size:12px;">PDF, DOC, ZIP, images — up to 50MB</div>
+        <div id="upload-status" style="font-size:12px;color:var(--success);margin-top:var(--space-2);display:none;"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Note for client</label>
+      <textarea class="form-textarea" id="submit-note" placeholder="Describe your deliverable…"></textarea>
+    </div>
+    <div style="display:flex;gap:var(--space-3);">
+      <button class="btn btn-ghost" onclick="closeModal()" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" onclick="submitOutput()" style="flex:1;">
+        <i data-lucide="send" style="width:14px;height:14px;"></i> Submit for Review
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Task Detail Panel -->
+<div class="task-detail-overlay" id="task-detail-overlay">
+  <div class="task-detail-panel">
+    <button class="task-detail__close" onclick="closeTaskDetail()">
+      <i data-lucide="x" style="width:20px;height:20px;"></i>
+    </button>
+    <div id="task-detail-content"></div>
+  </div>
+</div>
+
+<!-- Termination Confirmation Modal -->
+<div class="modal-overlay" id="termination-modal" onclick="if(event.target===this)closeTerminationModal()">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal__header">
+      <h2 class="modal__title" style="color:var(--danger);">
+        <i data-lucide="alert-triangle" style="width:20px;height:20px;display:inline;vertical-align:middle;margin-right:8px;"></i>
+        Request Termination
+      </h2>
+      <button class="modal__close" onclick="closeTerminationModal()">
+        <i data-lucide="x" style="width:20px;height:20px;"></i>
+      </button>
+    </div>
+
+    <div class="termination-warning">
+      <i data-lucide="alert-circle" style="width:16px;height:16px;color:var(--danger);flex-shrink:0;margin-top:1px;"></i>
+      <span>Requesting termination will notify the client and place the contract under review. Escrowed funds will be held pending resolution. This action cannot be undone.</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Reason for Termination <span style="color:var(--danger);">*</span></label>
+      <textarea class="form-textarea" id="termination-reason" rows="4"
+        placeholder="Please describe why you are requesting to terminate this contract. Be specific — this will be reviewed by the platform."></textarea>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:var(--space-5);">
+      The client will receive a notification and both parties will be asked to confirm. Platform support may be involved if there is a dispute.
+    </div>
+
+    <div style="display:flex;gap:var(--space-3);">
+      <button class="btn btn-secondary" onclick="closeTerminationModal()" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmTermination()"
+        style="flex:1;background:var(--danger);border-color:var(--danger);">
+        <i data-lucide="alert-triangle" style="width:14px;height:14px;"></i>
+        Confirm Termination Request
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Assignment Detail Modal -->
+<div id="asgn-detail-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:var(--bg-surface);border:1px solid var(--border-mid);border-radius:var(--radius-xl);padding:var(--space-6);width:100%;max-width:500px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-5);">
+      <h2 style="font-size:18px;font-weight:700;margin:0;" id="asgn-detail-title">Assignment Details</h2>
+      <button onclick="document.getElementById('asgn-detail-modal').style.display='none'" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:20px;">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:var(--space-3);">
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px;">Status</div><div id="asgn-detail-status" style="font-size:14px;"></div></div>
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px;">Client</div><div id="asgn-detail-client" style="font-size:14px;"></div></div>
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px;">Description</div><div id="asgn-detail-desc" style="font-size:14px;line-height:1.6;color:var(--text-secondary);"></div></div>
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px;">Due Date</div><div id="asgn-detail-due" style="font-size:14px;font-family:monospace;"></div></div>
+      <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:4px;">Value</div><div id="asgn-detail-value" style="font-size:14px;color:var(--gold);font-family:monospace;"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Assignment Edit Modal -->
+<div id="asgn-edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:var(--bg-surface);border:1px solid var(--border-mid);border-radius:var(--radius-xl);padding:var(--space-6);width:100%;max-width:500px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-5);">
+      <h2 style="font-size:18px;font-weight:700;margin:0;">Edit Assignment</h2>
+      <button onclick="document.getElementById('asgn-edit-modal').style.display='none'" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:20px;">×</button>
+    </div>
+    <input type="hidden" id="edit-asgn-id">
+    <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+      <div>
+        <label style="font-size:12px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Title</label>
+        <input id="edit-asgn-title" class="input" style="width:100%;font-size:14px;" />
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Description</label>
+        <textarea id="edit-asgn-desc" style="width:100%;min-height:80px;padding:10px 12px;background:var(--bg-elevated);border:1px solid var(--border-mid);border-radius:var(--radius-md);color:var(--text-primary);font-size:14px;resize:vertical;outline:none;font-family:inherit;"></textarea>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Due Date</label>
+        <input type="date" id="edit-asgn-due" class="input" style="width:100%;font-size:14px;" />
+      </div>
+    </div>
+    <div style="display:flex;gap:var(--space-3);margin-top:var(--space-5);">
+      <button class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('asgn-edit-modal').style.display='none'">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveEditAsgn()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+var EXPERT_ID = '';
+var allContracts = [];
+var allAssignments = [];
+var allAssignmentsCache = [];
+var clientMap = {};
+var jobMap = {};
+var currentContractId = null;
+var submitTargetId = null;
+
+async function loadShell() {
+  try {
+    var [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initExpertSidebar) initExpertSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await loadAssignments();
+};
+
+async function loadAssignments() {
+  var user = window.getCurrentUser ? getCurrentUser() : null;
+  var expertId = (user && user.role === 'expert') ? user.id : null;
+  var el = document.getElementById('assignment-list');
+  if (!el) return;
+
+  var contracts = [];
+  try { contracts = await dbGetAll('contracts'); } catch(e) {}
+  var mine = contracts.filter(c => c.expertId === expertId || c.expertId === 'u1');
+  allAssignmentsCache = mine;
+
+  if (mine.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:4rem;color:var(--text-muted);"><i data-lucide="briefcase" style="width:48px;height:48px;margin-bottom:1rem;opacity:0.3;"></i><p>No assignments yet.</p></div>';
+    if (window.lucide) lucide.createIcons({ nodes: [el] });
+    return;
+  }
+
+  el.innerHTML = mine.map(a => `
+    <div style="background:var(--bg-surface);border:1px solid var(--border-dim);border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-4);" id="asgn-${a.id}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-3);">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text-primary);" data-asgn-title="${a.id}">${a.title || 'Contract'}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Client ID: ${a.clientId || '—'}</div>
+        </div>
+        <span class="badge-status ${a.status === 'active' ? 'success' : a.status === 'completed' ? 'success' : 'pending'}" data-asgn-badge="${a.id}" style="font-size:11px;">${a.status || 'active'}</span>
+      </div>
+      <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-ghost" style="font-size:12px;padding:0.35rem 0.75rem;" onclick="viewAsgDetails('${a.id}')">View Details</button>
+        <select style="font-size:12px;padding:0.35rem 0.6rem;border:1px solid var(--border-mid);border-radius:var(--radius-sm);background:var(--bg-elevated);color:var(--text-primary);cursor:pointer;" onchange="changeAsgStatus('${a.id}', this.value)">
+          <option value="active" ${a.status==='active'?'selected':''}>Active</option>
+          <option value="under-review" ${a.status==='under-review'?'selected':''}>Under Review</option>
+          <option value="completed" ${a.status==='completed'?'selected':''}>Completed</option>
+          <option value="on-hold" ${a.status==='on-hold'?'selected':''}>On Hold</option>
+        </select>
+        <button class="btn btn-ghost" style="font-size:12px;padding:0.35rem 0.75rem;" onclick="uploadAsgDoc('${a.id}')">Upload Documents</button>
+        <button class="btn btn-ghost" style="font-size:12px;padding:0.35rem 0.75rem;" onclick="toggleAsgComments('${a.id}')">Comments</button>
+        <button class="btn btn-ghost" style="font-size:12px;padding:0.35rem 0.75rem;" onclick="openEditAsgn('${a.id}')">Edit</button>
+      </div>
+      <div id="comments-${a.id}" style="display:none;margin-top:var(--space-4);border-top:1px solid var(--border-dim);padding-top:var(--space-3);">
+        <div id="comment-list-${a.id}" style="margin-bottom:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2);"></div>
+        <div style="display:flex;gap:var(--space-2);">
+          <input id="comment-input-${a.id}" class="input" style="flex:1;font-size:13px;" placeholder="Add a comment…" />
+          <button class="btn btn-primary" style="font-size:12px;padding:0.35rem 0.75rem;" onclick="postComment('${a.id}')">Post</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [el] });
+}
+
+function viewAsgDetails(id) {
+  const asgn = allAssignmentsCache.find(a => a.id === id) || {};
+  document.getElementById('asgn-detail-title').textContent = asgn.title || asgn.name || 'Assignment';
+  document.getElementById('asgn-detail-status').textContent = asgn.status || 'active';
+  document.getElementById('asgn-detail-client').textContent = asgn.clientId || asgn.clientName || '—';
+  document.getElementById('asgn-detail-desc').textContent = asgn.description || asgn.deliverables || 'No description provided.';
+  document.getElementById('asgn-detail-due').textContent = asgn.dueDate ? new Date(asgn.dueDate).toLocaleDateString() : '—';
+  document.getElementById('asgn-detail-value').textContent = asgn.totalValue ? '$' + Number(asgn.totalValue).toLocaleString() : '—';
+  document.getElementById('asgn-detail-modal').style.display = 'flex';
+}
+
+async function changeAsgStatus(id, status) {
+  // Update DOM immediately
+  const badge = document.querySelector('[data-asgn-badge="' + id + '"]');
+  if (badge) {
+    badge.textContent = status.replace(/-/g, ' ');
+    badge.className = 'badge-status ' + (status === 'completed' ? 'success' : status === 'active' ? 'success' : 'pending');
+  }
+  // Update DB
+  try {
+    let rec = null;
+    try { rec = await dbGet('assignments', id); } catch(e) {}
+    if (!rec) try { rec = await dbGet('contracts', id); } catch(e) {}
+    if (rec) { rec.status = status; await dbPut(rec.id && rec.expertId !== undefined ? 'assignments' : 'contracts', rec); }
+  } catch(e) {}
+  showToast('Status updated to: ' + status, 'success');
+}
+
+function uploadAsgDoc(id) {
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = '.pdf,.docx,.png,.jpg';
+  input.onchange = function(e) {
+    if (e.target.files[0]) showToast('Document "' + e.target.files[0].name + '" uploaded', 'success');
+  };
+  input.click();
+}
+
+function toggleAsgComments(id) {
+  var el = document.getElementById('comments-' + id);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function postComment(id) {
+  var input = document.getElementById('comment-input-' + id);
+  if (!input || !input.value.trim()) return;
+  var list = document.getElementById('comment-list-' + id);
+  if (list) {
+    var item = document.createElement('div');
+    item.style.cssText = 'font-size:13px;padding:0.5rem 0.75rem;background:var(--bg-elevated);border-radius:var(--radius-sm);';
+    item.innerHTML = '<strong>You:</strong> ' + input.value.trim();
+    list.appendChild(item);
+  }
+  input.value = '';
+}
+
+async function initPage() {
+  var user = window.getCurrentUser ? getCurrentUser() : null;
+  EXPERT_ID = (user && user.role === 'expert') ? user.id : 'u1';
+
+  document.getElementById('active-badge') && (document.getElementById('active-badge').textContent = '');
+
+  try {
+    var contracts = await dbGetAll('contracts');
+    allContracts = contracts.filter(c => c.expertId === EXPERT_ID && (c.status === 'active' || c.status === 'offered'));
+
+    var assignments = await dbGetAll('assignments');
+    allAssignments = assignments;
+
+    var clients = await dbGetAll('clients');
+    clients.forEach(c => { clientMap[c.userId] = c; });
+    var jobs = await dbGetAll('jobs');
+    jobs.forEach(j => { jobMap[j.id] = j; });
+  } catch(e) {
+    console.warn('Workspace init error', e);
+  }
+
+  if (!allContracts.length) {
+    document.getElementById('workspace-empty').style.display = 'block';
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
+
+  var badge = document.getElementById('active-badge');
+  badge.textContent = allContracts.length + ' Active Contract' + (allContracts.length > 1 ? 's' : '');
+  badge.style.display = '';
+
+  renderProjectTabs();
+  selectProject(allContracts[0].id);
+}
+
+function renderProjectTabs() {
+  var sel = document.getElementById('project-selector');
+  sel.innerHTML = allContracts.map(c => {
+    var job = jobMap[c.jobId] || {};
+    var title = (job.title || 'Active Project');
+    if (title.length > 32) title = title.slice(0,29) + '…';
+    var asgns = allAssignments.filter(a => a.contractId === c.id);
+    var done  = asgns.filter(a => a.status === 'completed').length;
+    var total = asgns.length;
+    var inReview = asgns.filter(a => a.status === 'review').length;
+    var statusColor = inReview ? 'var(--warning)' : 'var(--success)';
+    return `
+    <div class="project-tab${currentContractId === c.id ? ' active' : ''}" id="ptab-${c.id}" onclick="selectProject('${c.id}')">
+      <div class="project-tab__title">${title}</div>
+      <div class="project-tab__meta">
+        <span class="project-tab__status" style="background:${statusColor};"></span>
+        ${done}/${total} tasks${inReview ? ' · ' + inReview + ' in review' : ''}
+        &nbsp;·&nbsp; ${formatUSD(c.totalValue)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectProject(contractId) {
+  currentContractId = contractId;
+  document.querySelectorAll('.project-tab').forEach(t => t.classList.remove('active'));
+  var tab = document.getElementById('ptab-' + contractId);
+  if (tab) tab.classList.add('active');
+
+  var contract = allContracts.find(c => c.id === contractId);
+  if (!contract) return;
+
+  var asgns = allAssignments.filter(a => a.contractId === contractId);
+
+  document.getElementById('workspace-content').style.display = 'grid';
+
+  renderContractHeader(contract, asgns);
+  renderKanban(asgns);
+  renderContractDetails(contract, asgns);
+  renderActivityFeed(asgns);
+}
+
+function renderContractHeader(contract, asgns) {
+  var job    = jobMap[contract.jobId] || {};
+  var client = clientMap[contract.clientId] || {};
+  var done   = asgns.filter(a => a.status === 'completed').length;
+  var total  = asgns.length;
+  var pct    = total ? Math.round((done / total) * 100) : 0;
+
+  var card = document.getElementById('contract-header');
+  card.innerHTML = `
+  <div class="contract-header__top">
+    <div>
+      <div class="contract-header__title">${job.title || 'Active Contract'}</div>
+      <div class="contract-header__client">
+        <i data-lucide="building-2" style="width:13px;height:13px;"></i>
+        ${client.companyName || 'Client'}
+        <span class="badge-status success" style="margin-left:4px;font-size:10px;">Active</span>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div class="contract-value">${formatUSD(contract.totalValue)}</div>
+      <div class="contract-type-label">${contract.type === 'fixed' ? 'Fixed Price' : 'Hourly Rate'}</div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>${done} of ${total} assignments completed</span>
+      <span style="font-weight:600;">${pct}%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
+  </div>`;
+  if (window.lucide) lucide.createIcons({ nodes: [card] });
+}
+
+function renderKanban(asgns) {
+  var cols = [
+    { key:'todo',        label:'To Do',       dot:'var(--border-mid)' },
+    { key:'in_progress', label:'In Progress',  dot:'var(--cta)'       },
+    { key:'review',      label:'In Review',    dot:'var(--warning)'   },
+    { key:'completed',   label:'Done',         dot:'var(--success)'   },
+  ];
+
+  var board = document.getElementById('kanban-board');
+  board.innerHTML = cols.map(col => {
+    var cards = asgns.filter(a => {
+      if (col.key === 'todo') return a.status === 'todo' || a.status === 'pending';
+      return a.status === col.key;
+    });
+    return `
+    <div class="kanban-col">
+      <div class="kanban-col__header">
+        <div class="kanban-col__dot" style="background:${col.dot};"></div>
+        <div class="kanban-col__title">${col.label}</div>
+        <div class="kanban-col__count">${cards.length}</div>
+      </div>
+      <div class="kanban-cards" id="kcol-${col.key}">
+        ${cards.length ? cards.map(a => buildKanbanCard(a, col.key)).join('') :
+          '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:var(--space-3);">Empty</div>'}
+      </div>
+    </div>`;
+  }).join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [board] });
+}
+
+function buildKanbanCard(asgn, colKey) {
+  var now = Date.now();
+  var deadline = new Date(asgn.deadline).getTime();
+  var isOverdue = deadline < now && asgn.status !== 'completed';
+  var dueStr = new Date(asgn.deadline).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  var dueColor = isOverdue ? 'var(--danger)' : 'var(--text-muted)';
+  var cardClass = 'kanban-card' + (colKey === 'review' ? ' kanban-card--review' : '') + (isOverdue ? ' kanban-card--overdue' : '');
+
+  var payBadge = '';
+  if (asgn.paymentStatus === 'escrowed') payBadge = `<span class="pbadge-escrowed">Escrowed ${formatUSD(asgn.assignedValue||0)}</span>`;
+  if (asgn.paymentStatus === 'released') payBadge = `<span class="pbadge-released">Released ${formatUSD(asgn.assignedValue||0)}</span>`;
+
+  var actions = '';
+  if (colKey === 'todo') {
+    actions = `<button class="btn btn-sm btn-secondary" style="font-size:11px;padding:3px 10px;" onclick="event.stopPropagation();markInProgress('${asgn.id}')">
+      <i data-lucide="play" style="width:11px;height:11px;"></i> Start
+    </button>`;
+  } else if (colKey === 'in_progress') {
+    actions = `<button class="btn btn-sm btn-primary" style="font-size:11px;padding:3px 10px;" onclick="event.stopPropagation();openSubmitModal('${asgn.id}')">
+      <i data-lucide="upload" style="width:11px;height:11px;"></i> Submit
+    </button>`;
+  } else if (colKey === 'review') {
+    actions = `<div style="font-size:11px;color:var(--warning);display:flex;align-items:center;gap:4px;">
+      <i data-lucide="clock" style="width:11px;height:11px;"></i> Awaiting review
+    </div>`;
+  }
+
+  return `
+  <div class="${cardClass}" onclick="openTaskDetail('${asgn.id}')">
+    <div class="kanban-card__title">${asgn.title}</div>
+    <div class="kanban-card__deadline" style="color:${dueColor};">
+      <i data-lucide="${isOverdue ? 'alert-circle' : 'calendar'}" style="width:11px;height:11px;"></i>
+      ${dueStr}${isOverdue ? ' · Overdue' : ''}
+    </div>
+    <div class="kanban-card__badges">${payBadge}</div>
+    <div class="kanban-card__actions">${actions}</div>
+  </div>`;
+}
+
+function renderContractDetails(contract, asgns) {
+  var escrowPct = contract.totalValue ? Math.round(((contract.escrowReleased || 0) / contract.totalValue) * 100) : 0;
+  var youReceive = Math.round(contract.totalValue * (1 - (contract.platformFee || 10) / 100));
+
+  document.getElementById('contract-details').innerHTML = `
+  <div class="info-row"><span class="info-row__label">Contract value</span><span class="info-row__value" style="font-family:var(--font-mono);color:var(--gold);">${formatUSD(contract.totalValue)}</span></div>
+  <div class="info-row"><span class="info-row__label">In escrow</span><span class="info-row__value" style="font-family:var(--font-mono);color:var(--gold);">${formatUSD(contract.escrowAmount || 0)}</span></div>
+  <div class="info-row"><span class="info-row__label">Released</span><span class="info-row__value" style="font-family:var(--font-mono);color:var(--success);">${formatUSD(contract.escrowReleased || 0)}</span></div>
+  <div class="escrow-meter"><div class="escrow-fill" style="width:${escrowPct}%;"></div></div>
+  <div style="font-size:11px;color:var(--text-muted);text-align:right;margin-bottom:var(--space-4);">${escrowPct}% released</div>
+  <div class="info-row"><span class="info-row__label">Platform fee</span><span class="info-row__value">${contract.platformFee || 10}%</span></div>
+  <div class="info-row"><span class="info-row__label">You receive</span><span class="info-row__value" style="font-family:var(--font-mono);color:var(--success);">${formatUSD(youReceive)}</span></div>
+  <div class="info-row"><span class="info-row__label">Type</span><span class="info-row__value">${contract.type === 'fixed' ? 'Fixed Price' : 'Hourly'}</span></div>
+  <div class="info-row"><span class="info-row__label">Signed</span><span class="info-row__value">${contract.signedAt ? timeAgo(contract.signedAt) : 'Pending'}</span></div>
+  <div style="margin-top:var(--space-4);">
+    <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="navigate('#/messages')">
+      <i data-lucide="message-circle" style="width:13px;height:13px;"></i> Message Client
+    </button>
+    <button class="btn btn-ghost btn-sm terminate-btn" onclick="openTerminationModal('${contract.id}')">
+      <i data-lucide="alert-triangle" style="width:13px;height:13px;"></i> Request Termination
+    </button>
+  </div>`;
+}
+
+function renderActivityFeed(asgns) {
+  var comments = [];
+  for (var asgn of asgns) {
+    for (var c of (asgn.comments || [])) {
+      comments.push({ ...c, asgnTitle: asgn.title });
+    }
+  }
+  comments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  var feed = document.getElementById('activity-feed');
+  if (!comments.length) {
+    feed.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">No activity yet</div>';
+    return;
+  }
+
+  feed.innerHTML = comments.slice(0, 6).map(c => {
+    var isMe = c.authorId === EXPERT_ID;
+    var name = isMe ? 'You' : 'Client';
+    var initl = name.slice(0,2).toUpperCase();
+    return `
+    <div class="activity-item">
+      <div class="activity-avatar">${initl}</div>
+      <div class="activity-content">
+        <span class="activity-name">${name}</span>
+        <span class="activity-text">${c.content.length > 80 ? c.content.slice(0,78)+'…' : c.content}</span>
+        <div class="activity-time">${timeAgo(c.createdAt)} · ${c.asgnTitle}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Task Detail Panel ─────────────────────────────────────────
+function openTaskDetail(asgnId) {
+  var asgn = allAssignments.find(a => a.id === asgnId);
+  if (!asgn) return;
+
+  var statusHtml = {
+    todo:        '<span style="background:var(--bg-elevated);color:var(--text-secondary);border-radius:9999px;font-size:11px;font-weight:600;padding:3px 10px;">To Do</span>',
+    in_progress: '<span style="background:var(--cta-dim);color:var(--cta);border-radius:9999px;font-size:11px;font-weight:600;padding:3px 10px;">In Progress</span>',
+    pending:     '<span style="background:var(--bg-elevated);color:var(--text-secondary);border-radius:9999px;font-size:11px;font-weight:600;padding:3px 10px;">To Do</span>',
+    review:      '<span style="background:var(--warning-dim);color:var(--warning);border-radius:9999px;font-size:11px;font-weight:600;padding:3px 10px;">In Review</span>',
+    completed:   '<span style="background:var(--success-dim);color:var(--success);border-radius:9999px;font-size:11px;font-weight:600;padding:3px 10px;">Completed</span>',
+  }[asgn.status] || '';
+
+  var filesHtml = (asgn.attachments || []).map(f => `
+    <div style="display:flex;align-items:center;gap:var(--space-2);font-size:13px;padding:var(--space-2) 0;border-bottom:1px solid var(--border-dim);">
+      <i data-lucide="file" style="width:14px;height:14px;color:var(--cta);"></i>${f.name}
+    </div>`).join('') || '<div style="font-size:13px;color:var(--text-muted);">No attachments</div>';
+
+  var commentsHtml = (asgn.comments || []).length
+    ? `<div class="comment-list">${(asgn.comments||[]).map(c => {
+        var isMe = c.authorId === EXPERT_ID;
+        return `<div class="comment-item">
+          <div class="comment-avatar">${isMe ? 'Me' : 'CL'}</div>
+          <div class="comment-body">
+            <div class="comment-author">${isMe ? 'You' : 'Client'}</div>
+            <div class="comment-text">${c.content}</div>
+            <div class="comment-time">${timeAgo(c.createdAt)}</div>
+          </div>
+        </div>`;
+      }).join('')}</div>`
+    : '<div style="font-size:13px;color:var(--text-muted);">No comments yet</div>';
+
+  var actionBtn = '';
+  if (asgn.status === 'todo' || asgn.status === 'pending') {
+    actionBtn = `<button class="btn btn-secondary" onclick="markInProgress('${asgn.id}');closeTaskDetail();" style="margin-top:var(--space-4);width:100%;">
+      <i data-lucide="play" style="width:14px;height:14px;"></i> Mark In Progress
+    </button>`;
+  } else if (asgn.status === 'in_progress') {
+    actionBtn = `<button class="btn btn-primary" onclick="openSubmitModal('${asgn.id}');closeTaskDetail();" style="margin-top:var(--space-4);width:100%;">
+      <i data-lucide="upload" style="width:14px;height:14px;"></i> Submit for Review
+    </button>`;
+  }
+
+  document.getElementById('task-detail-content').innerHTML = `
+  <div style="padding-top:var(--space-2);">
+    <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-5);">
+      ${statusHtml}
+    </div>
+    <h2 style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:var(--space-2);">${asgn.title}</h2>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:var(--space-5);">
+      Due ${new Date(asgn.deadline).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
+      ${asgn.assignedValue ? '&nbsp;·&nbsp; ' + formatUSD(asgn.assignedValue) + ' escrowed' : ''}
+    </div>
+
+    <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:var(--space-5);">
+      ${asgn.description || 'No description provided.'}
+    </div>
+
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:var(--space-3);">Attachments</div>
+    <div style="margin-bottom:var(--space-5);">${filesHtml}</div>
+
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:var(--space-3);">Comments</div>
+    ${commentsHtml}
+    ${actionBtn}
+  </div>`;
+
+  document.getElementById('task-detail-overlay').classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('task-detail-content')] });
+}
+function closeTaskDetail() {
+  document.getElementById('task-detail-overlay').classList.remove('open');
+}
+
+// ── Submit Modal ─────────────────────────────────────────────
+function openSubmitModal(asgnId) {
+  submitTargetId = asgnId;
+  var asgn = allAssignments.find(a => a.id === asgnId);
+  if (!asgn) return;
+  document.getElementById('modal-asgn-title').textContent = asgn.title;
+  document.getElementById('submit-note').value = '';
+  document.getElementById('upload-status').style.display = 'none';
+  document.getElementById('submit-modal').classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('submit-modal')] });
+}
+function closeModal() { document.getElementById('submit-modal').classList.remove('open'); submitTargetId = null; }
+
+function triggerUpload() {
+  var s = document.getElementById('upload-status');
+  if (s) { s.textContent = '✓ deliverable.pdf attached (3.1 MB)'; s.style.display = 'block'; }
+}
+
+async function submitOutput() {
+  if (!submitTargetId) return;
+  var asgn = allAssignments.find(a => a.id === submitTargetId);
+  if (!asgn) return;
+  var note = document.getElementById('submit-note').value.trim();
+  asgn.status = 'review';
+  asgn.submittedAt = new Date().toISOString();
+  asgn.updatedAt = new Date().toISOString();
+  if (note) { asgn.comments = asgn.comments || []; asgn.comments.push({ authorId: EXPERT_ID, content: note, createdAt: new Date().toISOString() }); }
+  try {
+    await dbPut('assignments', asgn);
+    closeModal();
+    showToast('Submitted for client review!', 'success');
+    // Notify client of milestone submission
+    if (window.createNotification) {
+      var contract = allContracts.find(function(c){ return c.id === currentContractId; });
+      if (contract && contract.clientId) {
+        createNotification({
+          userId: contract.clientId,
+          type: 'milestone_submitted',
+          title: 'Milestone submitted for review',
+          body: 'An expert has submitted work on "' + (contract.title || 'your contract') + '" for your review.',
+          link: '#/client/workspace/' + currentContractId,
+        });
+      }
+    }
+    selectProject(currentContractId);
+  } catch(e) { showToast('Error submitting output', 'error'); }
+}
+
+async function markInProgress(asgnId) {
+  var asgn = allAssignments.find(a => a.id === asgnId);
+  if (!asgn) return;
+  asgn.status = 'in_progress';
+  asgn.updatedAt = new Date().toISOString();
+  try {
+    await dbPut('assignments', asgn);
+    showToast('Assignment started!', 'info');
+    selectProject(currentContractId);
+  } catch(e) { showToast('Error', 'error'); }
+}
+
+// ── Termination Modal ─────────────────────────────────────────
+var terminationContractId = null;
+
+function openTerminationModal(contractId) {
+  terminationContractId = contractId || currentContractId;
+  var modal = document.getElementById('termination-modal');
+  if (modal) {
+    document.getElementById('termination-reason').value = '';
+    modal.classList.add('open');
+    if (window.lucide) lucide.createIcons({ nodes: [modal] });
+  }
+}
+
+function closeTerminationModal() {
+  var modal = document.getElementById('termination-modal');
+  if (modal) modal.classList.remove('open');
+  terminationContractId = null;
+}
+
+async function confirmTermination() {
+  var reason = (document.getElementById('termination-reason')?.value || '').trim();
+  if (!reason) {
+    showToast('Please provide a reason for the termination request.', 'error');
+    return;
+  }
+
+  var contractId = terminationContractId || currentContractId;
+  var contract = allContracts.find(c => c.id === contractId);
+  if (!contract) {
+    showToast('Contract not found.', 'error');
+    return;
+  }
+
+  // Update contract status in DB
+  contract.status = 'termination_requested';
+  contract.terminationReason = reason;
+  contract.terminationRequestedAt = new Date().toISOString();
+  contract.terminationRequestedBy = EXPERT_ID;
+  contract.updatedAt = new Date().toISOString();
+
+  try {
+    await dbPut('contracts', contract);
+
+    // Notify client
+    if (window.createNotification && contract.clientId) {
+      createNotification({
+        userId: contract.clientId,
+        type: 'termination_requested',
+        title: 'Expert requested contract termination',
+        body: 'An expert has requested to terminate the contract. Reason: ' + reason.slice(0, 100),
+        link: '#/client/workspace/' + contractId,
+      });
+    }
+
+    closeTerminationModal();
+    showToast('Termination request submitted. The client has been notified.', 'success');
+
+    // Remove from active list and refresh UI
+    allContracts = allContracts.filter(c => c.id !== contractId);
+    if (!allContracts.length) {
+      document.getElementById('workspace-content').style.display = 'none';
+      document.getElementById('project-selector').innerHTML = '';
+      document.getElementById('workspace-empty').style.display = 'block';
+      if (window.lucide) lucide.createIcons();
+    } else {
+      currentContractId = null;
+      renderProjectTabs();
+      selectProject(allContracts[0].id);
+    }
+  } catch(e) {
+    showToast('Error submitting termination request.', 'error');
+    console.error(e);
+  }
+}
+
+function openEditAsgn(id) {
+  const asgn = allAssignmentsCache.find(a => a.id === id) || {};
+  document.getElementById('edit-asgn-id').value = id;
+  document.getElementById('edit-asgn-title').value = asgn.title || asgn.name || '';
+  document.getElementById('edit-asgn-desc').value = asgn.description || asgn.deliverables || '';
+  document.getElementById('edit-asgn-due').value = asgn.dueDate ? asgn.dueDate.split('T')[0] : '';
+  document.getElementById('asgn-edit-modal').style.display = 'flex';
+}
+
+async function saveEditAsgn() {
+  const id = document.getElementById('edit-asgn-id').value;
+  const title = document.getElementById('edit-asgn-title').value.trim();
+  const desc = document.getElementById('edit-asgn-desc').value.trim();
+  const due = document.getElementById('edit-asgn-due').value;
+  let rec = null;
+  try { rec = await dbGet('assignments', id); } catch(e) {}
+  if (!rec) try { rec = await dbGet('contracts', id); } catch(e) {}
+  if (rec) {
+    if (title) rec.title = title;
+    if (desc) rec.description = desc;
+    if (due) rec.dueDate = due;
+    rec.updatedAt = new Date().toISOString();
+    try {
+      await dbPut(rec.expertId !== undefined ? 'assignments' : 'contracts', rec);
+    } catch(e) {}
+    // Update in-memory cache
+    const cached = allAssignmentsCache.find(a => a.id === id);
+    if (cached) { if (title) cached.title = title; if (desc) cached.description = desc; if (due) cached.dueDate = due; }
+    // Update DOM title in the row
+    const titleEl = document.querySelector('[data-asgn-title="' + id + '"]');
+    if (titleEl && title) titleEl.textContent = title;
+    showToast('Assignment updated', 'success');
+  }
+  document.getElementById('asgn-edit-modal').style.display = 'none';
+}
+
+// Close task panel when clicking overlay background
+document.getElementById('task-detail-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeTaskDetail();
+});
+
+loadShell();
+</script>
+</body>
+</html>

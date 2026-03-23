@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search Experts — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* ── Expert card ─────────────────────────────────────────── */
+    .expert-card-rich {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      cursor: pointer;
+      transition: border-color var(--transition-base), transform var(--transition-fast), box-shadow var(--transition-base);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .expert-card-rich:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .expert-card-rich.featured-card {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, var(--bg-surface) 0%, rgba(201,168,76,0.04) 100%);
+    }
+    .expert-card-rich.featured-card:hover { box-shadow: 0 8px 32px rgba(201,168,76,0.15); }
+
+    .card-header-row {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    /* Avatar with gradient based on name */
+    .expert-avatar {
+      width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; font-weight: 700; color: #fff;
+      border: 2px solid rgba(255,255,255,0.15);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .featured-card .expert-avatar { box-shadow: 0 0 0 2px var(--gold); }
+    .expert-info { flex: 1; min-width: 0; }
+    .expert-name { font-weight: 600; font-size: 15px; color: var(--text-primary); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .expert-title-text { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Star rating display */
+    .card-rating {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 13px; margin-bottom: var(--space-3);
+    }
+    .star-display { color: var(--gold); letter-spacing: 1px; font-size: 13px; }
+    .rating-num { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
+    .rating-count { color: var(--text-muted); font-size: 12px; }
+
+    /* Skills row */
+    .card-skills {
+      display: flex; flex-wrap: wrap; gap: var(--space-1);
+      margin-bottom: var(--space-4);
+      flex: 1;
+    }
+
+    .card-footer-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--border-dim);
+      gap: var(--space-2);
+    }
+    .card-tier-line { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+    .card-rate {
+      font-family: var(--font-mono); font-size: 14px; font-weight: 600;
+      color: var(--text-primary);
+    }
+    .card-rate span { font-size: 11px; font-weight: 400; color: var(--text-muted); }
+
+    /* Save heart button */
+    .btn-heart {
+      width: 34px; height: 34px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: 1px solid var(--border-mid);
+      color: var(--text-secondary);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      flex-shrink: 0;
+    }
+    .btn-heart:hover { border-color: #EF4444; color: #EF4444; background: rgba(239,68,68,0.08); }
+    .btn-heart.saved { border-color: #EF4444; color: #EF4444; background: rgba(239,68,68,0.1); }
+    .btn-heart.saved svg { fill: #EF4444; }
+
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      40% { transform: scale(1.35); }
+      70% { transform: scale(1.15); }
+    }
+    .btn-heart.pulse { animation: heartbeat 0.4s ease; }
+
+    /* Featured badge */
+    .featured-badge {
+      position: absolute;
+      top: var(--space-3); right: var(--space-3);
+      background: var(--gold); color: #0E1117;
+      font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; padding: 2px 7px;
+      border-radius: var(--radius-full);
+    }
+
+    /* Results grid — 3 column, responsive */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+    }
+    @media (max-width: 1100px) {
+      .results-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .results-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Featured section */
+    .featured-label {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: 13px; font-weight: 600;
+      color: var(--gold); letter-spacing: 0.04em;
+      margin-bottom: var(--space-3);
+    }
+    .featured-label::before, .featured-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(201,168,76,0.2);
+    }
+    .featured-label::before { margin-right: var(--space-2); }
+    .featured-label::after  { margin-left: var(--space-2); }
+
+    /* ── Search bar ────────────────────────────────────────── */
+    .search-hero {
+      margin-bottom: var(--space-5);
+    }
+    .search-bar-wrap {
+      position: relative;
+      max-width: 640px;
+    }
+    .search-bar-wrap .search-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none;
+      display: flex; align-items: center;
+    }
+    .search-bar-wrap input {
+      padding-left: 44px !important;
+      height: 44px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    /* ── Filter chip row ───────────────────────────────────── */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: var(--space-3);
+      align-items: center;
+      padding: var(--space-3) var(--space-4);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-4);
+    }
+    .filter-group {
+      display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+    }
+    .filter-group-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .filter-sep {
+      width: 1px; height: 24px; background: var(--border-dim); flex-shrink: 0;
+    }
+
+    /* Chip buttons */
+    .chip {
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-mid);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px; font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--cta); color: var(--cta); background: var(--cta-dim); }
+    .chip.active {
+      border-color: var(--cta); color: var(--cta);
+      background: var(--cta-dim); font-weight: 600;
+    }
+    .chip.tier-guru.active   { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+    .chip.tier-senior.active { border-color: var(--info); color: var(--info); background: var(--info-dim); }
+    .chip.tier-professional.active { border-color: var(--success); color: var(--success); background: var(--success-dim); }
+    .chip.tier-rising.active { border-color: var(--warning); color: var(--warning); background: rgba(245,158,11,0.1); }
+
+    /* Verified toggle row */
+    .verified-toggle-wrap {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: 12px; color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .verified-toggle-wrap:hover { color: var(--text-primary); }
+
+    /* Rating select */
+    .rating-select {
+      height: 30px;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-mid);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .rating-select:focus { border-color: var(--cta); outline: none; color: var(--text-primary); }
+
+    /* Results meta row */
+    .results-meta-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+    .results-meta {
+      font-size: 13px; color: var(--text-secondary);
+    }
+    .results-meta strong { color: var(--text-primary); font-family: var(--font-mono); }
+
+    /* Sort + clear row */
+    .sort-clear-row {
+      display: flex; align-items: center; gap: var(--space-3);
+    }
+
+    /* Empty state */
+    .empty-results {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+      color: var(--text-muted);
+    }
+    .empty-results .empty-icon {
+      margin: 0 auto var(--space-4);
+      width: 48px; height: 48px; opacity: 0.25;
+    }
+    .empty-results h3 { font-size: 16px; color: var(--text-secondary); margin-bottom: var(--space-2); }
+    .empty-results p  { font-size: 13px; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div class="page-header__eyebrow">Expert Discovery</div>
+      <h1 class="page-header__title">Find Experts</h1>
+      <p class="page-header__sub">Search and filter top independent experts — save your favourites with the heart button.</p>
+    </div>
+
+    <!-- Search bar -->
+    <div class="search-hero">
+      <div class="search-bar-wrap">
+        <span class="search-icon">
+          <i data-lucide="search" style="width:16px;height:16px;"></i>
+        </span>
+        <input class="input" type="text" id="search-input"
+          placeholder="Search by name, title, or skill…">
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <!-- Industry -->
+      <div class="filter-group">
+        <span class="filter-group-label">Industry</span>
+        <button class="chip active" data-industry="" onclick="setIndustry(this)">All</button>
+        <button class="chip" data-industry="Fintech"    onclick="setIndustry(this)">Fintech</button>
+        <button class="chip" data-industry="AI/ML"      onclick="setIndustry(this)">AI/ML</button>
+        <button class="chip" data-industry="SaaS"       onclick="setIndustry(this)">SaaS</button>
+        <button class="chip" data-industry="HealthTech" onclick="setIndustry(this)">HealthTech</button>
+        <button class="chip" data-industry="Web3"       onclick="setIndustry(this)">Web3</button>
+        <button class="chip" data-industry="Design"     onclick="setIndustry(this)">Design</button>
+        <button class="chip" data-industry="Marketing"  onclick="setIndustry(this)">Marketing</button>
+      </div>
+
+      <div class="filter-sep"></div>
+
+      <!-- Tier -->
+      <div class="filter-group">
+        <span class="filter-group-label">Tier</span>
+        <button class="chip active"              data-tier=""             onclick="setTier(this)">All</button>
+        <button class="chip tier-guru"           data-tier="guru"         onclick="setTier(this)">Guru</button>
+        <button class="chip tier-senior"         data-tier="senior"       onclick="setTier(this)">Senior</button>
+        <button class="chip tier-professional"   data-tier="professional" onclick="setTier(this)">Professional</button>
+        <button class="chip tier-rising"         data-tier="rising_star"  onclick="setTier(this)">Rising Star</button>
+      </div>
+
+      <div class="filter-sep"></div>
+
+      <!-- Min rating -->
+      <div class="filter-group">
+        <span class="filter-group-label">Rating</span>
+        <select class="rating-select" id="filter-rating" onchange="renderResults()">
+          <option value="0">Any</option>
+          <option value="4">4.0+</option>
+          <option value="4.5" selected>4.5+</option>
+          <option value="5">5.0</option>
+        </select>
+      </div>
+
+      <div class="filter-sep"></div>
+
+      <!-- Verified toggle -->
+      <div class="filter-group">
+        <label class="verified-toggle-wrap" for="filter-verified">
+          <label class="toggle" style="margin:0;">
+            <input type="checkbox" id="filter-verified" onchange="renderResults()">
+            <span class="toggle-track"></span>
+            <span class="toggle-thumb"></span>
+          </label>
+          <span>Verified 5A only</span>
+        </label>
+      </div>
+
+      <div style="margin-left:auto;">
+        <button class="btn btn-ghost btn-sm" onclick="clearFilters()">
+          <i data-lucide="x" style="width:13px;height:13px;"></i>
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Results meta -->
+    <div class="results-meta-row">
+      <span class="results-meta"><strong id="results-count">—</strong> experts found</span>
+      <div class="sort-clear-row">
+        <select class="select" id="sort-select" style="width:190px;font-size:13px;" onchange="renderResults()">
+          <option value="relevance">Sort: Relevance</option>
+          <option value="rate-high">Rate: High → Low</option>
+          <option value="rate-low">Rate: Low → High</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Featured Section -->
+    <div id="featured-section" style="margin-bottom:var(--space-5);display:none;">
+      <div class="featured-label">
+        <i data-lucide="star" style="width:13px;height:13px;"></i>
+        Featured Experts This Week
+      </div>
+      <div class="results-grid" id="featured-grid"></div>
+    </div>
+
+    <!-- All Results -->
+    <div class="results-grid" id="results-grid"></div>
+
+  </main>
+</div>
+
+<script>
+let allExperts  = [];
+let allScores   = {};
+let savedIds    = new Set();
+let activeIndustry = '';
+let activeTier     = '';
+
+/* ── Avatar gradient helpers ─────────────────────────────── */
+const AVATAR_GRADIENTS = [
+  ['#6366F1','#8B5CF6'], ['#3B82F6','#06B6D4'], ['#10B981','#34D399'],
+  ['#F59E0B','#F97316'], ['#EF4444','#EC4899'], ['#8B5CF6','#A78BFA'],
+  ['#14B8A6','#22D3EE'], ['#F97316','#EAB308'],
+];
+function avatarGradient(name) {
+  const idx = (name || '').charCodeAt(0) % AVATAR_GRADIENTS.length;
+  const [a, b] = AVATAR_GRADIENTS[idx];
+  return `linear-gradient(135deg, ${a}, ${b})`;
+}
+
+/* ── Shell loader ────────────────────────────────────────── */
+async function loadShell() {
+  try {
+    const nb = await fetch('pages/components/navbar.html');
+    document.getElementById('navbar-placeholder').innerHTML = await nb.text();
+    const sb = await fetch('pages/components/sidebar-client.html');
+    document.getElementById('sidebar-placeholder').innerHTML = await sb.text();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+/* ── Page init ───────────────────────────────────────────── */
+async function initPage() {
+  // Load experts
+  try { allExperts = await dbGetAll('experts'); } catch(e) { allExperts = []; }
+
+  // Load saved favorites
+  try {
+    const favs = await dbGetAll('favorites');
+    const uid  = getCurrentUser()?.id;
+    favs.filter(f => f.clientId === uid).forEach(f => savedIds.add(f.expertId));
+  } catch(e) { /* favorites store may not exist — use in-memory set */ }
+
+  // Compute scores against most recent client job for relevance sort
+  let currentJob = null;
+  try {
+    const jobs = await dbGetByIndex('jobs', 'clientId', getCurrentUser()?.id || 'u5');
+    currentJob = jobs.find(j => j.status === 'published') || jobs[0] || null;
+  } catch(e) {}
+
+  if (currentJob) {
+    try {
+      const scores = await getTopExpertsForJob(currentJob.id);
+      scores.forEach(s => { allScores[s.expertId] = s; });
+    } catch(e) {}
+    for (const expert of allExperts) {
+      if (!allScores[expert.userId]) {
+        const { score, signals } = computeMatchScore(expert, currentJob);
+        allScores[expert.userId] = { score, signals, expertId: expert.userId };
+      }
+    }
+  } else {
+    allExperts.forEach(e => {
+      allScores[e.userId] = { score: 0, signals: {}, expertId: e.userId };
+    });
+  }
+
+  setupListeners();
+  renderResults();
+}
+
+/* ── Listeners ───────────────────────────────────────────── */
+function setupListeners() {
+  const debouncedRender = debounce(renderResults, 200);
+  document.getElementById('search-input').addEventListener('input', debouncedRender);
+}
+
+/* ── Filter chip setters ─────────────────────────────────── */
+function setIndustry(btn) {
+  activeIndustry = btn.dataset.industry;
+  document.querySelectorAll('[data-industry]').forEach(b =>
+    b.classList.toggle('active', b === btn)
+  );
+  renderResults();
+}
+
+function setTier(btn) {
+  activeTier = btn.dataset.tier;
+  document.querySelectorAll('[data-tier]').forEach(b =>
+    b.classList.toggle('active', b === btn)
+  );
+  renderResults();
+}
+
+/* ── Get active filters ──────────────────────────────────── */
+function getFilters() {
+  const query    = document.getElementById('search-input').value.toLowerCase().trim();
+  const verified = document.getElementById('filter-verified').checked;
+  const minRating = parseFloat(document.getElementById('filter-rating').value) || 0;
+  const sort     = document.getElementById('sort-select').value;
+  return { query, verified, minRating, sort };
+}
+
+/* ── Filter logic ────────────────────────────────────────── */
+function filterExperts(filters) {
+  return allExperts.filter(e => {
+    // Industry chip filter (check expert.industries array)
+    if (activeIndustry) {
+      const industries = (e.industries || []).map(i => i.toLowerCase());
+      const interests  = (e.interests  || []).map(i => i.toLowerCase());
+      const target = activeIndustry.toLowerCase();
+      // Also match on skills for Design/Marketing
+      const skills = (e.skills || []).map(s => s.toLowerCase());
+      const matched =
+        industries.some(i => i.includes(target)) ||
+        interests.some(i => i.includes(target)) ||
+        (activeIndustry === 'Design' && skills.some(s => ['figma','ui design','ux design','design systems'].includes(s))) ||
+        (activeIndustry === 'Marketing' && skills.some(s => ['seo','growth hacking','content strategy','copywriting','email marketing'].includes(s))) ||
+        (activeIndustry === 'Web3' && industries.some(i => i.includes('web3') || i.includes('crypto') || i.includes('blockchain')));
+      if (!matched) return false;
+    }
+    // Tier chip filter
+    if (activeTier && e.tier !== activeTier) return false;
+    // Verified filter
+    if (filters.verified && !e.isVerified) return false;
+    // Min rating
+    if (filters.minRating > 0 && (e.ratingAvg || 0) < filters.minRating) return false;
+    // Text search
+    if (filters.query) {
+      const haystack = [
+        e.displayName, e.title, ...(e.skills || []),
+        ...(e.industries || []), ...(e.interests || [])
+      ].join(' ').toLowerCase();
+      if (!haystack.includes(filters.query)) return false;
+    }
+    return true;
+  });
+}
+
+/* ── Sort logic ──────────────────────────────────────────── */
+function sortExperts(experts, sort) {
+  const withScore = experts.map(e => ({ expert: e, score: allScores[e.userId]?.score || 0 }));
+
+  if (sort === 'relevance') {
+    return applyFeaturedBoost(withScore);
+  }
+  if (sort === 'rate-high') {
+    return [...withScore].sort((a, b) => (b.expert.hourlyRate || 0) - (a.expert.hourlyRate || 0));
+  }
+  if (sort === 'rate-low') {
+    return [...withScore].sort((a, b) => (a.expert.hourlyRate || 0) - (b.expert.hourlyRate || 0));
+  }
+  if (sort === 'rating') {
+    return [...withScore].sort((a, b) => (b.expert.ratingAvg || 0) - (a.expert.ratingAvg || 0));
+  }
+  return applyFeaturedBoost(withScore);
+}
+
+/* ── Render ──────────────────────────────────────────────── */
+function renderResults() {
+  const filters  = getFilters();
+  const filtered = filterExperts(filters);
+  const sorted   = sortExperts(filtered, filters.sort);
+
+  document.getElementById('results-count').textContent = filtered.length;
+
+  // Featured only shown for relevance sort
+  const featSection = document.getElementById('featured-section');
+  const featGrid    = document.getElementById('featured-grid');
+  const mainGrid    = document.getElementById('results-grid');
+
+  if (filters.sort === 'relevance') {
+    const featured = sorted.filter(r =>
+      ['platinum','gold'].includes(r.expert.featuredTier) && r.score >= 50
+    );
+    const organic = sorted.filter(r =>
+      !['platinum','gold'].includes(r.expert.featuredTier) || r.score < 50
+    );
+
+    if (featured.length) {
+      featSection.style.display = '';
+      featGrid.innerHTML = featured.map(r => buildCard(r.expert, r.score, true)).join('');
+    } else {
+      featSection.style.display = 'none';
+    }
+
+    mainGrid.innerHTML = organic.length
+      ? organic.map(r => buildCard(r.expert, r.score, false)).join('')
+      : emptyState();
+  } else {
+    featSection.style.display = 'none';
+    mainGrid.innerHTML = sorted.length
+      ? sorted.map(r => buildCard(r.expert, r.score, false)).join('')
+      : emptyState();
+  }
+
+  if (window.lucide) lucide.createIcons({ nodes: [featGrid, mainGrid] });
+}
+
+function emptyState() {
+  return `<div class="empty-results">
+    <div class="empty-icon"><i data-lucide="search-x" style="width:48px;height:48px;"></i></div>
+    <h3>No experts found</h3>
+    <p>Try adjusting your filters or search term.</p>
+    <button class="btn btn-secondary btn-sm" style="margin-top:var(--space-4);" onclick="clearFilters()">Clear all filters</button>
+  </div>`;
+}
+
+/* ── Card builder ────────────────────────────────────────── */
+function buildCard(expert, score, isFeatured) {
+  const isSaved   = savedIds.has(expert.userId);
+  const topSkills = (expert.skills || []).slice(0, 3);
+  const rate      = expert.hourlyRate ? `$${expert.hourlyRate}<span>/hr</span>` : '<span>Rate on request</span>';
+  const rating    = expert.ratingAvg || 0;
+  const stars     = renderStarIcons(rating);
+
+  const skillsHtml = topSkills.map(s => `<span class="tag-skill">${s}</span>`).join('') +
+    (expert.skills && expert.skills.length > 3
+      ? `<span class="tag-skill" style="color:var(--text-muted);border-color:var(--border-dim);">+${expert.skills.length - 3}</span>`
+      : '');
+
+  return `
+  <div class="expert-card-rich${isFeatured ? ' featured-card' : ''}"
+       onclick="navigate('#/shared/profile-public?id=${expert.userId}')">
+    ${isFeatured ? '<div class="featured-badge">Featured</div>' : ''}
+
+    <div class="card-header-row">
+      <div class="expert-avatar" style="background:${avatarGradient(expert.displayName)};">
+        ${initials(expert.displayName)}
+      </div>
+      <div class="expert-info">
+        <div class="expert-name">${expert.displayName}</div>
+        <div class="expert-title-text">${expert.title || ''}</div>
+      </div>
+    </div>
+
+    <div class="card-rating">
+      <span class="star-display">${stars}</span>
+      <span class="rating-num">${rating > 0 ? rating.toFixed(1) : '—'}</span>
+      ${expert.jobsCompleted > 0
+        ? `<span class="rating-count">(${expert.jobsCompleted} job${expert.jobsCompleted !== 1 ? 's' : ''})</span>`
+        : `<span class="rating-count">No reviews yet</span>`}
+    </div>
+
+    <div class="card-skills">${skillsHtml}</div>
+
+    <div class="card-footer-row">
+      <div class="card-tier-line">
+        <span class="badge-tier ${tierClass(expert.tier)}">${tierLabel(expert.tier)}</span>
+        ${expert.isVerified
+          ? '<span class="badge-verified" style="font-size:10px;padding:2px 6px;"><i data-lucide="shield-check" style="width:10px;height:10px;"></i> 5A</span>'
+          : ''}
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--space-2);" onclick="event.stopPropagation()">
+        <div class="card-rate">${rate}</div>
+        <button class="btn-heart${isSaved ? ' saved' : ''}"
+          id="heart-${expert.userId}"
+          title="${isSaved ? 'Remove from saved' : 'Save expert'}"
+          onclick="toggleSave('${expert.userId}')">
+          <i data-lucide="heart" style="width:15px;height:15px;"></i>
+        </button>
+        <button class="btn btn-secondary btn-sm"
+          onclick="navigate('#/shared/profile-public?id=${expert.userId}')">
+          View Profile
+          <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderStarIcons(rating) {
+  if (!rating || rating === 0) return '☆☆☆☆☆';
+  const full  = Math.floor(rating);
+  const half  = rating % 1 >= 0.5;
+  const empty = 5 - full - (half ? 1 : 0);
+  return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
+}
+
+/* ── Save / unsave ───────────────────────────────────────── */
+async function toggleSave(expertId) {
+  const btn = document.getElementById(`heart-${expertId}`);
+  if (!btn) return;
+
+  const uid = getCurrentUser()?.id || 'guest';
+
+  if (savedIds.has(expertId)) {
+    savedIds.delete(expertId);
+    btn.classList.remove('saved', 'pulse');
+    showToast('Removed from saved', 'info');
+    // Attempt DB delete
+    try { await dbDelete('favorites', `${uid}_${expertId}`); } catch(e) {}
+  } else {
+    savedIds.add(expertId);
+    btn.classList.add('saved');
+    btn.classList.remove('pulse');
+    void btn.offsetWidth;
+    btn.classList.add('pulse');
+    showToast('Expert saved to favourites', 'success');
+    // Attempt DB add
+    try {
+      await dbAdd('favorites', {
+        id: `${uid}_${expertId}`,
+        clientId: uid,
+        expertId,
+        savedAt: new Date().toISOString(),
+      });
+    } catch(e) {}
+  }
+
+  // Re-render heart icons without full re-render to avoid jarring
+  if (window.lucide) lucide.createIcons({ nodes: [btn] });
+}
+
+/* ── Clear filters ───────────────────────────────────────── */
+function clearFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('filter-verified').checked = false;
+  document.getElementById('filter-rating').value = '0';
+  document.getElementById('sort-select').value = 'relevance';
+
+  // Reset industry chips
+  activeIndustry = '';
+  document.querySelectorAll('[data-industry]').forEach(b =>
+    b.classList.toggle('active', b.dataset.industry === '')
+  );
+
+  // Reset tier chips
+  activeTier = '';
+  document.querySelectorAll('[data-tier]').forEach(b =>
+    b.classList.toggle('active', b.dataset.tier === '')
+  );
+
+  renderResults();
+  showToast('Filters cleared', 'info');
+}
+
+loadShell();
+</script>
+</body>
+</html>

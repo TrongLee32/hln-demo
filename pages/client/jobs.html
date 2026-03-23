@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Jobs — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* Status tabs */
+    .tab-bar {
+      display: flex; gap: 0;
+      border-bottom: 1px solid var(--border-dim);
+      margin-bottom: var(--space-5);
+    }
+    .tab-item {
+      padding: var(--space-3) var(--space-4);
+      font-size: 14px; font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all var(--transition-fast);
+      display: flex; align-items: center; gap: var(--space-2);
+      white-space: nowrap;
+    }
+    .tab-item:hover { color: var(--text-primary); }
+    .tab-item.active { color: var(--cta); border-bottom-color: var(--cta); }
+    .tab-count {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 11px; font-weight: 600;
+      padding: 1px 7px; border-radius: var(--radius-full);
+      font-family: var(--font-mono);
+    }
+    .tab-item.active .tab-count { background: var(--cta-dim); color: var(--cta); }
+
+    /* Jobs table */
+    .jobs-table {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      overflow: visible;
+    }
+    .jobs-table__header {
+      display: grid;
+      grid-template-columns: 1fr 150px 120px 100px 110px 190px;
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 1px solid var(--border-dim);
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-muted);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .jobs-row {
+      display: grid;
+      grid-template-columns: 1fr 150px 120px 100px 110px 190px;
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--border-dim);
+      align-items: center;
+      transition: background var(--transition-fast);
+    }
+    .jobs-row:last-child { border-bottom: none; }
+    .jobs-row:hover { background: rgba(255,255,255,0.02); }
+
+    .jobs-row__title { font-weight: 600; font-size: 14px; color: var(--text-primary); margin-bottom: 4px; }
+    .jobs-row__industry {
+      display: inline-block;
+      background: rgba(61,127,255,0.08); color: var(--cta);
+      font-size: 10px; padding: 2px 7px; border-radius: var(--radius-full);
+      font-weight: 500; border: 1px solid rgba(61,127,255,0.15);
+    }
+    .jobs-row__budget {
+      font-family: var(--font-mono); font-size: 15px;
+      color: var(--gold); font-weight: 500;
+    }
+
+    .applicant-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 14px; font-weight: 600;
+      color: var(--text-primary);
+    }
+    .applicant-badge .sparkle {
+      color: var(--gold); font-size: 13px;
+      animation: sparkle-pulse 2s ease infinite;
+    }
+    @keyframes sparkle-pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.2); }
+    }
+
+    .row-actions { display: flex; gap: var(--space-2); align-items: center; }
+
+    /* Overflow menu */
+    .menu-wrap { position: relative; }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0; top: calc(100% + 4px);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      min-width: 160px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 100;
+      overflow: hidden;
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-item {
+      padding: var(--space-3) var(--space-4);
+      font-size: 13px; color: var(--text-secondary);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+      display: flex; align-items: center; gap: var(--space-2);
+    }
+    .dropdown-item:hover { background: var(--border-dim); color: var(--text-primary); }
+    .dropdown-item.danger:hover { background: var(--danger-dim); color: var(--danger); }
+
+    .empty-tab {
+      text-align: center;
+      padding: var(--space-8);
+      color: var(--text-muted);
+    }
+    .empty-tab__icon { font-size: 40px; margin-bottom: var(--space-3); opacity: 0.3; }
+
+    .jobs-row:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+    /* Loading skeletons */
+    .skeleton-row {
+      display: grid;
+      grid-template-columns: 1fr 150px 120px 100px 110px 190px;
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--border-dim);
+      align-items: center; gap: var(--space-4);
+    }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div>
+        <div class="page-header__eyebrow">Acme Fintech</div>
+        <h1 class="page-header__title" style="margin-bottom:0;">My Jobs</h1>
+      </div>
+      <button class="btn btn-gold" onclick="navigate('#/client/job-create')">
+        <i data-lucide="plus" style="width:16px;height:16px;"></i>
+        Post New Job
+      </button>
+    </div>
+
+    <!-- Status tabs -->
+    <div class="tab-bar" id="tab-bar">
+      <div class="tab-item active" data-filter="all" onclick="setTab('all')">
+        All <span class="tab-count" id="cnt-all">—</span>
+      </div>
+      <div class="tab-item" data-filter="published" onclick="setTab('published')">
+        Active <span class="tab-count" id="cnt-published">0</span>
+      </div>
+      <div class="tab-item" data-filter="draft" onclick="setTab('draft')">
+        Draft <span class="tab-count" id="cnt-draft">0</span>
+      </div>
+      <div class="tab-item" data-filter="closed" onclick="setTab('closed')">
+        Closed <span class="tab-count" id="cnt-closed">0</span>
+      </div>
+    </div>
+
+    <!-- Jobs table -->
+    <div class="jobs-table" id="jobs-table">
+      <div class="jobs-table__header">
+        <div>Job Title</div>
+        <div>Budget</div>
+        <div>Status</div>
+        <div>Applicants</div>
+        <div>Posted</div>
+        <div>Actions</div>
+      </div>
+      <div id="jobs-rows">
+        <!-- skeletons -->
+        <div class="skeleton-row">
+          <div class="skeleton skeleton-text" style="width:70%;"></div>
+          <div class="skeleton skeleton-text" style="width:80%;"></div>
+          <div class="skeleton skeleton-text" style="width:60%;"></div>
+          <div class="skeleton skeleton-text" style="width:40%;"></div>
+          <div class="skeleton skeleton-text" style="width:55%;"></div>
+          <div class="skeleton skeleton-text" style="width:90%;"></div>
+        </div>
+        <div class="skeleton-row">
+          <div class="skeleton skeleton-text" style="width:60%;"></div>
+          <div class="skeleton skeleton-text" style="width:70%;"></div>
+          <div class="skeleton skeleton-text" style="width:60%;"></div>
+          <div class="skeleton skeleton-text" style="width:40%;"></div>
+          <div class="skeleton skeleton-text" style="width:55%;"></div>
+          <div class="skeleton skeleton-text" style="width:90%;"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+let allJobs    = [];
+let activeTab  = 'all';
+let openMenuId = null;
+var __editJobId = null;
+
+async function loadShell() {
+  try {
+    const nb = await fetch('pages/components/navbar.html');
+    document.getElementById('navbar-placeholder').innerHTML = await nb.text();
+    const sb = await fetch('pages/components/sidebar-client.html');
+    document.getElementById('sidebar-placeholder').innerHTML = await sb.text();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+async function initPage() {
+  try {
+    const user = getCurrentUser();
+    const clientId = (user && user.role === 'client') ? user.id : 'u5';
+    allJobs = await dbGetByIndex('jobs', 'clientId', clientId);
+    allJobs.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  } catch(e) {
+    console.warn('DB jobs error', e);
+    allJobs = [];
+  }
+  updateCounts();
+  renderRows();
+  document.addEventListener('click', closeMenusOnOutside);
+}
+
+function updateCounts() {
+  const all   = allJobs.length;
+  const pub   = allJobs.filter(j => j.status === 'published').length;
+  const draft = allJobs.filter(j => j.status === 'draft').length;
+  const closed= allJobs.filter(j => j.status === 'closed').length;
+
+  document.getElementById('cnt-all').textContent     = all;
+  document.getElementById('cnt-published').textContent = pub;
+  document.getElementById('cnt-draft').textContent   = draft;
+  document.getElementById('cnt-closed').textContent  = closed;
+}
+
+function setTab(filter) {
+  activeTab = filter;
+  document.querySelectorAll('.tab-item').forEach(t => {
+    t.classList.toggle('active', t.dataset.filter === filter);
+  });
+  renderRows();
+}
+
+function renderRows() {
+  const rows = document.getElementById('jobs-rows');
+  const filtered = activeTab === 'all' ? allJobs : allJobs.filter(j => j.status === activeTab);
+
+  if (!filtered.length) {
+    const emptyMsg = activeTab === 'all' ? 'No jobs posted yet.' : `No ${activeTab} jobs.`;
+    rows.innerHTML = `
+      <div class="empty-tab">
+        <div class="empty-tab__icon"><i data-lucide="briefcase" style="width:40px;height:40px;"></i></div>
+        <div style="font-size:15px;font-weight:600;color:var(--text-secondary);margin-bottom:var(--space-2);">${emptyMsg}</div>
+        ${activeTab === 'all' ? '<button class="btn btn-gold" onclick="navigate(\'#/client/job-create\')"><i data-lucide="plus" style="width:14px;height:14px;"></i> Post a Job</button>' : ''}
+      </div>`;
+    if (window.lucide) lucide.createIcons({ nodes: [rows] });
+    return;
+  }
+
+  rows.innerHTML = filtered.map(job => buildRow(job)).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [rows] });
+}
+
+function buildRow(job) {
+  const statusMap = {
+    published: { label:'Active',  cls:'success' },
+    draft:     { label:'Draft',   cls:'open' },
+    closed:    { label:'Closed',  cls:'busy' },
+  };
+  const st = statusMap[job.status] || { label: job.status, cls:'open' };
+  const hasNew = job.applicantCount > 0 && job.status === 'published';
+
+  return `
+  <div class="jobs-row">
+    <div>
+      <div class="jobs-row__title">${job.title}</div>
+      <span class="jobs-row__industry">${job.industry}</span>
+    </div>
+    <div class="jobs-row__budget">${budgetDisplay(job)}</div>
+    <div>
+      <span class="badge-status ${st.cls}" style="font-size:12px;">${st.label}</span>
+    </div>
+    <div>
+      <span class="applicant-badge">
+        ${job.applicantCount || 0}
+        ${hasNew ? '<span class="sparkle">✦</span>' : ''}
+      </span>
+    </div>
+    <div style="font-size:13px;color:var(--text-secondary);">${timeAgo(job.createdAt)}</div>
+    <div class="row-actions">
+      <button class="btn btn-secondary btn-sm" onclick="navigate('#/client/job/${job.id}')">
+        <i data-lucide="users" style="width:13px;height:13px;"></i>
+        Applicants
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="editJob('${job.id}')">
+        <i data-lucide="pencil" style="width:13px;height:13px;"></i>
+      </button>
+      <div class="menu-wrap">
+        <button class="btn btn-icon btn-sm" onclick="toggleMenu('${job.id}',event)">
+          <i data-lucide="more-horizontal" style="width:14px;height:14px;"></i>
+        </button>
+        <div class="dropdown-menu" id="menu-${job.id}">
+          <div class="dropdown-item" onclick="duplicateJob('${job.id}')">
+            <i data-lucide="copy" style="width:13px;height:13px;"></i> Duplicate
+          </div>
+          ${job.status === 'published' ? `
+          <div class="dropdown-item" onclick="closeJob('${job.id}')">
+            <i data-lucide="archive" style="width:13px;height:13px;"></i> Close Job
+          </div>` : ''}
+          ${job.status === 'draft' ? `
+          <div class="dropdown-item" onclick="publishJob('${job.id}')">
+            <i data-lucide="send" style="width:13px;height:13px;"></i> Publish
+          </div>` : ''}
+          <div class="dropdown-item danger" onclick="deleteJob('${job.id}')">
+            <i data-lucide="trash-2" style="width:13px;height:13px;"></i> Delete
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleMenu(jobId, e) {
+  e.stopPropagation();
+  const menu = document.getElementById(`menu-${jobId}`);
+  if (!menu) return;
+  const isOpen = menu.classList.contains('open');
+  closeAllMenus();
+  if (!isOpen) { menu.classList.add('open'); openMenuId = jobId; }
+}
+function closeAllMenus() {
+  document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open'));
+  openMenuId = null;
+}
+function closeMenusOnOutside(e) {
+  if (openMenuId && !e.target.closest('.menu-wrap')) closeAllMenus();
+}
+
+function editJob(id) {
+  closeAllMenus();
+  var job = allJobs.find(function(j){ return j.id === id; });
+  if (!job) return;
+  __editJobId = id;
+  document.getElementById('ej-title').value      = job.title || '';
+  document.getElementById('ej-desc').value       = job.description || '';
+  document.getElementById('ej-budget-min').value = job.budgetMin || job.budget || '';
+  document.getElementById('ej-budget-max').value = job.budgetMax || '';
+  var industryEl = document.getElementById('ej-industry');
+  if (industryEl) industryEl.value = job.industry || '';
+  document.getElementById('edit-job-modal').classList.add('open');
+}
+function duplicateJob(id) {
+  closeAllMenus();
+  showToast('Job duplicated — opening as draft', 'success');
+}
+async function closeJob(id) {
+  closeAllMenus();
+  try {
+    const job = await dbGet('jobs', id);
+    if (job) { job.status = 'closed'; await dbPut('jobs', job); }
+    allJobs = allJobs.map(j => j.id === id ? {...j, status:'closed'} : j);
+    updateCounts(); renderRows();
+    showToast('Job closed successfully', 'success');
+  } catch(e) { showToast('Failed to close job', 'error'); }
+}
+async function publishJob(id) {
+  closeAllMenus();
+  try {
+    const job = await dbGet('jobs', id);
+    if (job) { job.status = 'published'; job.publishedAt = new Date().toISOString(); await dbPut('jobs', job); }
+    allJobs = allJobs.map(j => j.id === id ? {...j, status:'published'} : j);
+    updateCounts(); renderRows();
+    showToast('Job published — experts are being notified', 'success');
+  } catch(e) { showToast('Failed to publish job', 'error'); }
+}
+async function deleteJob(id) {
+  closeAllMenus();
+  showToast('Job deleted', 'warning');
+  allJobs = allJobs.filter(j => j.id !== id);
+  updateCounts(); renderRows();
+}
+
+function closeEditJobModal() {
+  document.getElementById('edit-job-modal').classList.remove('open');
+  __editJobId = null;
+}
+async function saveEditJob() {
+  var job = allJobs.find(function(j){ return j.id === __editJobId; });
+  if (!job) return;
+  job.title       = document.getElementById('ej-title').value.trim() || job.title;
+  job.description = document.getElementById('ej-desc').value.trim();
+  job.budgetMin   = parseFloat(document.getElementById('ej-budget-min').value) || job.budgetMin;
+  job.budgetMax   = parseFloat(document.getElementById('ej-budget-max').value) || job.budgetMax;
+  job.budget      = job.budgetMin;
+  job.industry    = document.getElementById('ej-industry').value || job.industry;
+  try { if (window.dbPut) await dbPut('jobs', job); } catch(e) {}
+  showToast('Job updated!', 'success');
+  closeEditJobModal();
+  renderRows();
+}
+
+loadShell();
+</script>
+
+<!-- Edit Job Modal -->
+<div class="modal-overlay" id="edit-job-modal" onclick="if(event.target===this)closeEditJobModal()">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h2 class="modal-title">Edit Job</h2>
+      <button class="btn btn-ghost btn-sm" onclick="closeEditJobModal()">
+        <i data-lucide="x" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:var(--space-4);">
+      <div class="form-group">
+        <label class="label" for="ej-title">Job Title</label>
+        <input type="text" id="ej-title" class="input" placeholder="e.g. Senior AI Consultant">
+      </div>
+      <div class="form-group">
+        <label class="label" for="ej-desc">Description</label>
+        <textarea id="ej-desc" class="input" rows="5" placeholder="Describe the role, responsibilities, and requirements…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="label" for="ej-budget-min">Budget Min ($)</label>
+          <div style="position:relative;">
+            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-family:var(--font-mono);">$</span>
+            <input type="number" id="ej-budget-min" class="input" placeholder="5,000" style="padding-left:24px;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="label" for="ej-budget-max">Budget Max ($)</label>
+          <div style="position:relative;">
+            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-family:var(--font-mono);">$</span>
+            <input type="number" id="ej-budget-max" class="input" placeholder="15,000" style="padding-left:24px;">
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="label" for="ej-industry">Industry</label>
+        <select id="ej-industry" class="select">
+          <option value="">Select industry…</option>
+          <option value="Fintech">Fintech</option>
+          <option value="AI/ML">AI / ML</option>
+          <option value="SaaS">SaaS</option>
+          <option value="HealthTech">HealthTech</option>
+          <option value="Web3">Web3</option>
+          <option value="Design">Design</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditJobModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditJob()">
+        <i data-lucide="save" style="width:14px;height:14px;"></i> Save Changes
+      </button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

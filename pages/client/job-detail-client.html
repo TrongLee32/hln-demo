@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Applicant Pipeline — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: 13px; color: var(--text-muted);
+      margin-bottom: var(--space-5);
+    }
+    .breadcrumb a { color: var(--text-secondary); cursor: pointer; }
+    .breadcrumb a:hover { color: var(--cta); }
+    .breadcrumb-sep { color: var(--border-mid); }
+
+    /* Job summary card */
+    .job-summary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-bottom: var(--space-5);
+      display: flex; gap: var(--space-5); align-items: flex-start;
+    }
+    .job-summary__body { flex: 1; min-width: 0; }
+    .job-summary__title { font-family: var(--font-display); font-size: 22px; margin-bottom: var(--space-2); }
+    .job-summary__meta { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+    .job-summary__meta-item { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; }
+    .job-summary__budget { font-family: var(--font-mono); font-size: 22px; font-weight: 500; color: var(--gold); flex-shrink: 0; }
+
+    /* Pipeline tabs */
+    .pipeline-tabs {
+      display: flex; gap: 0;
+      border-bottom: 1px solid var(--border-dim);
+      margin-bottom: var(--space-5);
+      overflow-x: auto;
+    }
+    .pipeline-tab {
+      padding: var(--space-3) var(--space-4);
+      font-size: 13px; font-weight: 500;
+      color: var(--text-secondary); cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+      display: flex; align-items: center; gap: var(--space-2);
+    }
+    .pipeline-tab:hover { color: var(--text-primary); }
+    .pipeline-tab.active { color: var(--cta); border-bottom-color: var(--cta); }
+    .pipeline-tab-count {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      background: var(--bg-elevated); color: var(--text-muted);
+      padding: 1px 7px; border-radius: var(--radius-full);
+    }
+    .pipeline-tab.active .pipeline-tab-count { background: var(--cta-dim); color: var(--cta); }
+
+    /* Applicant cards */
+    .applicant-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-bottom: var(--space-3);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-base);
+    }
+    .applicant-card:hover { border-color: var(--border-mid); box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+
+    .applicant-card__top {
+      display: flex; gap: var(--space-4); align-items: flex-start;
+      margin-bottom: var(--space-4);
+    }
+    .applicant-avatar {
+      width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+      background: var(--bg-elevated);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 600; color: var(--gold);
+      border: 2px solid var(--border-mid);
+    }
+    .applicant-card__info { flex: 1; min-width: 0; }
+    .applicant-card__name { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .applicant-card__title-line { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-2); }
+    .applicant-card__badges { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+    .applicant-card__right { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+
+    /* Match badge with tooltip */
+    .match-tooltip-card {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px); right: 0;
+      z-index: 200;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      width: 270px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      pointer-events: none;
+    }
+    .match-tooltip-card__header {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: var(--space-3);
+    }
+    .match-row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--text-secondary); margin-bottom: 7px;
+      gap: var(--space-2);
+    }
+    .match-row-item:last-child { margin-bottom: 0; }
+    .mbar { height: 4px; border-radius: 2px; background: var(--border-mid); }
+    .mbar-fill { height: 100%; border-radius: 2px; }
+
+    /* Price comparison */
+    .price-compare {
+      display: flex; gap: var(--space-4); align-items: center;
+      font-size: 13px; color: var(--text-secondary);
+    }
+    .price-proposed { font-family: var(--font-mono); font-size: 16px; font-weight: 500; color: var(--text-primary); }
+    .price-budget   { font-family: var(--font-mono); font-size: 13px; color: var(--text-muted); }
+    .price-match    { font-size: 11px; }
+    .price-match.match   { color: var(--success); }
+    .price-match.over    { color: var(--warning); }
+    .price-match.under   { color: var(--info); }
+
+    /* Actions row */
+    .applicant-card__actions {
+      display: flex; gap: var(--space-2); align-items: center;
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border-dim);
+    }
+    .action-sep { width: 1px; height: 24px; background: var(--border-dim); margin: 0 var(--space-1); }
+
+    .empty-pipeline {
+      text-align: center;
+      padding: var(--space-8);
+      color: var(--text-muted);
+    }
+
+    .sort-bar {
+      display: flex; justify-content: flex-end; margin-bottom: var(--space-3);
+    }
+
+    .progress-bar-wrap {
+      display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-5);
+    }
+    .progress-seg {
+      height: 4px; flex: 1; border-radius: 2px;
+      background: var(--border-dim);
+    }
+    .progress-seg.filled { background: var(--cta); }
+    .progress-seg.filled.shortlisted { background: var(--gold); }
+    .progress-seg.filled.interviewing { background: var(--warning); }
+    .progress-seg.filled.offered { background: var(--success); }
+    .progress-seg.filled.rejected { background: var(--danger); }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a onclick="navigate('#/client/jobs')">My Jobs</a>
+      <span class="breadcrumb-sep">/</span>
+      <span id="breadcrumb-title" style="color:var(--text-primary);">Loading…</span>
+    </div>
+
+    <!-- Job summary -->
+    <div class="job-summary" id="job-summary">
+      <div class="job-summary__body">
+        <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-2);">
+          <span class="skeleton skeleton-text" style="width:60%;height:22px;"></span>
+        </div>
+        <div class="job-summary__meta">
+          <span class="skeleton skeleton-text" style="width:100px;height:13px;"></span>
+          <span class="skeleton skeleton-text" style="width:80px;height:13px;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline tabs -->
+    <div class="pipeline-tabs" id="pipeline-tabs">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- Sort bar -->
+    <div class="sort-bar">
+      <select class="select" id="sort-apps" style="width:200px;font-size:13px;" onchange="renderApplicants()">
+        <option value="score">Best match first</option>
+        <option value="recent">Most recent first</option>
+        <option value="price-low">Price: Low → High</option>
+        <option value="price-high">Price: High → Low</option>
+      </select>
+    </div>
+
+    <!-- Applicant list -->
+    <div id="applicant-list">
+      <!-- populated by JS -->
+    </div>
+
+  </main>
+</div>
+
+<script>
+let jobData    = null;
+let allApps    = [];
+let expertMap  = {};
+let activeTab  = 'all';
+const STATUSES = ['submitted','viewed','shortlisted','interviewing','offered','rejected'];
+
+async function loadShell() {
+  try {
+    const nb = await fetch('pages/components/navbar.html');
+    document.getElementById('navbar-placeholder').innerHTML = await nb.text();
+    const sb = await fetch('pages/components/sidebar-client.html');
+    document.getElementById('sidebar-placeholder').innerHTML = await sb.text();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+async function initPage() {
+  const jobId = (typeof getRouteParam === 'function' && getRouteParam('id')) || 'j1';
+
+  try { jobData = await dbGet('jobs', jobId); } catch(e) {}
+  if (!jobData) {
+    document.getElementById('job-summary').innerHTML = '<div style="color:var(--text-muted);padding:var(--space-5);">Job not found.</div>';
+    return;
+  }
+
+  renderJobSummary();
+
+  // Load applications
+  try { allApps = await dbGetByIndex('applications', 'jobId', jobId); } catch(e) { allApps = []; }
+
+  // Load expert data
+  await Promise.all(allApps.map(async app => {
+    try {
+      const e = await dbGet('experts', app.expertId);
+      if (e) expertMap[app.expertId] = e;
+    } catch(e) {}
+  }));
+
+  renderPipelineTabs();
+  renderApplicants();
+}
+
+function renderJobSummary() {
+  const bc = document.getElementById('breadcrumb-title');
+  if (bc) bc.textContent = jobData.title.length > 50 ? jobData.title.slice(0, 47) + '…' : jobData.title;
+
+  const summary = document.getElementById('job-summary');
+  const stMap = { published:'Active', draft:'Draft', closed:'Closed' };
+  const stCls = { published:'success', draft:'open', closed:'busy' };
+
+  summary.innerHTML = `
+    <div class="job-summary__body">
+      <div style="display:flex;gap:var(--space-3);align-items:flex-start;flex-wrap:wrap;margin-bottom:var(--space-2);">
+        <h2 class="job-summary__title" style="margin:0;">${jobData.title}</h2>
+        <span class="badge-status ${stCls[jobData.status]||'open'}" style="margin-top:4px;">${stMap[jobData.status]||jobData.status}</span>
+      </div>
+      <div class="job-summary__meta">
+        <span class="job-summary__meta-item">
+          <i data-lucide="tag" style="width:13px;height:13px;"></i> ${jobData.industry}
+        </span>
+        <span class="job-summary__meta-item">
+          <i data-lucide="clock" style="width:13px;height:13px;"></i> ${durationLabel(jobData.duration)}
+        </span>
+        <span class="job-summary__meta-item">
+          <i data-lucide="users" style="width:13px;height:13px;"></i> ${jobData.applicantCount||0} applicants
+        </span>
+        <span class="job-summary__meta-item">
+          <i data-lucide="calendar" style="width:13px;height:13px;"></i> Posted ${timeAgo(jobData.createdAt)}
+        </span>
+        <span class="job-summary__meta-item">
+          <i data-lucide="eye" style="width:13px;height:13px;"></i> ${jobData.viewCount||0} views
+        </span>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div class="job-summary__budget">${budgetDisplay(jobData)}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${jobData.budgetType === 'hourly' ? 'Per hour' : 'Fixed price'}</div>
+    </div>
+  `;
+  if (window.lucide) lucide.createIcons({ nodes: [summary] });
+}
+
+function renderPipelineTabs() {
+  const tabs = document.getElementById('pipeline-tabs');
+  const counts = { all: allApps.length };
+  STATUSES.forEach(s => { counts[s] = allApps.filter(a => a.status === s).length; });
+
+  const tabDefs = [
+    { key:'all', label:'All' },
+    { key:'submitted', label:'Submitted' },
+    { key:'shortlisted', label:'Shortlisted' },
+    { key:'interviewing', label:'Interviewing' },
+    { key:'offered', label:'Offered' },
+    { key:'rejected', label:'Rejected' },
+  ];
+
+  tabs.innerHTML = tabDefs.map(t => `
+    <div class="pipeline-tab ${activeTab === t.key ? 'active' : ''}"
+      onclick="setTab('${t.key}')">
+      ${t.label}
+      <span class="pipeline-tab-count">${counts[t.key] || 0}</span>
+    </div>`).join('');
+}
+
+function setTab(tab) {
+  activeTab = tab;
+  renderPipelineTabs();
+  renderApplicants();
+}
+
+function renderApplicants() {
+  const list   = document.getElementById('applicant-list');
+  const sortBy = document.getElementById('sort-apps').value;
+
+  let apps = activeTab === 'all' ? [...allApps] : allApps.filter(a => a.status === activeTab);
+
+  if (sortBy === 'score')      apps.sort((a, b) => (b.matchScore||0) - (a.matchScore||0));
+  else if (sortBy === 'recent') apps.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+  else if (sortBy === 'price-low')  apps.sort((a, b) => (a.proposedPrice||0) - (b.proposedPrice||0));
+  else if (sortBy === 'price-high') apps.sort((a, b) => (b.proposedPrice||0) - (a.proposedPrice||0));
+
+  if (!apps.length) {
+    list.innerHTML = `<div class="empty-pipeline">
+      <i data-lucide="inbox" style="width:40px;height:40px;opacity:0.3;margin-bottom:var(--space-3);"></i>
+      <div style="font-size:15px;font-weight:600;color:var(--text-secondary);">No applicants in this stage</div>
+    </div>`;
+    if (window.lucide) lucide.createIcons({ nodes: [list] });
+    return;
+  }
+
+  list.innerHTML = apps.map(app => buildAppCard(app)).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+function buildAppCard(app) {
+  const expert   = expertMap[app.expertId] || {};
+  const name     = expert.displayName || 'Expert';
+  const title    = expert.title || '';
+  const score    = app.matchScore || 0;
+  const sc       = matchClass(score);
+  const jobBudget = jobData ? (jobData.budgetAmount || 0) : 0;
+  const proposed  = app.proposedPrice || 0;
+  const priceDiff = proposed - jobBudget;
+  const priceLabel = !proposed ? '' :
+    priceDiff === 0 ? '<span class="price-match match">✓ Exact budget</span>' :
+    priceDiff > 0   ? `<span class="price-match over">+${formatUSD(Math.abs(priceDiff))} over budget</span>` :
+                      `<span class="price-match under">${formatUSD(Math.abs(priceDiff))} under budget</span>`;
+
+  // Match tooltip
+  const sig = app.matchSignals || {};
+  const signalDefs = [
+    ['Skill overlap',  sig.skillOverlap],
+    ['Experience',     sig.experience],
+    ['Budget fit',     sig.pricingFit],
+    ['Availability',   sig.availability],
+    ['Rating',         sig.rating],
+    ['Location',       sig.location],
+    ['Completeness',   sig.completeness],
+  ];
+  const tooltipRows = signalDefs.map(([lbl, val]) => {
+    const pct = Math.round((val||0)*100);
+    const fillColor = pct >= 70 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--danger)';
+    return `<div class="match-row-item">
+      <span style="min-width:115px;">${lbl}</span>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <div class="mbar" style="width:60px;"><div class="mbar-fill" style="width:${pct}%;background:${fillColor};"></div></div>
+        <span style="font-family:var(--font-mono);font-size:11px;min-width:30px;text-align:right;">${pct}%</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const stCls = app.status || 'submitted';
+  const canShortlist = app.status === 'submitted' || app.status === 'viewed';
+
+  return `
+  <div class="applicant-card" id="appcard-${app.id}">
+    <div class="applicant-card__top">
+      <div class="applicant-avatar">${initials(name)}</div>
+      <div class="applicant-card__info">
+        <div class="applicant-card__name">${name}</div>
+        <div class="applicant-card__title-line">${title}</div>
+        <div class="applicant-card__badges">
+          ${expert.tier ? `<span class="badge-tier ${tierClass(expert.tier)}">${tierLabel(expert.tier)}</span>` : ''}
+          ${expert.isVerified ? '<span class="badge-verified" style="font-size:10px;padding:2px 7px;"><i data-lucide="shield-check" style="width:10px;height:10px;"></i> 5A</span>' : ''}
+          <span class="badge-pipeline ${stCls}">${pipelineStatusLabel(app.status)}</span>
+        </div>
+      </div>
+      <div class="applicant-card__right">
+        <div class="match-badge-wrap">
+          <span class="badge-match ${sc}" style="font-size:15px;padding:6px 13px;font-weight:600;">${score}%</span>
+          <div class="match-tooltip-card">
+            <div class="match-tooltip-card__header">AI Match Breakdown</div>
+            ${tooltipRows}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="price-proposed">${proposed ? formatUSD(proposed) : '—'}</div>
+          ${jobBudget ? `<div class="price-budget">vs. ${formatUSD(jobBudget)} budget</div>` : ''}
+          ${priceLabel}
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);">${timeAgo(app.submittedAt)}</div>
+      </div>
+    </div>
+
+    ${app.coverLetter ? `
+    <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;
+      padding:var(--space-3);background:var(--bg-elevated);border-radius:var(--radius-md);
+      margin-bottom:var(--space-4);border-left:3px solid var(--border-mid);">
+      "${app.coverLetter.length > 200 ? app.coverLetter.slice(0,197)+'…' : app.coverLetter}"
+    </div>` : ''}
+
+    <div class="applicant-card__actions">
+      <button class="btn btn-primary btn-sm" onclick="navigate('#/client/applicant/${app.id}')">
+        <i data-lucide="user" style="width:13px;height:13px;"></i>
+        View Detail
+      </button>
+      ${canShortlist ? `
+      <button class="btn btn-success btn-sm" onclick="shortlistApp('${app.id}')">
+        <i data-lucide="star" style="width:13px;height:13px;"></i>
+        Shortlist
+      </button>` : ''}
+      ${app.status === 'shortlisted' ? `
+      <button class="btn btn-secondary btn-sm" onclick="moveApp('${app.id}','interviewing')">
+        <i data-lucide="calendar" style="width:13px;height:13px;"></i>
+        Schedule Interview
+      </button>` : ''}
+      <div class="action-sep"></div>
+      <button class="btn btn-ghost btn-sm" onclick="navigate('#/messages')">
+        <i data-lucide="message-circle" style="width:13px;height:13px;"></i>
+      </button>
+      ${app.status !== 'rejected' ? `
+      <button class="btn btn-danger btn-sm" onclick="rejectApp('${app.id}')">
+        <i data-lucide="x" style="width:13px;height:13px;"></i>
+        Reject
+      </button>` : ''}
+    </div>
+  </div>`;
+}
+
+async function shortlistApp(appId) {
+  await updateStatus(appId, 'shortlisted');
+  showToast('Applicant shortlisted!', 'success');
+}
+async function rejectApp(appId) {
+  await updateStatus(appId, 'rejected');
+  showToast('Applicant rejected', 'warning');
+}
+async function moveApp(appId, status) {
+  await updateStatus(appId, status);
+  showToast(`Status updated to ${pipelineStatusLabel(status)}`, 'info');
+}
+
+async function updateStatus(appId, newStatus) {
+  try {
+    const app = await dbGet('applications', appId);
+    if (app) { app.status = newStatus; app.updatedAt = new Date().toISOString(); await dbPut('applications', app); }
+  } catch(e) { console.warn('DB update error', e); }
+  allApps = allApps.map(a => a.id === appId ? {...a, status: newStatus} : a);
+  renderPipelineTabs();
+  renderApplicants();
+}
+
+loadShell();
+</script>
+</body>
+</html>

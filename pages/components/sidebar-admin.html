@@ -1,0 +1,54 @@
+<aside class="sidebar" id="main-sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Admin</div>
+    <a class="nav-item" onclick="navigate('#/admin/dashboard')">
+      <i data-lucide="layout-dashboard" class="nav-icon"></i>
+      <span class="nav-text">Dashboard</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/admin/users')">
+      <i data-lucide="users" class="nav-icon"></i>
+      <span class="nav-text">Users</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/admin/content')">
+      <i data-lucide="file-text" class="nav-icon"></i>
+      <span class="nav-text">Content</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Finance</div>
+    <a class="nav-item" onclick="navigate('#/admin/fees')">
+      <i data-lucide="percent" class="nav-icon"></i>
+      <span class="nav-text">Fee Structure</span>
+    </a>
+    <a class="nav-item" onclick="navigate('#/admin/featured')">
+      <i data-lucide="star" class="nav-icon"></i>
+      <span class="nav-text">Featured Experts</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Connect</div>
+    <a class="nav-item" onclick="navigate('#/notifications')">
+      <i data-lucide="bell" class="nav-icon"></i>
+      <span class="nav-text">Notifications</span>
+    </a>
+  </div>
+
+  <div class="sidebar-bottom">
+    <a class="nav-item" onclick="logout()" style="color:var(--danger);">
+      <i data-lucide="log-out" class="nav-icon" style="color:var(--danger);"></i>
+      <span class="nav-text">Sign Out</span>
+    </a>
+  </div>
+</aside>
+<script>
+(function() {
+  const hash = window.location.hash;
+  document.querySelectorAll('#main-sidebar .nav-item').forEach(el => {
+    const onclick = el.getAttribute('onclick') || '';
+    const route = (onclick.match(/'([^']+)'/) || [])[1] || '';
+    if (route && hash.startsWith(route)) el.classList.add('active');
+  });
+})();
+</script>

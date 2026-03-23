@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+
+    /* Proposal cards */
+    .proposal-list { display: flex; flex-direction: column; gap: var(--space-3); }
+    .proposal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      display: flex; align-items: center; gap: var(--space-4);
+      transition: border-color var(--transition-fast);
+    }
+    .proposal-card:hover { border-color: var(--border-mid); }
+    .proposal-card__logo {
+      width: 44px; height: 44px; border-radius: var(--radius-md); flex-shrink: 0;
+      background: var(--bg-elevated);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; color: var(--gold);
+      border: 1px solid var(--border-mid);
+    }
+    .proposal-card__body { flex: 1; min-width: 0; }
+    .proposal-card__title { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+    .proposal-card__meta { font-size: 13px; color: var(--text-secondary); }
+    .proposal-card__price {
+      font-family: var(--font-mono); font-size: 16px; color: var(--gold);
+      font-weight: 500; white-space: nowrap; margin-right: var(--space-3);
+    }
+
+    /* Recommended jobs */
+    .rec-jobs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .rec-job-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      transition: border-color var(--transition-base), transform var(--transition-fast);
+    }
+    .rec-job-card:hover { border-color: var(--border-mid); transform: translateY(-2px); }
+    .rec-job-card__top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: var(--space-2);
+    }
+    .rec-job-card__title { font-weight: 600; font-size: 15px; flex: 1; margin-right: var(--space-2); line-height: 1.4; }
+    .rec-job-card__company { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-3); }
+    .rec-job-card__budget {
+      font-family: var(--font-mono); font-size: 14px; color: var(--gold); margin-bottom: var(--space-3);
+    }
+
+    /* Booking card */
+    .booking-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+
+    /* ── Weekly availability schedule ── */
+    .avail-schedule {
+      margin-top: var(--space-4);
+    }
+    .avail-day-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+    .avail-day-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      width: 36px;
+      flex-shrink: 0;
+    }
+    .avail-chips {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+    .avail-chip {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-mid);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      user-select: none;
+    }
+    .avail-chip:hover {
+      border-color: var(--cta);
+      color: var(--text-primary);
+    }
+    .avail-chip.selected {
+      background: var(--cta-dim);
+      border-color: var(--cta);
+      color: var(--cta);
+      font-weight: 600;
+    }
+    .avail-chip.selected.morning { background: rgba(245,158,11,0.12); border-color: var(--warning); color: var(--warning); }
+    .avail-chip.selected.afternoon { background: var(--cta-dim); border-color: var(--cta); color: var(--cta); }
+    .avail-chip.selected.evening { background: rgba(139,92,246,0.12); border-color: #8B5CF6; color: #8B5CF6; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <!-- Hero Header -->
+    <div class="expert-hero">
+      <div class="expert-hero__avatar" id="hero-avatar">AC</div>
+      <div class="expert-hero__body">
+        <div class="expert-hero__name" id="hero-name">Welcome back</div>
+        <div class="expert-hero__sub" id="hero-sub">Senior AI Consultant &nbsp;·&nbsp;
+          <span class="badge-tier gold" style="font-size:12px;vertical-align:middle;">Gold Featured</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:var(--space-3);align-items:center;">
+        <button class="btn btn-gold btn-sm" onclick="navigate('#/business-card')">
+          <i data-lucide="credit-card" style="width:13px;height:13px;"></i>
+          Business Card
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('#/expert/profile')">
+          <i data-lucide="edit-2" style="width:13px;height:13px;"></i>
+          Edit Profile
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="dash-stat-grid">
+      <div class="stat-card">
+        <div class="stat-card__glow" style="background:var(--cta);"></div>
+        <div class="stat-card__icon" style="background:var(--cta-dim);color:var(--cta);">
+          <i data-lucide="file-text" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-card__value" id="stat-proposals">3</div>
+        <div class="stat-card__label">Active Proposals</div>
+        <div class="status-chips" id="stat-chips">
+          <span class="chip chip-submitted">1 Submitted</span>
+          <span class="chip chip-shortlisted">1 Shortlisted</span>
+          <span class="chip chip-offered">1 Offered</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__glow" style="background:var(--success);"></div>
+        <div class="stat-card__icon" style="background:var(--success-dim);color:var(--success);">
+          <i data-lucide="trending-up" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-card__value" style="color:var(--success);" id="stat-earnings">$3,000</div>
+        <div class="stat-card__label">Earnings This Month</div>
+        <div class="stat-card__sub">From active contracts</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(201,168,76,0.2);">
+        <div class="stat-card__glow" style="background:var(--gold);"></div>
+        <div class="stat-card__icon" style="background:var(--gold-dim);color:var(--gold);">
+          <i data-lucide="lock" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-card__value" style="color:var(--gold);" id="stat-escrow">$3,200</div>
+        <div class="stat-card__label">In Escrow</div>
+        <div class="stat-card__sub">Locked in active contracts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__glow" style="background:var(--info);"></div>
+        <div class="stat-card__icon" style="background:var(--info-dim);color:var(--info);">
+          <i data-lucide="eye" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="stat-card__value" id="stat-views">142</div>
+        <div class="stat-card__label">Profile Views</div>
+        <div class="stat-card__sub" style="color:var(--success);">+23 this week</div>
+      </div>
+    </div>
+
+    <!-- Profile Completeness + Availability row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-bottom:var(--space-6);">
+
+      <!-- Profile Completeness Widget -->
+      <div class="card" style="padding:var(--space-5);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-4);">
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Profile Strength</div>
+            <div style="font-size:16px;font-weight:700;" id="profile-complete-label">Loading…</div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:28px;font-weight:700;color:var(--cta);" id="profile-complete-pct">—</div>
+        </div>
+        <div style="height:6px;background:var(--bg-elevated);border-radius:var(--radius-full);overflow:hidden;margin-bottom:var(--space-4);">
+          <div style="height:100%;background:linear-gradient(90deg,var(--cta),#7C3AED);border-radius:var(--radius-full);transition:width .5s ease;" id="profile-complete-bar" style="width:0%;"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:var(--space-2);" id="profile-steps-list"></div>
+      </div>
+
+      <!-- Availability Status Toggle -->
+      <div class="card" style="padding:var(--space-5);">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:var(--space-4);">Availability Status</div>
+        <div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-4);" id="avail-btns">
+          <button class="btn btn-sm" id="avail-btn-active" onclick="setAvailability('active')" style="flex:1;">
+            <i data-lucide="circle-dot" style="width:13px;height:13px;"></i> Active
+          </button>
+          <button class="btn btn-sm" id="avail-btn-limited" onclick="setAvailability('limited')" style="flex:1;">
+            <i data-lucide="clock" style="width:13px;height:13px;"></i> Limited
+          </button>
+          <button class="btn btn-sm" id="avail-btn-unavailable" onclick="setAvailability('unavailable')" style="flex:1;">
+            <i data-lucide="moon" style="width:13px;height:13px;"></i> Away
+          </button>
+        </div>
+
+        <!-- Custom availability row — weekly schedule -->
+        <div id="avail-custom-row" style="display:none;margin-bottom:var(--space-3);">
+          <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:var(--space-3);">
+            Weekly Schedule — select available time slots
+          </div>
+          <div class="avail-schedule" id="avail-schedule"></div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:var(--space-3);width:100%;" onclick="saveAvailSchedule()">
+            <i data-lucide="save" style="width:13px;height:13px;"></i> Save Availability
+          </button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:var(--space-2);">
+          <div style="width:8px;height:8px;border-radius:50%;flex-shrink:0;" id="avail-dot"></div>
+          <div style="font-size:13px;color:var(--text-secondary);" id="avail-label">Loading…</div>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:var(--space-3);" id="avail-timezone"></div>
+      </div>
+
+    </div>
+
+    <!-- Achievements / Badges -->
+    <div class="section-mb">
+      <div class="section-header">
+        <h2 class="section-title">Your Achievements</h2>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('#/expert/settings')">Manage Badges</button>
+      </div>
+      <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;" id="badges-row"></div>
+    </div>
+
+    <!-- My Proposals -->
+    <div class="section-mb">
+      <div class="section-header">
+        <h2 class="section-title">My Proposals</h2>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('#/expert/proposals')">
+          View All
+          <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+        </button>
+      </div>
+      <div class="proposal-list" id="proposals-list">
+        <div class="proposal-card">
+          <div class="proposal-card__logo">AC</div>
+          <div class="proposal-card__body">
+            <div class="skeleton skeleton-text" style="width:60%;height:14px;margin-bottom:6px;"></div>
+            <div class="skeleton skeleton-text" style="width:40%;height:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommended Jobs -->
+    <div class="section-mb">
+      <div class="section-header">
+        <h2 class="section-title">Recommended Jobs</h2>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('#/expert/jobs')">
+          Browse All Jobs
+          <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+        </button>
+      </div>
+      <div class="ai-banner">
+        <div class="ai-banner__icon">
+          <i data-lucide="sparkles" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="ai-banner__text">
+          <strong>AI Matched</strong> — Based on your profile, <strong id="rec-count">4</strong> jobs matched ≥70% this week
+        </div>
+      </div>
+      <div class="rec-jobs-grid" id="rec-jobs-grid">
+        <div class="rec-job-card">
+          <div class="skeleton skeleton-text" style="width:75%;height:14px;margin-bottom:8px;"></div>
+          <div class="skeleton skeleton-text" style="width:50%;height:12px;"></div>
+        </div>
+        <div class="rec-job-card">
+          <div class="skeleton skeleton-text" style="width:75%;height:14px;margin-bottom:8px;"></div>
+          <div class="skeleton skeleton-text" style="width:50%;height:12px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming / Bookings -->
+    <div class="section-mb">
+      <div class="section-header">
+        <h2 class="section-title">Upcoming</h2>
+        <button class="btn btn-secondary btn-sm" onclick="navigate('#/expert/bookings')">
+          View Calendar
+        </button>
+      </div>
+      <div id="upcoming-section">
+        <div class="booking-card">
+          <div class="empty-state">
+            <i data-lucide="calendar" style="width:40px;height:40px;display:block;margin:0 auto var(--space-3);"></i>
+            <div style="font-size:15px;color:var(--text-secondary);margin-bottom:var(--space-2);">No upcoming bookings</div>
+            <div style="font-size:13px;">Clients can book your consulting sessions from your public profile.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+// ── Availability schedule state ────────────────────────────────
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const SLOTS = [
+  { key: 'morning',   label: 'Morning',   sub: '8am–12pm',  cls: 'morning'   },
+  { key: 'afternoon', label: 'Afternoon', sub: '12pm–5pm',  cls: 'afternoon' },
+  { key: 'evening',   label: 'Evening',   sub: '5pm–9pm',   cls: 'evening'   },
+];
+
+// schedule: { Mon: { morning: true, afternoon: false, evening: false }, ... }
+let availSchedule = {};
+
+function loadSavedSchedule() {
+  try {
+    const raw = localStorage.getItem('expertAvailability');
+    if (raw) availSchedule = JSON.parse(raw);
+  } catch(e) {}
+  // Ensure all days/slots exist
+  DAYS.forEach(d => {
+    if (!availSchedule[d]) availSchedule[d] = {};
+    SLOTS.forEach(s => {
+      if (availSchedule[d][s.key] === undefined) availSchedule[d][s.key] = false;
+    });
+  });
+}
+
+function renderAvailSchedule() {
+  const container = document.getElementById('avail-schedule');
+  if (!container) return;
+  container.innerHTML = DAYS.map(day => {
+    const chipsHtml = SLOTS.map(slot => {
+      const isSelected = !!(availSchedule[day] && availSchedule[day][slot.key]);
+      return `<span class="avail-chip ${slot.cls}${isSelected ? ' selected' : ''}"
+        title="${slot.sub}"
+        onclick="toggleAvailChip('${day}','${slot.key}',this)">${slot.label}</span>`;
+    }).join('');
+    return `<div class="avail-day-row">
+      <span class="avail-day-label">${day}</span>
+      <div class="avail-chips">${chipsHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleAvailChip(day, slotKey, el) {
+  if (!availSchedule[day]) availSchedule[day] = {};
+  availSchedule[day][slotKey] = !availSchedule[day][slotKey];
+  const slot = SLOTS.find(s => s.key === slotKey);
+  if (availSchedule[day][slotKey]) {
+    el.classList.add('selected', slot ? slot.cls : '');
+  } else {
+    el.classList.remove('selected');
+  }
+}
+
+function saveAvailSchedule() {
+  try {
+    localStorage.setItem('expertAvailability', JSON.stringify(availSchedule));
+  } catch(e) {}
+  // Build a summary label
+  const activeDays = DAYS.filter(d => SLOTS.some(s => availSchedule[d] && availSchedule[d][s.key]));
+  const summary = activeDays.length
+    ? activeDays.length + ' day' + (activeDays.length !== 1 ? 's' : '') + ' scheduled'
+    : 'No slots selected';
+  const labelEl = document.getElementById('avail-label');
+  if (labelEl) labelEl.textContent = 'Limited availability — ' + summary;
+  showToast('Availability saved!', 'success');
+}
+
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initExpertSidebar) initExpertSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  await initPage();
+};
+
+async function initPage() {
+  const user = getCurrentUser();
+  const expertId = user?.id || 'u1';
+
+  // Personalise greeting
+  const heroName = document.getElementById('hero-name');
+  if (heroName && user?.name) heroName.textContent = `Welcome back, ${user.name}`;
+
+  // Load wallet for escrow/earnings
+  let wallet = null;
+  try { wallet = await dbGet('wallet', expertId); } catch(e) {}
+  if (wallet) {
+    const escrowEl = document.getElementById('stat-escrow');
+    if (escrowEl) escrowEl.textContent = formatUSD(wallet.balanceEscrow);
+  }
+
+  // Load applications for this expert
+  let apps = [];
+  try { apps = await dbGetByIndex('applications', 'expertId', expertId); } catch(e) {}
+
+  // Active proposals = not rejected/withdrawn
+  const activeApps = apps.filter(a => !['rejected','withdrawn'].includes(a.status));
+  const statEl = document.getElementById('stat-proposals');
+  if (statEl) statEl.textContent = activeApps.length;
+
+  // Status chip breakdown
+  const submitted = apps.filter(a => a.status === 'submitted').length;
+  const shortlisted = apps.filter(a => a.status === 'shortlisted').length;
+  const offered = apps.filter(a => a.status === 'offered').length;
+  const chipsEl = document.getElementById('stat-chips');
+  if (chipsEl) {
+    let chips = '';
+    if (submitted) chips += `<span class="chip chip-submitted">${submitted} Submitted</span>`;
+    if (shortlisted) chips += `<span class="chip chip-shortlisted">${shortlisted} Shortlisted</span>`;
+    if (offered) chips += `<span class="chip chip-offered">${offered} Offered</span>`;
+    chipsEl.innerHTML = chips || '<span class="chip" style="background:var(--bg-elevated);color:var(--text-muted);">No active</span>';
+  }
+
+  // Render latest 3 proposals
+  const recent = [...apps].sort((a,b) => new Date(b.submittedAt) - new Date(a.submittedAt)).slice(0, 3);
+  await renderProposals(recent);
+
+  // Recommended jobs
+  await renderRecommendedJobs(expertId);
+
+  // Widgets
+  initProfileCompleteness();
+  initAvailability();
+  initBadges();
+}
+
+// ── Achievements / Badges ─────────────────────────────────────
+function initBadges() {
+  const BADGES = [
+    { id:'verified',   icon:'shield-check',  label:'Identity Verified',      color:'var(--success)',  earned:true },
+    { id:'top_rated',  icon:'star',          label:'Top Rated',               color:'var(--gold)',     earned:true },
+    { id:'payment',    icon:'credit-card',   label:'Payment Verified',        color:'var(--cta)',      earned:true },
+    { id:'responsive', icon:'zap',           label:'Fast Responder',          color:'#A855F7',         earned:true },
+    { id:'rising',     icon:'trending-up',   label:'Rising Star',             color:'var(--info)',     earned:false },
+    { id:'elite',      icon:'award',         label:'Elite Expert',            color:'var(--gold)',     earned:false },
+  ];
+
+  const badgesEl = document.getElementById('badges-row');
+  if (!badgesEl) return;
+
+  badgesEl.innerHTML = BADGES.map(function(b) {
+    var dim = b.earned ? '' : 'opacity:0.35;filter:grayscale(1);';
+    return `<div style="${dim}display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-4);background:var(--bg-surface);border:1px solid var(--border-dim);border-radius:var(--radius-lg);min-width:100px;text-align:center;" title="${b.earned?b.label+' (Earned)':b.label+' (Locked)'}">
+      <div style="width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.3);border:2px solid ${b.color}33;display:flex;align-items:center;justify-content:center;color:${b.color};">
+        <i data-lucide="${b.icon}" style="width:20px;height:20px;"></i>
+      </div>
+      <div style="font-size:11px;font-weight:600;color:${b.earned?'var(--text-primary)':'var(--text-muted)'};">${b.label}</div>
+      ${b.earned ? `<div style="font-size:10px;font-weight:700;color:${b.color};background:${b.color}18;border-radius:9999px;padding:1px 7px;">Earned</div>` : `<div style="font-size:10px;color:var(--text-muted);border-radius:9999px;padding:1px 7px;border:1px solid var(--border-dim);">Locked</div>`}
+    </div>`;
+  }).join('');
+  if (window.lucide) lucide.createIcons({ nodes: [badgesEl] });
+}
+
+async function renderProposals(apps) {
+  const list = document.getElementById('proposals-list');
+  if (!list) return;
+  if (!apps.length) {
+    list.innerHTML = '<div class="booking-card"><div class="empty-state" style="padding:var(--space-6)"><div style="color:var(--text-secondary);">No proposals yet — browse jobs to apply.</div></div></div>';
+    return;
+  }
+
+  const rows = await Promise.all(apps.map(async app => {
+    let jobTitle = 'Unknown Job';
+    let company = '';
+    try {
+      const job = await dbGet('jobs', app.jobId);
+      if (job) {
+        jobTitle = job.title;
+        const client = await dbGet('clients', job.clientId);
+        if (client) company = client.companyName;
+      }
+    } catch(e) {}
+
+    const score = app.matchScore || 0;
+    const sc = matchClass(score);
+    const statusMap = {
+      submitted: 'chip-submitted', viewed: 'chip-submitted',
+      shortlisted: 'chip-shortlisted', offered: 'chip-offered',
+      interviewing: 'chip-shortlisted',
+    };
+    const stClass = statusMap[app.status] || 'chip-submitted';
+
+    return `
+    <div class="proposal-card">
+      <div class="proposal-card__logo">${initials(company || jobTitle)}</div>
+      <div class="proposal-card__body">
+        <div class="proposal-card__title">${jobTitle}</div>
+        <div class="proposal-card__meta">${company} &nbsp;·&nbsp; ${timeAgo(app.submittedAt)}</div>
+      </div>
+      <span class="badge-match ${sc}" style="margin-right:8px;">${score}%</span>
+      <span class="chip ${stClass}" style="margin-right:var(--space-3);">${pipelineStatusLabel(app.status)}</span>
+      <div class="proposal-card__price">${app.proposedPrice ? formatUSD(app.proposedPrice) : '—'}</div>
+      <button class="btn btn-secondary btn-sm" onclick="navigate('#/expert/proposals')">
+        View
+        <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+      </button>
+    </div>`;
+  }));
+
+  list.innerHTML = rows.join('');
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+async function renderRecommendedJobs(expertId) {
+  const grid = document.getElementById('rec-jobs-grid');
+  if (!grid) return;
+
+  let topScores = [];
+  try { topScores = await getTopJobsForExpert(expertId); } catch(e) {}
+
+  const highMatch = topScores.filter(s => s.score >= 70);
+  const recCountEl = document.getElementById('rec-count');
+  if (recCountEl) recCountEl.textContent = highMatch.length;
+
+  const top2 = topScores.slice(0, 2);
+  if (!top2.length) {
+    grid.innerHTML = '<div class="rec-job-card" style="grid-column:span 2;"><div class="empty-state" style="padding:var(--space-5);"><div style="color:var(--text-muted);">No recommendations available yet.</div></div></div>';
+    return;
+  }
+
+  const cards = await Promise.all(top2.map(async scoreObj => {
+    let job = null;
+    let company = '';
+    let isPaymentVerified = false;
+    try {
+      job = await dbGet('jobs', scoreObj.jobId);
+      if (job) {
+        const client = await dbGet('clients', job.clientId);
+        if (client) { company = client.companyName; isPaymentVerified = client.isPaymentVerified; }
+      }
+    } catch(e) {}
+    if (!job) return '';
+
+    const score = scoreObj.score;
+    const sc = matchClass(score);
+    const skills = (job.requiredSkills || []).slice(0, 4);
+    const verifiedBadge = isPaymentVerified
+      ? `<span style="font-size:11px;color:var(--success);display:inline-flex;align-items:center;gap:3px;"><i data-lucide="shield-check" style="width:11px;height:11px;"></i> Payment Verified</span>`
+      : '';
+
+    return `
+    <div class="rec-job-card">
+      <div class="rec-job-card__top">
+        <div class="rec-job-card__title">${job.title}</div>
+        <span class="badge-match ${sc}" style="flex-shrink:0;">${score}%</span>
+      </div>
+      <div class="rec-job-card__company">${company} &nbsp; ${verifiedBadge}</div>
+      <div class="rec-job-card__budget">${budgetDisplay(job)} &nbsp;·&nbsp; <span style="color:var(--text-secondary);font-size:13px;font-family:var(--font-body);">${durationLabel(job.duration)}</span></div>
+      <div class="skills-row">
+        ${skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;color:var(--text-muted);">${job.applicantCount || 0} applicants · ${timeAgo(job.createdAt)}</span>
+        <button class="btn btn-primary btn-sm" onclick="navigate('#/expert/job/${job.id}')">
+          View Job
+          <i data-lucide="arrow-right" style="width:13px;height:13px;"></i>
+        </button>
+      </div>
+    </div>`;
+  }));
+
+  grid.innerHTML = cards.join('');
+  if (window.lucide) lucide.createIcons({ nodes: [grid] });
+}
+
+// ── Profile Completeness ──────────────────────────────────────
+async function initProfileCompleteness() {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  let expert = null;
+  try { expert = await dbGet('experts', user.id); } catch(e) {}
+
+  const steps = [
+    { key:'photo',    label:'Profile photo',          done: !!(expert?.avatarUrl) },
+    { key:'bio',      label:'Bio & summary',           done: !!(expert?.bio && expert.bio.length > 30) },
+    { key:'skills',   label:'Skills added',            done: !!(expert?.skills && expert.skills.length >= 3) },
+    { key:'history',  label:'Work experience',         done: !!(expert?.experience && expert.experience.length > 0) },
+    { key:'listing',  label:'At least one listing',    done: false },
+  ];
+
+  // Check listings
+  try {
+    const listings = await dbGetByIndex('listings', 'expertId', user.id).catch(() => []);
+    steps[4].done = listings.length > 0;
+  } catch(e) {}
+
+  const doneCount = steps.filter(s => s.done).length;
+  const pct       = Math.round(doneCount / steps.length * 100);
+  const label     = pct === 100 ? 'Complete!' : pct >= 60 ? 'Looking good' : pct >= 40 ? 'Almost there' : 'Just getting started';
+
+  const pctEl   = document.getElementById('profile-complete-pct');
+  const labelEl = document.getElementById('profile-complete-label');
+  const barEl   = document.getElementById('profile-complete-bar');
+  const listEl  = document.getElementById('profile-steps-list');
+
+  if (pctEl)   pctEl.textContent   = pct + '%';
+  if (labelEl) labelEl.textContent = label;
+  if (barEl)   barEl.style.width   = pct + '%';
+  if (barEl && pct === 100) barEl.style.background = 'linear-gradient(90deg, var(--success), #16a34a)';
+
+  if (listEl) {
+    listEl.innerHTML = steps.map(s => `
+      <div style="display:flex;align-items:center;gap:var(--space-2);font-size:13px;">
+        <i data-lucide="${s.done ? 'check-circle' : 'circle'}" style="width:15px;height:15px;color:${s.done ? 'var(--success)' : 'var(--border-mid)'};flex-shrink:0;"></i>
+        <span style="color:${s.done ? 'var(--text-primary)' : 'var(--text-muted)'};">${s.label}</span>
+        ${!s.done ? `<button class="btn btn-ghost btn-sm" style="margin-left:auto;font-size:11px;padding:2px 8px;" onclick="navigate('#/expert/profile-edit')">Add</button>` : ''}
+      </div>`).join('');
+    if (window.lucide) lucide.createIcons({ nodes: [listEl] });
+  }
+}
+
+// ── Availability Toggle ───────────────────────────────────────
+const AVAIL_CONFIG = {
+  active:      { color:'var(--success)', shadow:'0 0 6px var(--success)',  label:'Active — open to new engagements' },
+  limited:     { color:'var(--warning)', shadow:'0 0 6px var(--warning)',  label:'Limited availability this month' },
+  unavailable: { color:'var(--text-muted)', shadow:'none',                label:'Not available for new work' },
+};
+
+async function initAvailability() {
+  const user = getCurrentUser();
+  let expert = null;
+  try { expert = await dbGet('experts', user.id); } catch(e) {}
+
+  const status = expert?.availability || 'active';
+  const note   = expert?.availabilityNote || '';
+
+  // Load saved schedule from localStorage
+  loadSavedSchedule();
+
+  applyAvailUI(status, note);
+
+  // If limited/unavailable, render schedule and restore selections
+  if (status === 'limited' || status === 'unavailable') {
+    renderAvailSchedule();
+  }
+
+  // Timezone
+  const tzEl = document.getElementById('avail-timezone');
+  if (tzEl) {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const now = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+    tzEl.textContent = `Local time: ${now} · ${tz}`;
+  }
+}
+
+function applyAvailUI(status, note) {
+  const cfg = AVAIL_CONFIG[status] || AVAIL_CONFIG.active;
+  const dot   = document.getElementById('avail-dot');
+  const label = document.getElementById('avail-label');
+  if (dot)   { dot.style.background = cfg.color; dot.style.boxShadow = cfg.shadow; }
+  if (label) label.textContent = note && status !== 'active' ? note : cfg.label;
+
+  // Button styles
+  ['active','limited','unavailable'].forEach(k => {
+    const btn = document.getElementById('avail-btn-' + k);
+    if (btn) {
+      btn.className = 'btn btn-sm' + (k === status ? ' btn-primary' : ' btn-secondary');
+    }
+  });
+
+  const customRow = document.getElementById('avail-custom-row');
+  if (customRow) {
+    const show = (status === 'limited' || status === 'unavailable');
+    customRow.style.display = show ? '' : 'none';
+    if (show) {
+      // Render the weekly schedule
+      renderAvailSchedule();
+      if (window.lucide) lucide.createIcons({ nodes: [customRow] });
+    }
+  }
+
+  if (window.lucide) {
+    const btnsEl = document.getElementById('avail-btns');
+    if (btnsEl) lucide.createIcons({ nodes: [btnsEl] });
+  }
+}
+
+async function setAvailability(status) {
+  const user = getCurrentUser();
+  loadSavedSchedule(); // ensure schedule is loaded before showing
+  applyAvailUI(status, '');
+  try {
+    let expert = await dbGet('experts', user.id).catch(() => null);
+    if (expert) {
+      expert.availability = status;
+      expert.availabilityNote = '';
+      await dbPut('experts', expert);
+    }
+  } catch(e) {}
+  showToast('Availability updated.', 'success');
+}
+
+loadShell();
+</script>
+</body>
+</html>

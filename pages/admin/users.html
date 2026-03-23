@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Management — Humiint Admin</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* Stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    .stat-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      display: flex; align-items: center; gap: var(--space-4);
+      transition: border-color var(--transition-base);
+    }
+    .stat-pill:hover { border-color: var(--border-mid); }
+    .stat-pill__icon {
+      width: 42px; height: 42px; border-radius: var(--radius-md); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stat-pill__value { font-family: var(--font-mono); font-size: 26px; font-weight: 500; line-height: 1; }
+    .stat-pill__label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      display: flex; align-items: center; gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+    .toolbar__search {
+      display: flex; align-items: center; gap: var(--space-2);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      flex: 1; min-width: 200px;
+    }
+    .toolbar__search input {
+      background: none; border: none; outline: none;
+      color: var(--text-primary); font-size: 14px; width: 100%;
+    }
+    .toolbar__search input::placeholder { color: var(--text-secondary); }
+    .toolbar__select {
+      background: var(--bg-elevated); border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md); padding: 8px 12px;
+      color: var(--text-primary); font-size: 13px; cursor: pointer;
+    }
+    .toolbar__select:focus { outline: none; border-color: var(--border-mid); }
+
+    /* Table */
+    .table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: var(--space-6);
+    }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table thead { background: var(--bg-elevated); }
+    .data-table thead th {
+      padding: var(--space-3) var(--space-4);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--text-secondary);
+      text-align: left; white-space: nowrap;
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .data-table tbody tr {
+      border-bottom: 1px solid var(--border-dim);
+      transition: background var(--transition-fast);
+    }
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .data-table tbody tr:hover { background: var(--bg-elevated); }
+    .data-table tbody td { padding: var(--space-3) var(--space-4); font-size: 14px; vertical-align: middle; }
+
+    /* User cell */
+    .user-cell { display: flex; align-items: center; gap: var(--space-3); }
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; color: var(--gold);
+      border: 2px solid var(--border-mid);
+      background: var(--bg-elevated);
+    }
+    .user-cell__name { font-weight: 600; font-size: 14px; }
+    .user-cell__email { font-size: 12px; color: var(--text-secondary); }
+
+    /* Badges */
+    .badge-role {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; padding: 3px 8px;
+      border-radius: var(--radius-full);
+    }
+    .badge-role.expert { background: rgba(201,168,76,0.15); color: var(--gold); }
+    .badge-role.client { background: var(--cta-dim); color: var(--cta); }
+    .badge-role.admin  { background: rgba(244,63,94,0.12); color: #F43F5E; }
+    .badge-status {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; padding: 3px 8px;
+      border-radius: var(--radius-full);
+    }
+    .badge-status.active    { background: var(--success-dim); color: var(--success); }
+    .badge-status.suspended { background: var(--danger-dim); color: var(--danger); }
+    .badge-status.pending   { background: var(--warning-dim); color: var(--warning); }
+    .badge-tier {
+      font-size: 11px; padding: 2px 7px; border-radius: var(--radius-full);
+      background: var(--bg-elevated); color: var(--text-secondary);
+    }
+    .badge-tier.guru { background: rgba(201,168,76,0.15); color: var(--gold); }
+    .badge-tier.senior { background: rgba(61,127,255,0.12); color: var(--cta); }
+    .badge-tier.professional { background: rgba(34,197,94,0.12); color: var(--success); }
+
+    /* Action buttons in table */
+    .action-btn {
+      font-size: 12px; padding: 4px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim); background: transparent;
+      color: var(--text-secondary); cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .action-btn:hover { border-color: var(--border-mid); color: var(--text-primary); }
+    .action-btn.danger { color: var(--danger); border-color: rgba(244,63,94,0.3); }
+    .action-btn.danger:hover { background: var(--danger-dim); }
+    .action-btn.success { color: var(--success); border-color: rgba(34,197,94,0.3); }
+    .action-btn.success:hover { background: var(--success-dim); }
+
+    /* Pagination */
+    .pagination {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-4) var(--space-5);
+      border-top: 1px solid var(--border-dim);
+    }
+    .pagination__info { font-size: 13px; color: var(--text-secondary); }
+    .pagination__buttons { display: flex; gap: var(--space-2); }
+    .page-btn {
+      padding: 6px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim); background: transparent;
+      color: var(--text-secondary); font-size: 13px; cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .page-btn:hover { border-color: var(--border-mid); color: var(--text-primary); }
+    .page-btn.active { background: var(--cta); border-color: var(--cta); color: #fff; }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Verification section */
+    .verify-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .verify-section__header {
+      background: var(--bg-elevated);
+      padding: var(--space-4) var(--space-5);
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .verify-section__title { font-size: 16px; font-weight: 600; }
+    .verify-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: var(--space-4);
+      padding: var(--space-5);
+    }
+    .verify-card {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+    .verify-card__top { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+    .verify-card__meta { font-size: 12px; color: var(--text-secondary); margin-bottom: var(--space-3); }
+    .verify-card__meta strong { color: var(--text-primary); }
+    .cert-list { list-style: none; margin-bottom: var(--space-4); }
+    .cert-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--text-secondary);
+      padding: 4px 0;
+    }
+    .cert-item::before { content: '▸'; color: var(--gold); font-size: 10px; }
+    .verify-actions { display: flex; gap: var(--space-2); }
+
+    .section-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+    .section-hd__title { font-family: var(--font-display); font-size: 20px; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-container"></div>
+  <div id="sidebar-container"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div>
+        <div class="page-header__eyebrow">Admin Console</div>
+        <h1 class="page-header__title" style="margin-bottom:var(--space-2);">User Management</h1>
+        <p class="page-header__sub">View, verify, and manage all platform users</p>
+      </div>
+      <div style="display:flex;gap:var(--space-3);">
+        <button class="btn btn-secondary btn-sm" id="export-btn">
+          <i data-lucide="download" style="width:14px;height:14px;"></i>
+          Export CSV
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="navigate('#/admin/featured')">
+          <i data-lucide="star" style="width:14px;height:14px;"></i>
+          Manage Featured
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat-pill">
+        <div class="stat-pill__icon" style="background:var(--cta-dim);color:var(--cta);">
+          <i data-lucide="users" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+          <div class="stat-pill__value" id="stat-total">—</div>
+          <div class="stat-pill__label">Total Users</div>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill__icon" style="background:var(--gold-dim);color:var(--gold);">
+          <i data-lucide="award" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+          <div class="stat-pill__value" id="stat-experts">—</div>
+          <div class="stat-pill__label">Experts</div>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill__icon" style="background:var(--success-dim);color:var(--success);">
+          <i data-lucide="building-2" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+          <div class="stat-pill__value" id="stat-clients">—</div>
+          <div class="stat-pill__label">Clients</div>
+        </div>
+      </div>
+      <div class="stat-pill" style="border-color:rgba(245,158,11,0.25);">
+        <div class="stat-pill__icon" style="background:var(--warning-dim);color:var(--warning);">
+          <i data-lucide="clock" style="width:20px;height:20px;"></i>
+        </div>
+        <div>
+          <div class="stat-pill__value" id="stat-pending" style="color:var(--warning);">—</div>
+          <div class="stat-pill__label">Pending Verification</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar__search">
+        <i data-lucide="search" style="width:15px;height:15px;color:var(--text-secondary);flex-shrink:0;"></i>
+        <input type="text" id="search-input" placeholder="Search by name or email..." oninput="filterUsers()">
+      </div>
+      <select class="toolbar__select" id="filter-role" onchange="filterUsers()">
+        <option value="">All Roles</option>
+        <option value="expert">Expert</option>
+        <option value="client">Client</option>
+        <option value="admin">Admin</option>
+      </select>
+      <select class="toolbar__select" id="filter-status" onchange="filterUsers()">
+        <option value="">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="suspended">Suspended</option>
+        <option value="pending">Pending</option>
+      </select>
+      <span style="font-size:13px;color:var(--text-secondary);margin-left:auto;" id="result-count"></span>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table class="data-table" id="users-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Status</th>
+            <th>Tier / Org</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody">
+          <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-secondary);">
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+              <i data-lucide="loader-2" style="width:16px;height:16px;animation:spin 1s linear infinite;"></i>
+              Loading users...
+            </div>
+          </td></tr>
+        </tbody>
+      </table>
+      <div class="pagination" id="pagination">
+        <span class="pagination__info" id="page-info">Showing 0–0 of 0</span>
+        <div class="pagination__buttons" id="page-buttons"></div>
+      </div>
+    </div>
+
+    <!-- Pending Verifications Section -->
+    <div class="section-hd">
+      <h2 class="section-hd__title">Pending Expert Verifications</h2>
+      <span id="verify-badge" style="font-size:12px;padding:3px 10px;border-radius:var(--radius-full);background:var(--warning-dim);color:var(--warning);font-weight:600;">Loading...</span>
+    </div>
+
+    <div class="verify-section">
+      <div class="verify-section__header">
+        <div>
+          <div class="verify-section__title">Experts Awaiting Review</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Verify identity, credentials, and portfolio quality</div>
+        </div>
+      </div>
+      <div class="verify-grid" id="verify-grid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+let allUsers = [];
+let filteredUsers = [];
+const PAGE_SIZE = 10;
+let currentPage = 1;
+
+window.__pageInit = async function() {
+  if (!guardRole('admin')) return;
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch('pages/components/sidebar-admin.html').then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (window.initAdminSidebar) initAdminSidebar();
+  if (window.lucide) lucide.createIcons();
+  await loadUsers();
+};
+
+async function loadUsers() {
+  // Mock data as fallback
+  const mockUsers = [
+    { id: 'u1', name: 'James Park', email: 'james@example.com', role: 'expert', createdAt: '2024-10-12T10:00:00Z', status: 'active', tier: 'guru' },
+    { id: 'u2', name: 'Alex Chen', email: 'alex@novaconsult.com', role: 'expert', createdAt: '2024-11-03T10:00:00Z', status: 'active', tier: 'senior' },
+    { id: 'u3', name: 'Maria Santos', email: 'maria.s@finance.io', role: 'expert', createdAt: '2024-09-20T10:00:00Z', status: 'active', tier: 'professional' },
+    { id: 'u4', name: 'Dr. Chen Wei', email: 'chen.wei@med.edu', role: 'expert', createdAt: '2025-01-14T10:00:00Z', status: 'pending', tier: null },
+    { id: 'u5', name: 'Aria Johnson', email: 'aria@acmefintech.com', role: 'client', createdAt: '2024-10-01T10:00:00Z', status: 'active', tier: null },
+    { id: 'u6', name: 'Robert Kim', email: 'rkim@novatech.io', role: 'client', createdAt: '2024-12-05T10:00:00Z', status: 'active', tier: null },
+    { id: 'u7', name: 'Lena Müller', email: 'lena@stratgroup.de', role: 'expert', createdAt: '2025-02-08T10:00:00Z', status: 'pending', tier: null },
+    { id: 'u8', name: 'Admin User', email: 'admin@humiint.com', role: 'admin', createdAt: '2024-09-01T10:00:00Z', status: 'active', tier: null },
+    { id: 'u9', name: 'Sophie Laurent', email: 'sophie@parisvc.fr', role: 'client', createdAt: '2025-01-28T10:00:00Z', status: 'active', tier: null },
+    { id: 'u10', name: 'Marcus Webb', email: 'm.webb@consult.uk', role: 'expert', createdAt: '2025-03-01T10:00:00Z', status: 'pending', tier: null },
+    { id: 'u11', name: 'Priya Sharma', email: 'priya@techbridge.in', role: 'expert', createdAt: '2024-11-19T10:00:00Z', status: 'active', tier: 'rising_star' },
+    { id: 'u12', name: 'David Okafor', email: 'd.okafor@lagosvc.ng', role: 'client', createdAt: '2025-02-14T10:00:00Z', status: 'suspended', tier: null },
+    { id: 'u13', name: 'Yuki Tanaka', email: 'yuki@japanstrat.jp', role: 'expert', createdAt: '2024-12-22T10:00:00Z', status: 'active', tier: 'professional' },
+    { id: 'u14', name: 'Carlos Rivera', email: 'c.rivera@latamfin.mx', role: 'expert', createdAt: '2025-01-07T10:00:00Z', status: 'active', tier: 'senior' },
+    { id: 'u15', name: 'Emma Blackwood', email: 'emma@londonhc.co.uk', role: 'client', createdAt: '2024-10-30T10:00:00Z', status: 'active', tier: null },
+  ];
+
+  try {
+    const dbUsers = await dbGetAll('users');
+    allUsers = (dbUsers && dbUsers.length > 0) ? dbUsers : mockUsers;
+  } catch(e) {
+    allUsers = mockUsers;
+  }
+
+  // Fix Bug 1A: normalize status for DB users that lack a status field
+  allUsers = allUsers.map(u => ({
+    ...u,
+    status: u.status || (u.isActive === false ? 'suspended' : 'active')
+  }));
+
+  // Update stats
+  const experts = allUsers.filter(u => u.role === 'expert');
+  const clients = allUsers.filter(u => u.role === 'client');
+  const pending = allUsers.filter(u => u.status === 'pending' || u.role === 'expert');
+
+  document.getElementById('stat-total').textContent = allUsers.length.toLocaleString();
+  document.getElementById('stat-experts').textContent = experts.length.toLocaleString();
+  document.getElementById('stat-clients').textContent = clients.length.toLocaleString();
+  document.getElementById('stat-pending').textContent = pending.filter(u => u.status === 'pending').length;
+
+  filteredUsers = [...allUsers];
+  renderTable();
+  renderVerifications();
+  if (window.lucide) lucide.createIcons();
+}
+
+function filterUsers() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const role = document.getElementById('filter-role').value;
+  const status = document.getElementById('filter-status').value;
+
+  filteredUsers = allUsers.filter(u => {
+    const matchQ = !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q);
+    const matchRole = !role || u.role === role;
+    // Fix Bug 1B: case-insensitive status comparison with fallback to 'active'
+    const matchStatus = !status || (u.status || 'active').toLowerCase() === status.toLowerCase();
+    return matchQ && matchRole && matchStatus;
+  });
+
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('users-tbody');
+  if (!tbody) return;
+
+  const total = filteredUsers.length;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, total);
+  const pageUsers = filteredUsers.slice(start, end);
+
+  document.getElementById('result-count').textContent = `${total} user${total !== 1 ? 's' : ''}`;
+  document.getElementById('page-info').textContent = `Showing ${total ? start + 1 : 0}–${end} of ${total}`;
+
+  if (!pageUsers.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-secondary);">No users found matching your filters.</td></tr>`;
+    renderPagination(0);
+    return;
+  }
+
+  tbody.innerHTML = pageUsers.map(u => {
+    const av = (u.name || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const roleMap = { expert: 'expert', client: 'client', admin: 'admin' };
+    const statusMap = { active: 'active', suspended: 'suspended', pending: 'pending' };
+    const tierMap = { guru: 'guru', senior: 'senior', professional: 'professional', rising_star: 'rising' };
+    const tierLabel = { guru: 'Guru', senior: 'Senior', professional: 'Professional', rising_star: 'Rising Star' };
+
+    const tierHtml = u.tier ? `<span class="badge-tier ${tierMap[u.tier] || ''}">${tierLabel[u.tier] || u.tier}</span>` :
+                     u.company ? `<span style="font-size:12px;color:var(--text-secondary);">${u.company}</span>` : '—';
+
+    const statusVal = u.status || 'active';
+    const verifyBtn = (u.role === 'expert' && statusVal === 'pending') ?
+      `<button class="action-btn success" onclick="verifyUser('${u.id}')">
+        <i data-lucide="shield-check" style="width:11px;height:11px;"></i> Verify
+      </button>` : '';
+
+    return `
+      <tr>
+        <td>
+          <div class="user-cell">
+            <div class="user-avatar">${av}</div>
+            <div>
+              <div class="user-cell__name">${u.name || '—'}</div>
+              <div class="user-cell__email">${u.email || '—'}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge-role ${roleMap[u.role] || ''}">${u.role || '—'}</span></td>
+        <td style="font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);">${formatDate(u.createdAt)}</td>
+        <td><span class="badge-status ${statusMap[statusVal] || 'active'}">${statusVal}</span></td>
+        <td>${tierHtml}</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="action-btn" onclick="viewProfile('${u.id}')">
+              <i data-lucide="eye" style="width:11px;height:11px;"></i> View
+            </button>
+            <button class="action-btn" onclick="editProfile('${u.id}', '${u.role}')">
+              <i data-lucide="pencil" style="width:11px;height:11px;"></i> Edit Profile
+            </button>
+            ${verifyBtn}
+            ${statusVal !== 'suspended' ? `<button class="action-btn danger" onclick="suspendUser('${u.id}', '${(u.name||'').replace(/'/g,"\\'")}')">
+              <i data-lucide="ban" style="width:11px;height:11px;"></i> Suspend
+            </button>` : `<button class="action-btn success" onclick="reinstateUser('${u.id}')">
+              <i data-lucide="check-circle" style="width:11px;height:11px;"></i> Reinstate
+            </button>`}
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  renderPagination(total);
+  if (window.lucide) lucide.createIcons({ nodes: [tbody] });
+}
+
+function renderPagination(total) {
+  const totalPages = Math.ceil(total / PAGE_SIZE);
+  const btns = document.getElementById('page-buttons');
+  if (!btns) return;
+
+  let html = `<button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>
+    <i data-lucide="chevron-left" style="width:14px;height:14px;"></i>
+  </button>`;
+
+  for (let p = Math.max(1, currentPage - 2); p <= Math.min(totalPages, currentPage + 2); p++) {
+    html += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goPage(${p})">${p}</button>`;
+  }
+
+  html += `<button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>
+    <i data-lucide="chevron-right" style="width:14px;height:14px;"></i>
+  </button>`;
+
+  btns.innerHTML = html;
+  if (window.lucide) lucide.createIcons({ nodes: [btns] });
+}
+
+function goPage(p) {
+  const totalPages = Math.ceil(filteredUsers.length / PAGE_SIZE);
+  if (p < 1 || p > totalPages) return;
+  currentPage = p;
+  renderTable();
+}
+
+function renderVerifications() {
+  const pendingExperts = allUsers.filter(u => u.role === 'expert' && u.status === 'pending');
+  const badge = document.getElementById('verify-badge');
+  if (badge) badge.textContent = `${pendingExperts.length} pending`;
+
+  const grid = document.getElementById('verify-grid');
+  if (!grid) return;
+
+  if (!pendingExperts.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-secondary);">
+      <i data-lucide="check-circle-2" style="width:32px;height:32px;color:var(--success);display:block;margin:0 auto 12px;"></i>
+      All experts have been reviewed. No pending verifications.
+    </div>`;
+    if (window.lucide) lucide.createIcons({ nodes: [grid] });
+    return;
+  }
+
+  const mockCerts = [
+    ['CFA Level III', 'MBA — Wharton School', 'Series 65 License'],
+    ['PhD Computer Science', 'AWS Solutions Architect', 'PMP Certification'],
+    ['ACCA Qualified', 'CPA License', 'CGMA Designation'],
+  ];
+
+  grid.innerHTML = pendingExperts.map((u, i) => {
+    const av = (u.name || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const certs = mockCerts[i % mockCerts.length];
+    return `
+      <div class="verify-card">
+        <div class="verify-card__top">
+          <div class="user-avatar" style="width:46px;height:46px;font-size:15px;">${av}</div>
+          <div>
+            <div style="font-weight:600;font-size:15px;">${u.name || '—'}</div>
+            <div style="font-size:12px;color:var(--text-secondary);">${u.email || '—'}</div>
+          </div>
+          <span class="badge-status pending" style="margin-left:auto;">Pending</span>
+        </div>
+        <div class="verify-card__meta">
+          Joined: <strong>${formatDate(u.createdAt)}</strong> &nbsp;·&nbsp;
+          Portfolio: <strong>${2 + i} items</strong>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">Certifications submitted:</div>
+        <ul class="cert-list">
+          ${certs.map(c => `<li class="cert-item">${c}</li>`).join('')}
+        </ul>
+        <div class="verify-actions">
+          <button class="btn btn-sm" style="background:var(--success-dim);color:var(--success);border:1px solid rgba(34,197,94,0.3);flex:1;" onclick="verifyUser('${u.id}')">
+            <i data-lucide="shield-check" style="width:13px;height:13px;"></i>
+            Verify
+          </button>
+          <button class="btn btn-sm" style="background:var(--danger-dim);color:var(--danger);border:1px solid rgba(244,63,94,0.3);flex:1;" onclick="rejectUser('${u.id}', '${(u.name||'').replace(/'/g,"\\'")}')">
+            <i data-lucide="x-circle" style="width:13px;height:13px;"></i>
+            Reject
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [grid] });
+}
+
+async function verifyUser(userId) {
+  try {
+    const expert = await dbGet('experts', userId);
+    if (expert) {
+      await dbPut('experts', { ...expert, isVerified: true });
+    }
+    const user = allUsers.find(u => u.id === userId);
+    if (user) {
+      user.status = 'active';
+      await dbPut('users', { ...user, status: 'active' });
+    }
+    showToast('Expert verified successfully', 'success');
+    await loadUsers();
+  } catch(e) {
+    // Update local state for demo
+    const user = allUsers.find(u => u.id === userId);
+    if (user) user.status = 'active';
+    filteredUsers = [...allUsers];
+    renderTable();
+    renderVerifications();
+    showToast('Expert verified successfully', 'success');
+  }
+}
+
+async function rejectUser(userId, name) {
+  if (!confirm(`Reject verification for ${name}? This will notify the expert.`)) return;
+  const user = allUsers.find(u => u.id === userId);
+  if (user) {
+    user.status = 'suspended';
+    try { await dbPut('users', { ...user, status: 'suspended' }); } catch(e) {}
+    filteredUsers = [...allUsers];
+    renderTable();
+    renderVerifications();
+    showToast(`Verification rejected for ${name}`, 'warning');
+  }
+}
+
+async function suspendUser(userId, name) {
+  if (!confirm(`Suspend ${name}? They will lose access to the platform.`)) return;
+  const user = allUsers.find(u => u.id === userId);
+  if (user) {
+    user.status = 'suspended';
+    try { await dbPut('users', { ...user, status: 'suspended' }); } catch(e) {}
+    filteredUsers = [...allUsers];
+    renderTable();
+    showToast(`User ${name} suspended`, 'warning');
+  }
+}
+
+async function reinstateUser(userId) {
+  const user = allUsers.find(u => u.id === userId);
+  if (user) {
+    user.status = 'active';
+    try { await dbPut('users', { ...user, status: 'active' }); } catch(e) {}
+    filteredUsers = [...allUsers];
+    renderTable();
+    showToast('User reinstated successfully', 'success');
+  }
+}
+
+function viewProfile(userId) {
+  console.log('navigating to profile:', userId);
+  navigate(`#/client/expert/${userId}`);
+}
+
+function editProfile(userId, role) {
+  console.log('navigating to edit profile:', userId, 'role:', role);
+  if (role === 'expert') navigate('#/client/expert/' + userId);
+  else if (role === 'client') navigate('#/client-profile/' + userId);
+}
+
+document.addEventListener('click', function(e) {
+  if (e.target.closest('#export-btn')) {
+    showToast('Exporting user data as CSV...', 'info');
+    setTimeout(() => showToast('Export complete — check your downloads', 'success'), 1500);
+  }
+});
+</script>
+</body>
+</html>

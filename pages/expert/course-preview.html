@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Course Preview — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .course-hero {
+      background:linear-gradient(135deg,#0d0f1a 0%,#1a1f3a 50%,#0d1a2a 100%);
+      border:1px solid rgba(61,127,255,.2); border-radius:var(--radius-xl);
+      padding:var(--space-8) var(--space-6); margin-bottom:var(--space-6);
+      position:relative; overflow:hidden;
+    }
+    .course-hero::before { content:''; position:absolute; top:-60px; right:-60px; width:300px; height:300px; background:radial-gradient(circle,rgba(61,127,255,.12) 0%,transparent 70%); pointer-events:none; }
+    .hero-eyebrow { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:var(--space-3); }
+    .hero-title   { font-family:var(--font-display); font-size:32px; font-weight:700; margin-bottom:var(--space-2); line-height:1.2; max-width:640px; }
+    .hero-sub     { font-size:16px; color:var(--text-secondary); margin-bottom:var(--space-4); max-width:560px; }
+    .hero-meta    { display:flex; gap:var(--space-4); flex-wrap:wrap; align-items:center; margin-bottom:var(--space-5); }
+    .hero-meta-item { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-secondary); }
+
+    .course-layout { display:grid; grid-template-columns:1fr 340px; gap:var(--space-6); align-items:start; }
+
+    .enroll-card {
+      position:sticky; top:var(--space-5);
+      background:var(--bg-surface); border:1px solid var(--border-mid);
+      border-radius:var(--radius-xl); overflow:hidden;
+    }
+    .enroll-card__thumb { height:180px; background:linear-gradient(135deg,#1a1f3a,#2d1f5e); display:flex; align-items:center; justify-content:center; position:relative; cursor:pointer; }
+    .enroll-card__play { width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,.15); display:flex; align-items:center; justify-content:center; border:2px solid rgba(255,255,255,.3); }
+    .enroll-card__body { padding:var(--space-5); }
+    .enroll-card__free { font-family:var(--font-mono); font-size:28px; color:var(--success); font-weight:700; margin-bottom:var(--space-4); }
+
+    .section-accordion { margin-bottom:var(--space-3); border:1px solid var(--border-dim); border-radius:var(--radius-md); overflow:hidden; }
+    .section-acc-header { display:flex; justify-content:space-between; align-items:center; padding:var(--space-3) var(--space-4); background:var(--bg-elevated); cursor:pointer; }
+    .section-acc-header:hover { background:var(--bg-surface); }
+    .section-acc-title { font-size:14px; font-weight:600; }
+    .section-acc-meta  { font-size:12px; color:var(--text-muted); }
+    .section-acc-body  { display:none; }
+    .section-acc-body.open { display:block; }
+    .lesson-row { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) var(--space-4); border-top:1px solid var(--border-dim); font-size:13px; color:var(--text-secondary); }
+    .lesson-row__icon { flex-shrink:0; color:var(--text-muted); }
+    .lesson-row__title { flex:1; }
+    .lesson-row__dur   { font-size:11px; color:var(--text-muted); font-family:var(--font-mono); }
+    .preview-tag { font-size:11px; font-weight:600; color:var(--success); border:1px solid rgba(34,197,94,.3); border-radius:var(--radius-full); padding:1px 7px; }
+
+    .rating-stars { color:var(--gold); font-size:16px; }
+    .instructor-card { display:flex; align-items:center; gap:var(--space-4); padding:var(--space-4); background:var(--bg-elevated); border:1px solid var(--border-dim); border-radius:var(--radius-lg); margin-top:var(--space-4); }
+    .instructor-avatar { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,var(--cta),#7C3AED); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:#fff; flex-shrink:0; }
+
+    .preview-banner { background:rgba(245,158,11,.07); border:1px solid rgba(245,158,11,.2); border-radius:var(--radius-md); padding:var(--space-3) var(--space-4); margin-bottom:var(--space-4); display:flex; align-items:center; gap:var(--space-3); font-size:13px; color:var(--text-secondary); }
+    .desc-content { font-size:14px; color:var(--text-secondary); line-height:1.8; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:var(--space-3);">
+        <button class="btn btn-ghost btn-sm" onclick="navigate('#/expert/courses')">
+          <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+        </button>
+        <h1 class="page-header__title" style="margin-bottom:0;">Course Preview</h1>
+      </div>
+      <div style="display:flex;gap:var(--space-2);" id="action-btns"></div>
+    </div>
+
+    <div class="preview-banner">
+      <i data-lucide="eye" style="width:16px;height:16px;color:var(--warning);flex-shrink:0;"></i>
+      <span>This is a preview of how your course looks to students. Changes are not visible until you publish.</span>
+    </div>
+
+    <div id="course-content">
+      <div class="empty-state">
+        <div class="empty-state__icon"><i data-lucide="loader" style="width:48px;height:48px;"></i></div>
+        <div class="empty-state__title">Loading course…</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="../../assets/js/lucide.min.js"></script>
+<script>
+var courseData = null;
+
+async function loadShell() {
+  try {
+    var [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initExpertSidebar) initExpertSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn(e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  var id = window.getRouteParam ? getRouteParam('id') : null;
+  if (!id) { navigate('#/expert/courses'); return; }
+  try { courseData = await dbGet('courses', id); } catch(e) {}
+  if (!courseData) { navigate('#/expert/courses'); return; }
+  render();
+};
+
+function render() {
+  var c = courseData;
+  var totalLessons = (c.sections||[]).reduce(function(s,sec){ return s+sec.lessons.length; }, 0);
+  var totalMins    = (c.sections||[]).reduce(function(s,sec){ return s+sec.lessons.reduce(function(ss,l){return ss+(parseInt(l.durationMins)||0);},0);},0);
+  var levelLabel   = { beginner:'Beginner', intermediate:'Intermediate', advanced:'Advanced', pro:'Pro/Expert' }[c.level] || c.level;
+  var stars = renderStars(c.ratingAvg||0);
+
+  document.getElementById('action-btns').innerHTML = [
+    '<button class="btn btn-secondary btn-sm" onclick="navigate(\'#/expert/course-edit/' + c.id + '\')">',
+      '<i data-lucide="edit-2" style="width:13px;height:13px;"></i> Edit Course',
+    '</button>',
+  ].join('');
+
+  var sectionsHtml = (c.sections||[]).map(function(sec, si) {
+    var lessonRows = (sec.lessons||[]).map(function(l) {
+      var icon = l.type==='video'?'play-circle':l.type==='text'?'type':'file-text';
+      var dur  = l.durationMins ? l.durationMins + ' min' : '';
+      return [
+        '<div class="lesson-row">',
+          '<div class="lesson-row__icon"><i data-lucide="' + icon + '" style="width:15px;height:15px;"></i></div>',
+          '<div class="lesson-row__title">' + esc(l.title||'Untitled') + '</div>',
+          l.isPreview ? '<span class="preview-tag">Preview</span>' : '',
+          '<div class="lesson-row__dur">' + dur + '</div>',
+        '</div>',
+      ].join('');
+    }).join('');
+    return [
+      '<div class="section-accordion">',
+        '<div class="section-acc-header" onclick="toggleSection(this)">',
+          '<span class="section-acc-title">' + esc(sec.title||'Section '+(si+1)) + '</span>',
+          '<span class="section-acc-meta">' + sec.lessons.length + ' lessons' + (sec.lessons.reduce(function(s,l){return s+(parseInt(l.durationMins)||0);},0) ? ' · ' + sec.lessons.reduce(function(s,l){return s+(parseInt(l.durationMins)||0);},0) + ' min':'') + '</span>',
+        '</div>',
+        '<div class="section-acc-body' + (si===0?' open':'') + '">' + lessonRows + '</div>',
+      '</div>',
+    ].join('');
+  }).join('');
+
+  var promoEmbed = '';
+  if (c.promoVideoUrl) {
+    var embed = getVideoEmbed(c.promoVideoUrl);
+    if (embed) promoEmbed = '<div style="border-radius:var(--radius-md);overflow:hidden;margin-bottom:var(--space-5);">' + embed + '</div>';
+  }
+
+  document.getElementById('course-content').innerHTML = [
+    '<div class="course-hero">',
+      '<div class="hero-eyebrow">' + esc(c.category||'Course') + '</div>',
+      '<h1 class="hero-title">' + esc(c.title||'Untitled Course') + '</h1>',
+      c.subtitle ? '<p class="hero-sub">' + esc(c.subtitle) + '</p>' : '',
+      '<div class="hero-meta">',
+        '<div class="hero-meta-item"><span class="rating-stars">' + stars + '</span> <strong style="color:var(--text-primary);">' + (c.ratingAvg||0).toFixed(1) + '</strong> <span>(' + (c.ratingCount||0) + ' ratings)</span></div>',
+        '<div class="hero-meta-item"><i data-lucide="users" style="width:14px;height:14px;"></i> ' + (c.enrolledCount||0).toLocaleString() + ' enrolled</div>',
+        '<div class="hero-meta-item"><i data-lucide="layers" style="width:14px;height:14px;"></i> ' + totalLessons + ' lessons</div>',
+        totalMins ? '<div class="hero-meta-item"><i data-lucide="clock" style="width:14px;height:14px;"></i> ' + Math.round(totalMins/60*10)/10 + 'h total</div>' : '',
+        '<div class="hero-meta-item"><span style="font-size:12px;font-weight:600;padding:2px 9px;border-radius:9999px;background:rgba(255,255,255,.1);color:var(--text-primary);">' + levelLabel + '</span></div>',
+      '</div>',
+    '</div>',
+
+    '<div class="course-layout">',
+      '<div>',
+        promoEmbed,
+        c.description ? '<div class="wizard-card" style="margin-bottom:var(--space-5);"><h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:var(--space-4);">About this course</h3><div class="desc-content">' + (c.description || '') + '</div></div>' : '',
+        '<div class="wizard-card">',
+          '<h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:var(--space-4);">Curriculum (' + totalLessons + ' lessons)</h3>',
+          sectionsHtml || '<div style="font-size:13px;color:var(--text-muted);">No curriculum added yet.</div>',
+        '</div>',
+      '</div>',
+
+      '<div>',
+        '<div class="enroll-card">',
+          '<div class="enroll-card__thumb">',
+            '<div class="enroll-card__play"><i data-lucide="play" style="width:24px;height:24px;color:#fff;"></i></div>',
+            c.promoVideoUrl ? '<div style="position:absolute;bottom:8px;right:10px;font-size:11px;color:rgba(255,255,255,.6);">Preview available</div>' : '',
+          '</div>',
+          '<div class="enroll-card__body">',
+            '<div class="enroll-card__free">Free</div>',
+            '<button class="btn btn-primary" style="width:100%;margin-bottom:var(--space-3);" onclick="showToast(\'This is a preview — enrollment not active\',\'info\')">',
+              '<i data-lucide="graduation-cap" style="width:16px;height:16px;"></i> Enroll Now (Preview)',
+            '</button>',
+            '<div style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:var(--space-4);">30-day access guarantee</div>',
+            '<div style="display:flex;flex-direction:column;gap:var(--space-2);">',
+              totalLessons ? '<div style="font-size:13px;color:var(--text-secondary);display:flex;gap:var(--space-2);"><i data-lucide="check" style="width:15px;height:15px;color:var(--success);flex-shrink:0;"></i>' + totalLessons + ' lessons</div>' : '',
+              totalMins    ? '<div style="font-size:13px;color:var(--text-secondary);display:flex;gap:var(--space-2);"><i data-lucide="check" style="width:15px;height:15px;color:var(--success);flex-shrink:0;"></i>' + Math.round(totalMins/60*10)/10 + 'h on-demand content</div>' : '',
+              '<div style="font-size:13px;color:var(--text-secondary);display:flex;gap:var(--space-2);"><i data-lucide="check" style="width:15px;height:15px;color:var(--success);flex-shrink:0;"></i>Completion certificate</div>',
+              '<div style="font-size:13px;color:var(--text-secondary);display:flex;gap:var(--space-2);"><i data-lucide="check" style="width:15px;height:15px;color:var(--success);flex-shrink:0;"></i>Lifetime access</div>',
+            '</div>',
+          '</div>',
+        '</div>',
+      '</div>',
+    '</div>',
+  ].join('');
+
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('course-content')] });
+}
+
+function toggleSection(header) {
+  var body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+function renderStars(r) {
+  var s = '';
+  for (var i=1;i<=5;i++) s += i<=Math.floor(r)?'★':(i-r<1?'½':'☆');
+  return s;
+}
+function getVideoEmbed(url) {
+  var ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (ytMatch) return '<iframe src="https://www.youtube.com/embed/'+ytMatch[1]+'" allowfullscreen style="width:100%;aspect-ratio:16/9;border:none;"></iframe>';
+  var vmMatch = url.match(/vimeo\.com\/(\d+)/);
+  if (vmMatch) return '<iframe src="https://player.vimeo.com/video/'+vmMatch[1]+'" allowfullscreen style="width:100%;aspect-ratio:16/9;border:none;"></iframe>';
+  if (/\.(mp4|webm)$/i.test(url)) return '<video src="'+url+'" controls style="width:100%;aspect-ratio:16/9;background:#000;"></video>';
+  return null;
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+loadShell();
+</script>
+</body>
+</html>

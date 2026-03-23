@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Course Review</title>
+<link rel="stylesheet" href="../../assets/css/design-system.css">
+<link rel="stylesheet" href="../../assets/css/app.css">
+</head>
+<body style="background:var(--bg-base,#0A0F1A);color:var(--text-primary,#E8EAF0);">
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-area">
+    <div id="navbar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-h1">Course Review</h1>
+          <p class="text-body text-muted">Review and approve expert-submitted courses before publishing</p>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;">
+        <div class="card" style="padding:1rem 1.25rem;text-align:center;">
+          <div style="font-size:0.73rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem;">Pending Review</div>
+          <div style="font-family:'Roboto Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--warning);">3</div>
+        </div>
+        <div class="card" style="padding:1rem 1.25rem;text-align:center;">
+          <div style="font-size:0.73rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem;">Published This Month</div>
+          <div style="font-family:'Roboto Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--success);">8</div>
+        </div>
+        <div class="card" style="padding:1rem 1.25rem;text-align:center;">
+          <div style="font-size:0.73rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem;">Total Published</div>
+          <div style="font-family:'Roboto Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--text-primary);">34</div>
+        </div>
+        <div class="card" style="padding:1rem 1.25rem;text-align:center;">
+          <div style="font-size:0.73rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem;">Rejected This Month</div>
+          <div style="font-family:'Roboto Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--danger);">2</div>
+        </div>
+      </div>
+
+      <div class="filter-tabs" id="course-review-tabs" style="margin-bottom:1.5rem;">
+        <button class="filter-tab active" data-tab="pending">Pending <span class="badge" style="background:var(--warning);color:var(--bg-primary);margin-left:4px;">3</span></button>
+        <button class="filter-tab" data-tab="published">Published</button>
+        <button class="filter-tab" data-tab="rejected">Rejected</button>
+      </div>
+
+      <!-- Pending Tab -->
+      <div id="tab-pending">
+        <div style="display:flex;flex-direction:column;gap:1.25rem;" id="pending-list"></div>
+      </div>
+      <div id="tab-published" style="display:none;">
+        <div class="card" style="overflow:hidden;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr style="background:var(--bg-secondary);border-bottom:1px solid var(--border);">
+                <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Course</th>
+                <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Instructor</th>
+                <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Students</th>
+                <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Rating</th>
+                <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="published-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="tab-rejected" style="display:none;">
+        <div style="display:flex;flex-direction:column;gap:1rem;" id="rejected-list"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const PENDING_COURSES = [
+  {
+    id:'pc1', title:'Prompt Engineering for Production Systems', instructor:'Alex Chen', initials:'AC',
+    submitted: new Date(Date.now()-86400000*2).toISOString(), level:'Intermediate',
+    modules:7, hours:5.5, price:249, category:'AI & ML',
+    desc:'A practical course on building reliable, production-ready prompt pipelines for GPT-4, Claude, and open-source models. Covers system prompts, few-shot learning, chain-of-thought, and evaluation frameworks.',
+    checklist:{ quality: true, content: true, recording: false, captions: null, pricing: true },
+    reviewNotes:'',
+  },
+  {
+    id:'pc2', title:'FinTech Risk Modeling with Python', instructor:'Priya Sharma', initials:'PS',
+    submitted: new Date(Date.now()-86400000*4).toISOString(), level:'Advanced',
+    modules:10, hours:8, price:399, category:'Finance',
+    desc:'End-to-end guide to building credit risk, market risk, and operational risk models using Python, scikit-learn, and industry datasets. Includes regulatory considerations (Basel III).',
+    checklist:{ quality: true, content: true, recording: true, captions: true, pricing: true },
+    reviewNotes:'',
+  },
+  {
+    id:'pc3', title:'Introduction to Web3 for Business Leaders', instructor:'Raj Patel', initials:'RP',
+    submitted: new Date(Date.now()-86400000*1).toISOString(), level:'Beginner',
+    modules:5, hours:3, price:99, category:'Blockchain',
+    desc:'Non-technical guide to Web3, DeFi, NFTs, and DAOs for business executives. Covers use cases, risks, and strategic opportunities.',
+    checklist:{ quality: null, content: null, recording: null, captions: null, pricing: null },
+    reviewNotes:'',
+  },
+];
+
+const PUBLISHED_COURSES = [
+  { id:'cs1', title:'Applied AI for Business Leaders', instructor:'Alex Chen', students:124, rating:4.8, revenue:23876 },
+  { id:'cs2', title:'ML Pipeline Engineering', instructor:'Alex Chen', students:67, rating:4.9, revenue:30083 },
+  { id:'cs3', title:'Financial Modeling with Python', instructor:'Priya Sharma', students:89, rating:4.7, revenue:15611 },
+  { id:'cs4', title:'Data Storytelling & Visualization', instructor:'Marcus Liu', students:203, rating:4.6, revenue:20397 },
+];
+
+const REJECTED_COURSES = [
+  { id:'rc1', title:'Crypto Trading Masterclass', instructor:'Mike Ross', initials:'MR', rejectedAt: new Date(Date.now()-86400000*3).toISOString(), category:'Finance', price:599, reason:'Pricing inappropriate for content quality. Video resolution below 720p. Missing captions/transcripts. Instructor advised to re-record and resubmit.' },
+  { id:'rc2', title:'Quick AI Money Methods', instructor:'Jane Doe', initials:'JD', rejectedAt: new Date(Date.now()-86400000*7).toISOString(), category:'AI & ML', price:299, reason:'Content is misleading — promises unrealistic income from AI tools. Violates platform guidelines on financial claims. Course not eligible for resubmission.' },
+];
+
+function renderRejected() {
+  const list = document.getElementById('rejected-list');
+  if (!list) return;
+  list.innerHTML = REJECTED_COURSES.length ? REJECTED_COURSES.map(c => `
+    <div class="card" style="padding:1.25rem;display:flex;gap:1rem;align-items:flex-start;">
+      <div style="width:44px;height:44px;border-radius:50%;background:var(--danger)22;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;color:var(--danger);flex-shrink:0;">${c.initials}</div>
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.3rem;flex-wrap:wrap;">
+          <strong style="font-size:0.95rem;">${c.title}</strong>
+          <span class="badge">${c.category}</span>
+          <span class="badge" style="color:var(--gold);background:var(--gold)22;">$${c.price}</span>
+          <span class="badge" style="background:var(--danger)22;color:var(--danger);">Rejected</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:0.5rem;">by ${c.instructor} · Rejected ${timeAgo(c.rejectedAt)}</div>
+        <div style="font-size:0.82rem;background:var(--danger)11;border:1px solid var(--danger)33;border-radius:var(--radius-sm);padding:0.65rem 0.85rem;line-height:1.6;">
+          <strong style="color:var(--danger);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;">Rejection Reason</strong><br>
+          ${c.reason}
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="font-size:0.73rem;padding:0.3rem 0.6rem;flex-shrink:0;" onclick="showToast('Notification sent to instructor','info')">Notify</button>
+    </div>`).join('') :
+    `<div style="text-align:center;padding:4rem;color:var(--text-muted);">
+      <i data-lucide="x-circle" style="width:48px;height:48px;display:block;margin:0 auto 1rem;opacity:0.3;"></i>
+      <p>No recently rejected courses</p>
+    </div>`;
+  if (window.lucide) lucide.createIcons({ nodes: [list] });
+}
+
+const CHECK_LABELS = { quality:'Video/Audio Quality', content:'Content Accuracy', recording:'Full Curriculum Recorded', captions:'Captions/Transcripts', pricing:'Pricing Appropriate' };
+
+function checkIcon(val) {
+  if (val === true)  return `<span style="color:var(--success);">✓</span>`;
+  if (val === false) return `<span style="color:var(--danger);">✗</span>`;
+  return `<span style="color:var(--text-muted);">—</span>`;
+}
+
+function pendingCard(c) {
+  const allChecked = Object.values(c.checklist).every(v => v === true);
+  return `
+  <div class="card" style="overflow:hidden;" id="course-card-${c.id}">
+    <div style="padding:1.25rem;border-bottom:1px solid var(--border);display:flex;gap:1rem;align-items:flex-start;">
+      <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent-blue),#7C3AED);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:white;flex-shrink:0;">${c.initials}</div>
+      <div style="flex:1;">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.2rem;">${c.title}</h3>
+        <div style="font-size:0.8rem;color:var(--text-secondary);">by ${c.instructor} · Submitted ${timeAgo(c.submitted)}</div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.5rem;flex-wrap:wrap;">
+          <span class="badge" style="background:var(--accent-blue)22;color:var(--accent-blue);">${c.level}</span>
+          <span class="badge">${c.category}</span>
+          <span class="badge">${c.modules} modules · ${c.hours}h</span>
+          <span class="badge" style="color:var(--gold);background:var(--gold)22;">$${c.price}</span>
+        </div>
+      </div>
+      <span class="badge" style="background:var(--warning)22;color:var(--warning);flex-shrink:0;">Pending Review</span>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:0;border-bottom:1px solid var(--border);">
+      <div style="padding:1.25rem;border-right:1px solid var(--border);">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem;">Course Description</div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;">${c.desc}</p>
+        <div style="margin-top:1rem;">
+          <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:0.4rem;">Review Notes</label>
+          <textarea id="notes-${c.id}" placeholder="Add feedback for the instructor..." rows="3" style="width:100%;padding:0.65rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.82rem;resize:vertical;" oninput="PENDING_COURSES.find(x=>x.id==='${c.id}').reviewNotes=this.value">${c.reviewNotes}</textarea>
+        </div>
+      </div>
+      <div style="padding:1.25rem;">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem;">Quality Checklist</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          ${Object.entries(c.checklist).map(([key, val]) => `
+          <label style="display:flex;align-items:center;gap:0.65rem;cursor:pointer;font-size:0.82rem;">
+            <input type="checkbox" ${val === true ? 'checked' : ''} onchange="updateCheck('${c.id}','${key}',this.checked)" style="accent-color:var(--success);width:16px;height:16px;">
+            <span style="flex:1;">${CHECK_LABELS[key]}</span>
+            ${checkIcon(val)}
+          </label>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div style="padding:1rem 1.25rem;background:var(--bg-secondary);display:flex;gap:0.75rem;align-items:center;">
+      <button class="btn btn-secondary" style="font-size:0.82rem;" onclick="previewCourse('${c.id}')">
+        <i data-lucide="eye" style="width:15px;height:15px;"></i> Preview Course
+      </button>
+      <div style="margin-left:auto;display:flex;gap:0.75rem;">
+        <button class="btn btn-ghost" style="font-size:0.82rem;border-color:var(--danger);color:var(--danger);" onclick="rejectCourse('${c.id}')">Reject</button>
+        <button class="btn btn-gold" style="font-size:0.82rem;" onclick="approveCourse('${c.id}')" ${!allChecked ? 'title="Complete checklist first"' : ''}>
+          <i data-lucide="check" style="width:15px;height:15px;"></i> ${allChecked ? 'Approve & Publish' : 'Approve (incomplete checklist)'}
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function updateCheck(courseId, key, checked) {
+  const c = PENDING_COURSES.find(x => x.id === courseId);
+  if (c) c.checklist[key] = checked;
+}
+
+function approveCourse(id) {
+  const idx = PENDING_COURSES.findIndex(c => c.id === id);
+  if (idx > -1) {
+    const c = PENDING_COURSES[idx];
+    PUBLISHED_COURSES.unshift({ id, title:c.title, instructor:c.instructor, students:0, rating:0, revenue:0 });
+    PENDING_COURSES.splice(idx, 1);
+  }
+  renderPending();
+  renderPublished();
+  showToast('Course approved and published!', 'success');
+}
+
+function rejectCourse(id) {
+  const notes = document.getElementById('notes-'+id)?.value;
+  if (!notes) { showToast('Please add rejection notes before rejecting', 'error'); return; }
+  const idx = PENDING_COURSES.findIndex(c => c.id === id);
+  if (idx > -1) PENDING_COURSES.splice(idx, 1);
+  renderPending();
+  showToast('Course rejected. Instructor notified with feedback.', 'warning');
+}
+
+function unpublishCourse(id, btn) {
+  const idx = PUBLISHED_COURSES.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  const c = PUBLISHED_COURSES[idx];
+  REJECTED_COURSES.unshift({ id, title: c.title, instructor: c.instructor, initials: c.instructor.split(' ').map(w=>w[0]).join(''), rejectedAt: new Date().toISOString(), category: 'Course', price: 0, reason: 'Unpublished by admin — contact instructor for details.' });
+  PUBLISHED_COURSES.splice(idx, 1);
+  renderPublished();
+  renderRejected();
+  showToast('Course unpublished', 'warning');
+}
+
+function previewCourse(id) { navigate('#/expert/course-preview/' + id); }
+
+function renderPending() {
+  const list = document.getElementById('pending-list');
+  list.innerHTML = PENDING_COURSES.length
+    ? PENDING_COURSES.map(pendingCard).join('')
+    : `<div style="text-align:center;padding:4rem;color:var(--text-muted);">
+        <i data-lucide="check-circle" style="width:48px;height:48px;display:block;margin:0 auto 1rem;color:var(--success);opacity:0.5;"></i>
+        <p>All courses reviewed! Queue is clear.</p>
+      </div>`;
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderPublished() {
+  document.getElementById('published-tbody').innerHTML = PUBLISHED_COURSES.map(c => `
+    <tr style="border-bottom:1px solid var(--border);transition:background 0.15s;" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background=''">
+      <td style="padding:0.85rem 1rem;font-size:0.875rem;font-weight:500;">${c.title}</td>
+      <td style="padding:0.85rem 1rem;font-size:0.85rem;color:var(--text-secondary);">${c.instructor}</td>
+      <td style="padding:0.85rem 1rem;font-family:'Roboto Mono',monospace;font-size:0.85rem;">${c.students}</td>
+      <td style="padding:0.85rem 1rem;font-size:0.85rem;color:var(--gold);">${c.rating ? '★ ' + c.rating : '—'}</td>
+      <td style="padding:0.85rem 1rem;">
+        <div style="display:flex;gap:0.4rem;">
+          <button class="btn btn-ghost" style="font-size:0.73rem;padding:0.3rem 0.6rem;" onclick="previewCourse('${c.id}')">View</button>
+          <button class="btn btn-danger" style="font-size:0.73rem;padding:0.3rem 0.6rem;" onclick="unpublishCourse('${c.id}',this)">Unpublish</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+window.__pageInit = async function() {
+  if (!guardRole('admin')) return;
+  const isIframe = window.self !== window.top;
+  if (!isIframe) {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-admin.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-container').innerHTML = nb;
+    document.getElementById('sidebar-container').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+  }
+
+  document.getElementById('course-review-tabs').querySelectorAll('.filter-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#course-review-tabs .filter-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['pending','published','rejected'].forEach(t => {
+        document.getElementById('tab-'+t).style.display = btn.dataset.tab === t ? 'block' : 'none';
+      });
+    });
+  });
+
+  renderPending();
+  renderPublished();
+  renderRejected();
+};
+</script>
+</body>
+</html>

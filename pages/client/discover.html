@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Discover — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/app.css" />
+  <script src="../../assets/js/lucide.min.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/state.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/db/index.js" defer></script>
+</head>
+<body>
+
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-area">
+    <div id="navbar-container"></div>
+    <main class="main-content flex-center" style="min-height: calc(100vh - 70px);">
+      <div style="text-align: center; max-width: 480px; width: 100%;">
+        <h1 class="font-display" style="font-size: 32px; font-weight: 700; margin-bottom: 8px;">Discover Talent</h1>
+        <p class="text-secondary mb-6">Swipe to find perfect matches for your upcoming jobs and projects.</p>
+        
+        <div class="card" style="padding: 40px; position: relative; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border-radius: var(--radius-xl);">
+          <div class="match-badge-wrap" style="position:absolute; top: 16px; right: 16px;">
+            <span class="badge badge-match high" style="font-size:12px; padding:4px 10px;"><i data-lucide="zap" style="width:12px;height:12px;margin-right:4px;"></i>95% Match</span>
+          </div>
+          
+          <div class="avatar" style="width:120px; height:120px; margin: 0 auto 24px; font-size: 36px; font-weight: 700;">AM</div>
+          
+          <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">Alice Meier</h2>
+          <p class="text-secondary mb-4" style="font-size:15px;">Fractional CMO — Tech SaaS & AI</p>
+          
+          <div class="skills-row justify-center mb-6">
+            <span class="skill-tag">Growth</span>
+            <span class="skill-tag">GTM Strategy</span>
+            <span class="skill-tag">B2B SaaS</span>
+          </div>
+          
+          <p class="text-muted" style="font-size: 14px; line-height: 1.7; margin-bottom: 30px;">
+            Over 10 years of experience scaling early stage B2B SaaS startups. Specialises in zero to one GTM strategies.
+          </p>
+          
+          <div class="flex gap-4 justify-center">
+            <button title="Pass" class="icon-btn" style="width:64px; height:64px; border-radius: 50%; color: var(--danger); border-color: var(--danger-dim); background: var(--bg-surface);" onclick="showToast('Passed', 'info')">
+              <i data-lucide="x" style="width:32px; height:32px;"></i>
+            </button>
+            <button title="Connect" class="icon-btn" style="width:64px; height:64px; border-radius: 50%; color: var(--success); border-color: var(--success-dim); background: var(--bg-surface);" onclick="showToast('Connection Requested!', 'success')">
+              <i data-lucide="heart" style="width:32px; height:32px;"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  const user = getCurrentUser();
+  const sidebarFile = user.role === 'expert' ? 'pages/components/sidebar-expert.html' : 'pages/components/sidebar-client.html';
+
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch(sidebarFile).then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+  if (window.lucide) lucide.createIcons();
+};
+</script>
+</body>
+</html>

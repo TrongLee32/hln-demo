@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Create Listing — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    /* Progress bar */
+    .wizard-progress {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5) var(--space-6);
+      margin-bottom: var(--space-5);
+    }
+    .step-track {
+      display: flex; align-items: flex-start;
+    }
+    .step-item {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      flex-shrink: 0;
+    }
+    .step-circle {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+      border: 2px solid var(--border-mid);
+      color: var(--text-muted); background: var(--bg-elevated);
+      flex-shrink: 0; transition: all var(--transition-base);
+      cursor: default;
+    }
+    .step-circle.active {
+      border-color: var(--cta); color: var(--cta); background: var(--cta-dim);
+      box-shadow: 0 0 0 4px rgba(61,127,255,0.12);
+    }
+    .step-circle.done {
+      border-color: var(--success); background: var(--success-dim); color: var(--success);
+      cursor: pointer;
+    }
+    .step-circle.done:hover { opacity: 0.8; transform: scale(1.08); }
+    .step-connector {
+      flex: 1; height: 2px; background: var(--border-mid);
+      margin: 16px 6px 0; transition: background var(--transition-base);
+      min-width: 24px;
+    }
+    .step-connector.done { background: var(--success); }
+    .step-label {
+      font-size: 11px; font-weight: 500; color: var(--text-muted);
+      transition: color var(--transition-base); white-space: nowrap;
+    }
+    .step-label.active { color: var(--cta); font-weight: 600; }
+    .step-label.done { color: var(--success); }
+
+    /* Wizard steps */
+    .wizard-step { display: none; }
+    .wizard-step.visible { display: block; }
+
+    /* Type selection cards */
+    .type-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4); margin-bottom: var(--space-6);
+    }
+    .type-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6) var(--space-5);
+      cursor: pointer;
+      text-align: center;
+      transition: all var(--transition-base);
+    }
+    .type-card:hover { border-color: var(--border-mid); transform: translateY(-2px); }
+    .type-card.selected { border-color: var(--cta); background: rgba(61,127,255,0.06); }
+    .type-card__icon {
+      width: 64px; height: 64px; border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto var(--space-4);
+      transition: all var(--transition-base);
+    }
+    .type-card.selected .type-card__icon { background: var(--cta-dim); }
+    .type-card__title { font-family: var(--font-display); font-size: 18px; margin-bottom: var(--space-2); }
+    .type-card__desc { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin-bottom: var(--space-3); }
+    .type-card__price { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+    /* Form styles */
+    .wizard-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-bottom: var(--space-5);
+    }
+    .wizard-card__title { font-family: var(--font-display); font-size: 20px; margin-bottom: var(--space-5); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .form-grid--full { grid-column: 1 / -1; }
+    .form-group { margin-bottom: var(--space-4); }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 10px 14px;
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md); color: var(--text-primary); font-size: 14px;
+      font-family: var(--font-body); transition: border-color var(--transition-fast);
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--cta); }
+    .form-textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+    .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238A94A8' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+    .form-input--prefix { padding-left: 32px; }
+    .input-wrap { position: relative; }
+    .input-prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; pointer-events: none; }
+
+    /* Tags chips */
+    .tags-input-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: var(--bg-elevated); border: 1px solid var(--border-mid); border-radius: var(--radius-md); min-height: 44px; align-items: center; }
+    .tags-input-wrap:focus-within { border-color: var(--cta); }
+    .tag-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--cta-dim); color: var(--cta); font-size: 12px; font-weight: 500; padding: 2px 8px 2px 10px; border-radius: var(--radius-full); border: 1px solid rgba(61,127,255,0.2); }
+    .tag-chip button { background: none; border: none; color: var(--cta); cursor: pointer; padding: 0; display: flex; align-items: center; opacity: 0.7; }
+    .tag-chip button:hover { opacity: 1; }
+    .tags-text-input { background: none; border: none; outline: none; color: var(--text-primary); font-size: 13px; font-family: var(--font-body); min-width: 80px; flex: 1; }
+
+    /* Pricing options */
+    .pricing-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); margin-bottom: var(--space-4); }
+    .pricing-opt {
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md); padding: var(--space-3);
+      text-align: center; cursor: pointer;
+      font-size: 13px; font-weight: 500; color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .pricing-opt:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .pricing-opt.selected { border-color: var(--cta); background: var(--cta-dim); color: var(--cta); }
+
+    /* Toggle */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); background: var(--bg-elevated); border: 1px solid var(--border-dim); border-radius: var(--radius-md); }
+    .toggle-switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border-strong); border-radius: 12px; transition: background var(--transition-fast); }
+    .toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform var(--transition-fast); }
+    input:checked + .toggle-slider { background: var(--cta); }
+    input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+    /* Preview card */
+    .preview-card {
+      background: var(--bg-surface); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .preview-thumb {
+      height: 100px; display: flex; align-items: center; justify-content: center;
+    }
+    .preview-body { padding: var(--space-4); }
+    .preview-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .preview-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: var(--space-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .preview-price { font-family: var(--font-mono); font-size: 20px; color: var(--gold); font-weight: 500; }
+
+    /* Wizard nav */
+    .wizard-nav { display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-4); border-top: 1px solid var(--border-dim); margin-top: var(--space-5); }
+
+    /* Publish toggle */
+    .publish-toggle { display: flex; gap: var(--space-3); margin-bottom: var(--space-5); }
+    .publish-opt { flex: 1; padding: var(--space-4); background: var(--bg-elevated); border: 2px solid var(--border-dim); border-radius: var(--radius-md); cursor: pointer; text-align: center; transition: all var(--transition-base); }
+    .publish-opt:hover { border-color: var(--border-mid); }
+    .publish-opt.selected { border-color: var(--cta); background: var(--cta-dim); }
+    .publish-opt__label { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .publish-opt__sub { font-size: 12px; color: var(--text-secondary); }
+
+    /* ── Package pricing 3-col ── */
+    .pkg-tiers-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .pkg-tier {
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      border-radius: var(--radius-lg); padding: var(--space-4); position: relative;
+    }
+    .pkg-tier--standard { border-color: var(--cta); }
+    .pkg-tier--premium  { border-color: var(--gold); }
+    .pkg-tier__badge {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: var(--radius-full);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: var(--space-3);
+    }
+    .pkg-tier__badge--basic    { background: var(--bg-surface); color: var(--text-muted); border: 1px solid var(--border-dim); }
+    .pkg-tier__badge--standard { background: var(--cta-dim); color: var(--cta); }
+    .pkg-tier__badge--premium  { background: var(--gold-dim); color: var(--gold); }
+    .pkg-tier .form-label { margin-bottom: 4px; }
+    .pkg-tier .form-input,
+    .pkg-tier .form-textarea { background: var(--bg-surface); }
+    .pkg-name-input {
+      width: 100%; background: transparent; border: none; outline: none;
+      font-size: 15px; font-weight: 700; color: var(--text-primary);
+      font-family: var(--font-body); margin-bottom: var(--space-3); padding: 0;
+    }
+    .pkg-name-input:focus { border-bottom: 1px solid var(--cta); }
+    .pkg-price-row { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); }
+    .pkg-price-row .input-wrap { flex: 1; }
+    .pkg-days-wrap { flex: 1; }
+
+    /* ── Course pricing panel ── */
+    .course-pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); }
+    .course-pricing-grid .form-group { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:var(--space-3);">
+        <button class="btn btn-ghost btn-sm" onclick="navigate('#/expert/listings')">
+          <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+        </button>
+        <div>
+          <h1 class="page-header__title" style="margin-bottom:0;">Create New Listing</h1>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="wizard-progress">
+      <div class="step-track">
+        <div class="step-item">
+          <div class="step-circle active" id="sc1" onclick="jumpToStep(1)">1</div>
+          <div class="step-label active" id="sl1">Type</div>
+        </div>
+        <div class="step-connector" id="conn1"></div>
+        <div class="step-item">
+          <div class="step-circle" id="sc2" onclick="jumpToStep(2)">2</div>
+          <div class="step-label" id="sl2">Details</div>
+        </div>
+        <div class="step-connector" id="conn2"></div>
+        <div class="step-item">
+          <div class="step-circle" id="sc3" onclick="jumpToStep(3)">3</div>
+          <div class="step-label" id="sl3">Pricing</div>
+        </div>
+        <div class="step-connector" id="conn3"></div>
+        <div class="step-item">
+          <div class="step-circle" id="sc4" onclick="jumpToStep(4)">4</div>
+          <div class="step-label" id="sl4">Preview</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: Type -->
+    <div class="wizard-step visible" id="step-1">
+      <div class="wizard-card">
+        <div class="wizard-card__title">Choose a listing type</div>
+        <div class="type-grid">
+          <div class="type-card" data-type="hourly" onclick="selectType('hourly')">
+            <div class="type-card__icon" style="background:var(--cta-dim);">
+              <i data-lucide="clock" style="width:32px;height:32px;color:var(--cta);"></i>
+            </div>
+            <div class="type-card__title">Hourly Consultation</div>
+            <div class="type-card__desc">Book time with me by the hour. Perfect for advisory calls, reviews, and ongoing coaching.</div>
+            <div class="type-card__price">Price: $/hour</div>
+          </div>
+          <div class="type-card" data-type="package" onclick="selectType('package')">
+            <div class="type-card__icon" style="background:var(--gold-dim);">
+              <i data-lucide="package" style="width:32px;height:32px;color:var(--gold);"></i>
+            </div>
+            <div class="type-card__title">Fixed Package</div>
+            <div class="type-card__desc">Defined deliverables at a fixed price. Clear scope, clear value, no surprises.</div>
+            <div class="type-card__price">Price: $total</div>
+          </div>
+          <div class="type-card" data-type="course" onclick="selectType('course')">
+            <div class="type-card__icon" style="background:var(--success-dim);">
+              <i data-lucide="graduation-cap" style="width:32px;height:32px;color:var(--success);"></i>
+            </div>
+            <div class="type-card__title">Mini-Course</div>
+            <div class="type-card__desc">Pre-recorded lessons or a live cohort experience. Teach once, earn repeatedly.</div>
+            <div class="type-card__price">Price: $/seat</div>
+          </div>
+        </div>
+        <div class="wizard-nav">
+          <button class="btn btn-secondary" onclick="navigate('#/expert/listings')">Cancel</button>
+          <button class="btn btn-primary" id="btn-step1-next" onclick="goToStep(2)" disabled>
+            Continue <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Details -->
+    <div class="wizard-step" id="step-2">
+      <div class="wizard-card">
+        <div class="wizard-card__title">Listing Details</div>
+        <div class="form-group">
+          <label class="form-label" for="inp-title">Listing Title</label>
+          <input type="text" class="form-input" id="inp-title" placeholder="e.g. AI Strategy Consultation" maxlength="80" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inp-desc">Description</label>
+          <textarea class="form-textarea" id="inp-desc" rows="5" placeholder="Describe what clients will get, your approach, and expected outcomes..." style="min-height:140px;" oninput="updatePreview()"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="inp-category">Category</label>
+            <select class="form-select" id="inp-category">
+              <option value="">Select a category…</option>
+              <option value="AI & ML">AI &amp; ML</option>
+              <option value="Data Science">Data Science</option>
+              <option value="Finance">Finance</option>
+              <option value="Strategy">Strategy</option>
+              <option value="Product">Product Management</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Design">Design</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Legal">Legal &amp; Compliance</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tags <span style="font-weight:400;color:var(--text-muted);">(press Enter or comma to add)</span></label>
+            <div class="tags-input-wrap" id="tags-wrap">
+              <input type="text" class="tags-text-input" id="tags-text-input" placeholder="Add a tag…" onkeydown="handleTagKey(event)">
+            </div>
+          </div>
+        </div>
+        <div class="wizard-nav">
+          <button class="btn btn-secondary" onclick="goToStep(1)">
+            <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back
+          </button>
+          <button class="btn btn-primary" onclick="goToStep(3)">
+            Continue <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Pricing & Availability -->
+    <div class="wizard-step" id="step-3">
+      <div class="wizard-card" id="pricing-section">
+        <div class="wizard-card__title">Pricing &amp; Availability</div>
+
+        <!-- Hourly -->
+        <div id="pricing-hourly">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Hourly Rate (USD)</label>
+              <div class="input-wrap">
+                <span class="input-prefix">$</span>
+                <input type="number" class="form-input form-input--prefix" id="inp-hourly-rate" placeholder="150" min="1" oninput="updatePreview()">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max Advance Booking</label>
+              <select class="form-select" id="inp-advance-days">
+                <option value="7">1 week</option>
+                <option value="14">2 weeks</option>
+                <option value="30" selected>1 month</option>
+                <option value="60">2 months</option>
+                <option value="90">3 months</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Minimum Booking Duration</label>
+            <div class="pricing-options">
+              <div class="pricing-opt selected" data-dur="30m" onclick="selectDuration('30m')">30 min</div>
+              <div class="pricing-opt" data-dur="1h" onclick="selectDuration('1h')">1 hour</div>
+              <div class="pricing-opt" data-dur="2h" onclick="selectDuration('2h')">2 hours</div>
+              <div class="pricing-opt" data-dur="4h" onclick="selectDuration('4h')">4 hours</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Package — 3-tier layout -->
+        <div id="pricing-package" style="display:none;">
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:var(--space-4);">
+            Offer up to three service tiers. Clients pick the one that fits their needs and budget.
+          </p>
+          <div class="pkg-tiers-grid">
+
+            <!-- Basic -->
+            <div class="pkg-tier">
+              <span class="pkg-tier__badge pkg-tier__badge--basic">Basic</span>
+              <input class="pkg-name-input" id="pkg-basic-name" value="Basic" placeholder="Tier name">
+              <div class="form-group">
+                <label class="form-label">Price (USD)</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input type="number" class="form-input form-input--prefix" id="pkg-basic-price" value="299" min="1" oninput="updatePreview()">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Delivery (days)</label>
+                <input type="number" class="form-input" id="pkg-basic-days" value="3" min="1" placeholder="3">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">What's Included</label>
+                <textarea class="form-textarea" id="pkg-basic-includes" rows="5" style="min-height:110px;font-size:13px;" placeholder="One item per line…">Initial consultation call (1h)
+Written strategy brief
+Market analysis report
+2 revision rounds</textarea>
+              </div>
+            </div>
+
+            <!-- Standard -->
+            <div class="pkg-tier pkg-tier--standard">
+              <span class="pkg-tier__badge pkg-tier__badge--standard">Standard</span>
+              <input class="pkg-name-input" id="pkg-standard-name" value="Standard" placeholder="Tier name">
+              <div class="form-group">
+                <label class="form-label">Price (USD)</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input type="number" class="form-input form-input--prefix" id="pkg-standard-price" value="599" min="1" oninput="updatePreview()">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Delivery (days)</label>
+                <input type="number" class="form-input" id="pkg-standard-days" value="7" min="1" placeholder="7">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">What's Included</label>
+                <textarea class="form-textarea" id="pkg-standard-includes" rows="5" style="min-height:110px;font-size:13px;" placeholder="One item per line…">Everything in Basic
+Deep-dive workshop (2h)
+Competitor benchmarking
+Roadmap presentation deck
+4 revision rounds
+30-day Q&amp;A via email</textarea>
+              </div>
+            </div>
+
+            <!-- Premium -->
+            <div class="pkg-tier pkg-tier--premium">
+              <span class="pkg-tier__badge pkg-tier__badge--premium">Premium</span>
+              <input class="pkg-name-input" id="pkg-premium-name" value="Premium" placeholder="Tier name">
+              <div class="form-group">
+                <label class="form-label">Price (USD)</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input type="number" class="form-input form-input--prefix" id="pkg-premium-price" value="999" min="1" oninput="updatePreview()">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Delivery (days)</label>
+                <input type="number" class="form-input" id="pkg-premium-days" value="14" min="1" placeholder="14">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">What's Included</label>
+                <textarea class="form-textarea" id="pkg-premium-includes" rows="5" style="min-height:110px;font-size:13px;" placeholder="One item per line…">Everything in Standard
+Executive briefing session (3h)
+Custom implementation plan
+Team training workshop
+Unlimited revisions
+60-day priority support
+Monthly check-in call</textarea>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Course pricing panel -->
+        <div id="pricing-course" style="display:none;">
+          <div class="course-pricing-grid">
+            <div class="form-group">
+              <label class="form-label">Course Price (USD)</label>
+              <div class="input-wrap">
+                <span class="input-prefix">$</span>
+                <input type="number" class="form-input form-input--prefix" id="inp-course-price" value="299" min="0" oninput="updatePreview()">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max Enrollment</label>
+              <input type="number" class="form-input" id="inp-max-students" value="50" min="1" placeholder="50">
+            </div>
+          </div>
+          <div class="form-grid" style="margin-bottom:var(--space-4);">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Early Bird Price (USD)</label>
+              <div class="input-wrap">
+                <span class="input-prefix">$</span>
+                <input type="number" class="form-input form-input--prefix" id="inp-early-bird-price" value="199" min="0" placeholder="199">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Early Bird Expiry</label>
+              <input type="date" class="form-input" id="inp-early-bird-expiry">
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="toggle-row">
+              <div>
+                <div style="font-size:14px;font-weight:500;">Certificate Included</div>
+                <div style="font-size:12px;color:var(--text-muted);">Students receive a completion certificate</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="inp-course-certificate" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="toggle-row">
+              <div>
+                <div style="font-size:14px;font-weight:500;">Live Cohort</div>
+                <div style="font-size:12px;color:var(--text-muted);">Students join scheduled live sessions</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="inp-course-live" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-nav">
+          <button class="btn btn-secondary" onclick="goToStep(2)">
+            <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back
+          </button>
+          <button class="btn btn-primary" onclick="goToStep(4)">
+            Continue <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Preview & Publish -->
+    <div class="wizard-step" id="step-4">
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:var(--space-5);align-items:start;">
+        <div class="wizard-card">
+          <div class="wizard-card__title">Preview &amp; Publish</div>
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:var(--space-5);">Here's how your listing will appear to clients. Choose whether to publish now or save as a draft.</p>
+
+          <div style="margin-bottom:var(--space-5);">
+            <div class="form-label" style="margin-bottom:var(--space-3);">Publish Options</div>
+            <div class="publish-toggle">
+              <div class="publish-opt selected" id="pub-now" onclick="selectPublishOpt('now')">
+                <div class="publish-opt__label"><i data-lucide="send" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> Publish Immediately</div>
+                <div class="publish-opt__sub">Listing goes live right away</div>
+              </div>
+              <div class="publish-opt" id="pub-draft" onclick="selectPublishOpt('draft')">
+                <div class="publish-opt__label"><i data-lucide="file-edit" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> Save as Draft</div>
+                <div class="publish-opt__sub">Review before publishing</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button class="btn btn-secondary" onclick="goToStep(3)">
+              <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back
+            </button>
+            <button class="btn btn-gold" id="btn-submit" onclick="submitListing()">
+              <i data-lucide="check-circle" style="width:16px;height:16px;"></i>
+              <span id="btn-submit-label">Publish Listing</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preview card -->
+        <div>
+          <div class="form-label" style="margin-bottom:var(--space-3);">Live Preview</div>
+          <div class="preview-card" id="preview-card">
+            <div class="preview-thumb" id="preview-thumb" style="background:var(--bg-elevated);">
+              <i data-lucide="clock" id="preview-icon" style="width:40px;height:40px;color:var(--text-muted);opacity:0.4;"></i>
+            </div>
+            <div class="preview-body">
+              <div class="preview-title" id="preview-title">Your listing title</div>
+              <div class="preview-desc" id="preview-desc">Your description will appear here once you enter it in the previous step.</div>
+              <div class="preview-price" id="preview-price">$—</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--space-3);" id="preview-tags"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+var currentStep = 1;
+var selectedType = null;
+var selectedDuration = '30m';
+var publishMode = 'now';
+var tags = [];
+
+var TYPE_ICONS = { hourly: 'clock', package: 'package', course: 'graduation-cap' };
+var TYPE_GRADIENTS = {
+  hourly:  'linear-gradient(135deg, rgba(61,127,255,0.18) 0%, var(--bg-elevated) 100%)',
+  package: 'linear-gradient(135deg, rgba(201,168,76,0.18) 0%, var(--bg-elevated) 100%)',
+  course:  'linear-gradient(135deg, rgba(34,197,94,0.14) 0%, var(--bg-elevated) 100%)',
+};
+var TYPE_ICON_COLORS = { hourly: 'var(--cta)', package: 'var(--gold)', course: 'var(--success)' };
+
+async function loadShell() {
+  try {
+    const [nb, sb] = await Promise.all([
+      fetch('pages/components/navbar.html').then(r => r.text()),
+      fetch('pages/components/sidebar-expert.html').then(r => r.text()),
+    ]);
+    document.getElementById('navbar-placeholder').innerHTML = nb;
+    document.getElementById('sidebar-placeholder').innerHTML = sb;
+    if (window.initNavbar) initNavbar();
+    if (window.initExpertSidebar) initExpertSidebar();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  // Pre-fill early bird expiry to 30 days from now
+  var eb = document.getElementById('inp-early-bird-expiry');
+  if (eb) {
+    var d = new Date(); d.setDate(d.getDate() + 30);
+    eb.value = d.toISOString().slice(0, 10);
+  }
+};
+
+function selectType(type) {
+  selectedType = type;
+  document.querySelectorAll('.type-card').forEach(c => c.classList.toggle('selected', c.dataset.type === type));
+  document.getElementById('btn-step1-next').disabled = false;
+  updatePreview();
+}
+
+function selectDuration(dur) {
+  selectedDuration = dur;
+  document.querySelectorAll('.pricing-opt[data-dur]').forEach(el => {
+    el.classList.toggle('selected', el.dataset.dur === dur);
+  });
+}
+
+function selectPublishOpt(mode) {
+  publishMode = mode;
+  document.getElementById('pub-now').classList.toggle('selected', mode === 'now');
+  document.getElementById('pub-draft').classList.toggle('selected', mode === 'draft');
+  document.getElementById('btn-submit-label').textContent = mode === 'now' ? 'Publish Listing' : 'Save as Draft';
+}
+
+function jumpToStep(n) {
+  if (n <= currentStep) goToStep(n);
+}
+
+function goToStep(n) {
+  document.getElementById(`step-${currentStep}`).classList.remove('visible');
+  currentStep = n;
+  document.getElementById(`step-${n}`).classList.add('visible');
+
+  for (var i = 1; i <= 4; i++) {
+    var sc = document.getElementById(`sc${i}`);
+    var sl = document.getElementById(`sl${i}`);
+    sc.className = 'step-circle' + (i < n ? ' done' : i === n ? ' active' : '');
+    sl.className = 'step-label' + (i < n ? ' done' : i === n ? ' active' : '');
+    sc.innerHTML = i < n ? '<i data-lucide="check" style="width:14px;height:14px;"></i>' : i;
+    if (i < 4) {
+      var conn = document.getElementById(`conn${i}`);
+      if (conn) conn.className = 'step-connector' + (i < n ? ' done' : '');
+    }
+  }
+
+  // Show correct pricing section when arriving at step 3
+  if (n === 3 && selectedType) {
+    document.getElementById('pricing-hourly').style.display  = selectedType === 'hourly'  ? '' : 'none';
+    document.getElementById('pricing-package').style.display = selectedType === 'package' ? '' : 'none';
+    document.getElementById('pricing-course').style.display  = selectedType === 'course'  ? '' : 'none';
+  }
+
+  if (n === 4) updatePreview();
+  if (window.lucide) lucide.createIcons();
+  window.scrollTo(0, 0);
+}
+
+function handleTagKey(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/,$/, '');
+    if (val && !tags.includes(val) && tags.length < 6) {
+      tags.push(val);
+      renderTagChips();
+      e.target.value = '';
+      updatePreview();
+    }
+  }
+}
+
+function removeTag(t) {
+  tags = tags.filter(x => x !== t);
+  renderTagChips();
+  updatePreview();
+}
+
+function renderTagChips() {
+  const wrap = document.getElementById('tags-wrap');
+  const input = document.getElementById('tags-text-input');
+  wrap.innerHTML = '';
+  tags.forEach(t => {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${t} <button onclick="removeTag('${t.replace(/'/g,"\\'")}')">×</button>`;
+    wrap.appendChild(chip);
+  });
+  wrap.appendChild(input);
+}
+
+function getPrice() {
+  if (selectedType === 'hourly')  return parseFloat(document.getElementById('inp-hourly-rate')?.value) || 0;
+  if (selectedType === 'package') {
+    // Return lowest tier price for preview
+    return parseFloat(document.getElementById('pkg-basic-price')?.value) || 0;
+  }
+  if (selectedType === 'course')  return parseFloat(document.getElementById('inp-course-price')?.value) || 0;
+  return 0;
+}
+
+function getPriceLabel(price) {
+  if (!price && selectedType !== 'package') return '$—';
+  if (selectedType === 'hourly')  return `$${price}/hr`;
+  if (selectedType === 'package') {
+    const basic    = parseFloat(document.getElementById('pkg-basic-price')?.value) || 299;
+    const premium  = parseFloat(document.getElementById('pkg-premium-price')?.value) || 999;
+    return `$${basic} – $${premium}`;
+  }
+  if (selectedType === 'course')  return `$${price} / seat`;
+  return `$${price}`;
+}
+
+function updatePreview() {
+  const titleEl   = document.getElementById('preview-title');
+  const descEl    = document.getElementById('preview-desc');
+  const priceEl   = document.getElementById('preview-price');
+  const tagsEl    = document.getElementById('preview-tags');
+  const thumbEl   = document.getElementById('preview-thumb');
+  const iconEl    = document.getElementById('preview-icon');
+
+  const title = document.getElementById('inp-title')?.value || '';
+  const desc  = document.getElementById('inp-desc')?.value || '';
+  const price = getPrice();
+
+  if (titleEl) titleEl.textContent = title || 'Your listing title';
+  if (descEl)  descEl.textContent  = desc || 'Your description will appear here.';
+  if (priceEl) priceEl.textContent = getPriceLabel(price);
+
+  if (selectedType && thumbEl) {
+    thumbEl.style.background = TYPE_GRADIENTS[selectedType];
+    const iconName = TYPE_ICONS[selectedType];
+    const iconColor = TYPE_ICON_COLORS[selectedType];
+    if (iconEl) { iconEl.setAttribute('data-lucide', iconName); iconEl.style.color = iconColor; iconEl.style.opacity = '0.7'; }
+    if (window.lucide) lucide.createIcons({ nodes: [thumbEl] });
+  }
+
+  if (tagsEl) {
+    tagsEl.innerHTML = tags.slice(0, 3).map(t =>
+      `<span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:9999px;background:var(--cta-dim);color:var(--cta);border:1px solid rgba(61,127,255,0.15);">${t}</span>`
+    ).join('');
+  }
+}
+
+function getPackageTiers() {
+  return [
+    {
+      name:      document.getElementById('pkg-basic-name')?.value || 'Basic',
+      price:     parseFloat(document.getElementById('pkg-basic-price')?.value) || 299,
+      days:      parseInt(document.getElementById('pkg-basic-days')?.value) || 3,
+      includes:  document.getElementById('pkg-basic-includes')?.value || '',
+    },
+    {
+      name:      document.getElementById('pkg-standard-name')?.value || 'Standard',
+      price:     parseFloat(document.getElementById('pkg-standard-price')?.value) || 599,
+      days:      parseInt(document.getElementById('pkg-standard-days')?.value) || 7,
+      includes:  document.getElementById('pkg-standard-includes')?.value || '',
+    },
+    {
+      name:      document.getElementById('pkg-premium-name')?.value || 'Premium',
+      price:     parseFloat(document.getElementById('pkg-premium-price')?.value) || 999,
+      days:      parseInt(document.getElementById('pkg-premium-days')?.value) || 14,
+      includes:  document.getElementById('pkg-premium-includes')?.value || '',
+    },
+  ];
+}
+
+async function submitListing() {
+  const title    = document.getElementById('inp-title')?.value?.trim() || '';
+  const desc     = document.getElementById('inp-desc')?.value?.trim() || '';
+  const category = document.getElementById('inp-category')?.value || '';
+  const price    = getPrice();
+
+  if (!title) { showToast('Please enter a title', 'error'); goToStep(2); return; }
+  if (selectedType !== 'package' && !price) { showToast('Please enter a price', 'error'); goToStep(3); return; }
+
+  const user = window.getCurrentUser ? getCurrentUser() : null;
+  const expertId = (user && user.role === 'expert') ? user.id : 'u1';
+
+  let duration = selectedDuration;
+  if (selectedType === 'package') duration = document.getElementById('pkg-basic-days')?.value + ' days' || '3 days';
+  if (selectedType === 'course')  duration = 'self-paced';
+
+  const listing = {
+    id: window.uid ? uid() : `lst_${Date.now()}`,
+    expertId,
+    title,
+    description: desc,
+    category,
+    type: selectedType,
+    price,
+    duration,
+    tags,
+    status: publishMode === 'now' ? 'active' : 'draft',
+    bookingCount: 0,
+    rating: null,
+    revenue: 0,
+    createdAt: new Date().toISOString(),
+  };
+
+  if (selectedType === 'package') {
+    listing.packageTiers = getPackageTiers();
+    listing.price = listing.packageTiers[0].price;
+  }
+
+  if (selectedType === 'course') {
+    listing.earlyBirdPrice  = parseFloat(document.getElementById('inp-early-bird-price')?.value) || null;
+    listing.earlyBirdExpiry = document.getElementById('inp-early-bird-expiry')?.value || null;
+    listing.maxStudents     = parseInt(document.getElementById('inp-max-students')?.value) || 50;
+    listing.certificateIncluded = document.getElementById('inp-course-certificate')?.checked || false;
+    listing.isLiveCohort    = document.getElementById('inp-course-live')?.checked || false;
+  }
+
+  try {
+    if (window.dbAdd) await dbAdd('listings', listing);
+  } catch(e) { console.warn('DB save error:', e); }
+
+  const msg = publishMode === 'now' ? 'Listing published! Clients can now book you.' : 'Listing saved as draft.';
+  showToast(msg, 'success');
+  navigate('#/expert/listings');
+}
+
+loadShell();
+</script>
+</body>
+</html>

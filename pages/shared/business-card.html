@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Business Card — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css" />
+  <link rel="stylesheet" href="../../assets/css/app.css" />
+  <script src="../../assets/js/lucide.min.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script src="../../js/state.js"></script>
+  <script src="../../js/router.js"></script>
+  <script src="../../js/db/index.js" defer></script>
+  <style>
+    /* Page wrapper */
+    .wallet-layout {
+      width: 100%;
+      height: calc(100vh - var(--nav-h));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-body);
+      overflow: hidden;
+      padding: var(--space-4);
+      gap: 20px;
+    }
+
+    /* Back button row */
+    .wallet-top-bar {
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      align-items: center;
+    }
+    .wallet-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border-dim);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .wallet-back-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .wallet-back-btn svg { width: 15px; height: 15px; }
+
+    /* Side-by-side outer container */
+    .digital-card-wrapper {
+      display: flex;
+      align-items: stretch;
+      gap: 20px;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    /* Glassmorphic Digital Card */
+    .digital-card-container {
+      flex: 1;
+      perspective: 1000px;
+    }
+    .wallet-card {
+      width: 100%;
+      border-radius: 20px;
+      position: relative;
+      background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95));
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease;
+      color: #fff;
+      padding: 24px;
+    }
+    .wallet-card::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at center, rgba(201,168,76,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Card Header */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      z-index: 2;
+    }
+    .card-logo {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+    .verified-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(56,189,248,0.15);
+      border: 1px solid rgba(56,189,248,0.3);
+      color: #38bdf8;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Card Body */
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 2;
+      flex: 1;
+    }
+    .card-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      border: 2px solid rgba(255,255,255,0.1);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+    .card-name { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .card-title { font-size: 13px; color: rgba(255,255,255,0.65); margin-bottom: 10px; line-height: 1.4; }
+    .card-tier {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Right panel: QR + Actions */
+    .card-qr-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-width: 180px;
+    }
+    .qr-container {
+      width: 148px;
+      height: 148px;
+      background: #fff;
+      padding: 8px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #qr-canvas {
+      display: block;
+      width: 132px;
+      height: 132px;
+      image-rendering: pixelated;
+    }
+    .scan-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Action Buttons */
+    .wallet-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .btn-wallet {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .btn-wallet:active { transform: scale(0.98); }
+    .btn-wallet svg { width: 15px; height: 15px; }
+    .btn-apple { background: #000; color: #fff; border: 1px solid #333; }
+    .btn-apple:hover { background: #111; }
+    .btn-download { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-mid); }
+    .btn-download:hover { background: var(--bg-elevated); color: var(--text-primary); }
+
+    /* ── Apple Wallet Preview Modal ── */
+    .wallet-preview-card {
+      background: linear-gradient(135deg, #1a1040, #0d1a3a);
+      border-radius: 16px;
+      padding: 24px;
+      color: #fff;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .wallet-preview-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .wallet-preview-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .wallet-preview-name {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .wallet-preview-title {
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+    }
+    .wallet-preview-divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin: 14px 0;
+    }
+    .wallet-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 7px;
+    }
+    .wallet-preview-row svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .wallet-notice {
+      background: rgba(61,127,255,0.08);
+      border: 1px solid rgba(61,127,255,0.2);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-layout">
+  <div id="navbar-container"></div>
+  <div id="sidebar-container"></div>
+
+  <main class="main-content" style="padding:0;">
+    <div class="wallet-layout">
+
+      <!-- Back button -->
+      <div class="wallet-top-bar">
+        <button class="wallet-back-btn" onclick="history.back()">
+          <i data-lucide="arrow-left"></i> Back
+        </button>
+      </div>
+
+      <!-- Card + QR side by side -->
+      <div class="digital-card-wrapper">
+
+        <!-- Left: Profile Card -->
+        <div class="digital-card-container">
+          <div class="wallet-card" id="humiint-card">
+            <div class="card-header">
+              <div class="card-logo">HUMIINT</div>
+              <div class="verified-badge" id="card-verified" style="display:none;">
+                <i data-lucide="check-circle" style="width:11px;height:11px;"></i>
+                5A Verified
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-avatar" id="card-avatar">--</div>
+              <div class="card-name" id="card-name">Loading...</div>
+              <div class="card-title" id="card-title">Professional</div>
+              <div class="card-tier" id="card-tier" style="display:none;">Tier</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: QR + Actions -->
+        <div class="card-qr-panel">
+          <div class="qr-container">
+            <canvas id="qr-canvas" width="132" height="132"></canvas>
+          </div>
+          <div class="scan-text">Scan to Connect</div>
+          <div class="wallet-actions">
+            <button class="btn-wallet btn-apple" onclick="openAppleWalletModal()">
+              <i data-lucide="wallet"></i>
+              Add to Apple Wallet
+            </button>
+            <button class="btn-wallet btn-download" id="btn-qr-download" onclick="downloadQrCode()">
+              <i data-lucide="download"></i>
+              Download QR Code
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── Apple Wallet Preview Modal ── -->
+<div class="modal-overlay" id="apple-wallet-modal" onclick="if(event.target===this)closeAppleWalletModal()" style="z-index:500;">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <h2 class="modal-title">
+        <i data-lucide="wallet" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px;"></i>
+        Apple Wallet Pass
+      </h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeAppleWalletModal()">
+        <i data-lucide="x" style="width:18px;height:18px;"></i>
+      </button>
+    </div>
+    <div>
+      <!-- Card preview -->
+      <div class="wallet-preview-card" id="wallet-preview-card">
+        <div class="wallet-preview-header">
+          <div class="wallet-preview-avatar" id="wp-avatar">--</div>
+          <div>
+            <div class="wallet-preview-name" id="wp-name">Name</div>
+            <div class="wallet-preview-title" id="wp-title">Title</div>
+          </div>
+        </div>
+        <hr class="wallet-preview-divider">
+        <div class="wallet-preview-row" id="wp-company" style="display:none;">
+          <i data-lucide="building-2"></i>
+          <span id="wp-company-text"></span>
+        </div>
+        <div class="wallet-preview-row" id="wp-email-row">
+          <i data-lucide="mail"></i>
+          <span id="wp-email"></span>
+        </div>
+        <div class="wallet-preview-row" id="wp-location-row" style="display:none;">
+          <i data-lucide="map-pin"></i>
+          <span id="wp-location"></span>
+        </div>
+        <div class="wallet-preview-row">
+          <i data-lucide="globe"></i>
+          <span>humiint.com/ii/<span id="wp-username"></span></span>
+        </div>
+      </div>
+      <div class="wallet-notice">
+        <strong>Apple Wallet pass will be available in the production app.</strong><br>
+        Scan the QR code or share your profile link instead.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAppleWalletModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= SCRIPT ======================= -->
+<script>
+var __cardUser = null;
+var __cardExpert = null;
+
+window.__pageInit = async function() {
+  if (!guardRoute()) return;
+  const user = getCurrentUser();
+  const sidebarFile = user.role === 'expert'
+    ? 'pages/components/sidebar-expert.html'
+    : user.role === 'client'
+    ? 'pages/components/sidebar-client.html'
+    : 'pages/components/sidebar-admin.html';
+
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch(sidebarFile).then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+  if (user.role === 'expert' && window.initExpertSidebar) initExpertSidebar();
+  if (user.role === 'client' && window.initClientSidebar) initClientSidebar();
+
+  await initBusinessCard(user);
+};
+
+async function initBusinessCard(user) {
+  __cardUser = user;
+
+  // Populate User info into the card
+  document.getElementById('card-name').textContent = user.name || 'Anonymous';
+  document.getElementById('card-avatar').textContent = (user.name || 'AA').substring(0, 2).toUpperCase();
+
+  let titleText = 'Professional';
+  let tierText = null;
+  let isVerified = false;
+
+  if (user.role === 'expert') {
+    const expert = await dbGet('experts', user.id);
+    if (expert) {
+      __cardExpert = expert;
+      titleText = expert.title || 'Consultant';
+      if (expert.tier) {
+        tierText = expert.tier.charAt(0).toUpperCase() + expert.tier.slice(1);
+      }
+      isVerified = !!expert.is5AVerified;
+    }
+  } else if (user.role === 'client') {
+    const client = await dbGet('clients', user.id);
+    if (client) {
+      titleText = client.companyName || 'Business Owner';
+    }
+  }
+
+  document.getElementById('card-title').textContent = titleText;
+
+  if (tierText) {
+    const tierEl = document.getElementById('card-tier');
+    tierEl.textContent = tierText + ' Tier';
+    tierEl.style.display = 'inline-block';
+  }
+
+  if (isVerified) {
+    document.getElementById('card-verified').style.display = 'flex';
+  }
+
+  if (window.lucide) lucide.createIcons();
+
+  // Draw real-looking QR code on canvas
+  drawQRCode(user.name || user.email || 'humiint');
+
+  // Add 3D Tilt Effect
+  const cardContainer = document.querySelector('.digital-card-container');
+  const card = document.getElementById('humiint-card');
+
+  cardContainer.addEventListener('mousemove', (e) => {
+    const rect = cardContainer.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = ((y - centerY) / centerY) * -8;
+    const rotateY = ((x - centerX) / centerX) * 8;
+    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+  });
+
+  cardContainer.addEventListener('mouseleave', () => {
+    card.style.transform = `rotateX(0deg) rotateY(0deg)`;
+  });
+}
+
+// ── QR Code Generation ───────────────────────────────────────
+function drawQRCode(seed) {
+  const canvas = document.getElementById('qr-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const SIZE = 21;
+  const PIXEL = Math.floor(canvas.width / SIZE); // 132/21 = 6px per module
+
+  // Generate deterministic bit matrix from seed string
+  const matrix = generateQRMatrix(seed, SIZE);
+
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Draw modules
+  for (let row = 0; row < SIZE; row++) {
+    for (let col = 0; col < SIZE; col++) {
+      if (matrix[row][col]) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(col * PIXEL, row * PIXEL, PIXEL, PIXEL);
+      }
+    }
+  }
+
+  // Draw the three finder pattern eyes (override with clean squares)
+  drawFinderPattern(ctx, 0, 0, PIXEL);
+  drawFinderPattern(ctx, SIZE - 7, 0, PIXEL);
+  drawFinderPattern(ctx, 0, SIZE - 7, PIXEL);
+}
+
+function drawFinderPattern(ctx, rowOffset, colOffset, PIXEL) {
+  // Outer black 7×7
+  ctx.fillStyle = '#000';
+  ctx.fillRect(colOffset * PIXEL, rowOffset * PIXEL, 7 * PIXEL, 7 * PIXEL);
+  // White inner 5×5
+  ctx.fillStyle = '#fff';
+  ctx.fillRect((colOffset + 1) * PIXEL, (rowOffset + 1) * PIXEL, 5 * PIXEL, 5 * PIXEL);
+  // Black inner 3×3
+  ctx.fillStyle = '#000';
+  ctx.fillRect((colOffset + 2) * PIXEL, (rowOffset + 2) * PIXEL, 3 * PIXEL, 3 * PIXEL);
+}
+
+function generateQRMatrix(seed, size) {
+  // Create a deterministic pseudo-random matrix based on seed
+  // Finder patterns area (rows/cols 0-8 and size-8 to size) will be overdrawn
+  var matrix = [];
+  for (var r = 0; r < size; r++) {
+    matrix[r] = [];
+    for (var c = 0; c < size; c++) {
+      // Seed-based hash
+      var hash = 0;
+      var str = seed + r + ',' + c;
+      for (var i = 0; i < str.length; i++) {
+        hash = (hash * 31 + str.charCodeAt(i)) & 0x7fffffff;
+      }
+      // Timing patterns (row 6 and col 6: alternating)
+      if (r === 6 || c === 6) {
+        matrix[r][c] = (r + c) % 2 === 0;
+      } else {
+        matrix[r][c] = (hash % 3) !== 0;
+      }
+    }
+  }
+  return matrix;
+}
+
+// ── QR Download ──────────────────────────────────────────────
+function downloadQrCode() {
+  const canvas = document.getElementById('qr-canvas');
+  if (!canvas) return;
+  const dataUrl = canvas.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = 'qr-code.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('QR code downloaded!', 'success');
+}
+
+// ── Apple Wallet Modal ────────────────────────────────────────
+function openAppleWalletModal() {
+  const user = __cardUser;
+  const expert = __cardExpert;
+  if (!user) return;
+
+  const name = user.name || 'Anonymous';
+  const initials = name.substring(0, 2).toUpperCase();
+  const titleText = expert?.title || (user.role === 'client' ? 'Client' : 'Professional');
+  const email = user.email || '';
+  const location = expert?.location || '';
+  const username = expert?.username || (name.toLowerCase().replace(/\s+/g, '.'));
+  const company = expert?.company || '';
+
+  document.getElementById('wp-avatar').textContent = initials;
+  document.getElementById('wp-name').textContent = name;
+  document.getElementById('wp-title').textContent = titleText;
+  document.getElementById('wp-email').textContent = email;
+  document.getElementById('wp-username').textContent = username;
+
+  const companyRow = document.getElementById('wp-company');
+  if (company) {
+    document.getElementById('wp-company-text').textContent = company;
+    companyRow.style.display = 'flex';
+  } else {
+    companyRow.style.display = 'none';
+  }
+
+  const locationRow = document.getElementById('wp-location-row');
+  if (location) {
+    document.getElementById('wp-location').textContent = location;
+    locationRow.style.display = 'flex';
+  } else {
+    locationRow.style.display = 'none';
+  }
+
+  document.getElementById('apple-wallet-modal').classList.add('open');
+  if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('apple-wallet-modal')] });
+}
+
+function closeAppleWalletModal() {
+  document.getElementById('apple-wallet-modal').classList.remove('open');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Featured Experts</title></head>
+<body>
+<div class="app-layout">
+  <div id="sidebar-container"></div>
+  <div class="main-area">
+    <div id="navbar-container"></div>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="text-h1">Featured Expert Slots</h1>
+          <p class="text-body text-muted">Manage premium placement for experts in search results</p>
+        </div>
+      </div>
+
+      <!-- Tier Cards -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem;">
+        <div class="card" style="border:1px solid var(--gold)44;background:linear-gradient(135deg,var(--bg-card),#1a2a3a);position:relative;overflow:hidden;">
+          <div style="position:absolute;top:0;right:0;width:60px;height:60px;background:var(--gold)11;border-radius:0 0 0 60px;"></div>
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="crown" style="width:18px;height:18px;color:var(--bg-primary);"></i>
+            </div>
+            <div>
+              <div style="font-family:'Roboto',serif;font-size:1.1rem;color:var(--gold);">Platinum</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Positions 1-3</div>
+            </div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.75rem;">Pinned in top search results (if score &ge;50%)</p>
+          <div style="font-family:'Roboto Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--gold);">$299<span style="font-size:0.8rem;color:var(--text-muted);font-family:'Roboto',sans-serif;">/mo</span></div>
+        </div>
+        <div class="card" style="border:1px solid var(--accent-blue)44;">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--accent-blue);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="star" style="width:18px;height:18px;color:white;"></i>
+            </div>
+            <div>
+              <div style="font-family:'Roboto',serif;font-size:1.1rem;color:var(--accent-blue);">Gold</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Positions 4-6</div>
+            </div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.75rem;">Pinned in search results (if score &ge;50%)</p>
+          <div style="font-family:'Roboto Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent-blue);">$149<span style="font-size:0.8rem;color:var(--text-muted);font-family:'Roboto',sans-serif;">/mo</span></div>
+        </div>
+        <div class="card" style="border:1px solid var(--text-muted)33;">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--text-muted);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="trending-up" style="width:18px;height:18px;color:var(--bg-primary);"></i>
+            </div>
+            <div>
+              <div style="font-family:'Roboto',serif;font-size:1.1rem;color:var(--text-primary);">Silver</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Priority organic</div>
+            </div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.75rem;">Priority in organic results (if score &ge;40%)</p>
+          <div style="font-family:'Roboto Mono',monospace;font-size:1.5rem;font-weight:700;">$49<span style="font-size:0.8rem;color:var(--text-muted);font-family:'Roboto',sans-serif;">/mo</span></div>
+        </div>
+      </div>
+
+      <!-- Revenue Summary -->
+      <div class="card" style="margin-bottom:2rem;padding:1.25rem;display:flex;gap:3rem;align-items:center;border:1px solid var(--gold)33;">
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.25rem;">ACTIVE SLOTS</div>
+          <div id="rev-count" style="font-family:'Roboto Mono',monospace;font-size:1.8rem;font-weight:700;">—</div>
+        </div>
+        <div style="width:1px;height:40px;background:var(--border);"></div>
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.25rem;">MONTHLY RECURRING REVENUE</div>
+          <div id="rev-total" style="font-family:'Roboto Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--gold);">—</div>
+        </div>
+        <div style="width:1px;height:40px;background:var(--border);"></div>
+        <div id="rev-breakdown" style="font-size:0.82rem;color:var(--text-secondary);line-height:1.8;"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:1.5rem;align-items:start;">
+        <!-- Active Slots Table -->
+        <div>
+          <h2 style="font-family:'Roboto',serif;font-size:1.2rem;margin-bottom:1rem;">Active Featured Slots</h2>
+          <div class="card" style="overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);background:var(--bg-secondary);">
+                  <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Expert</th>
+                  <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Tier</th>
+                  <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Ends</th>
+                  <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Auto-Renew</th>
+                  <th style="padding:0.85rem 1rem;text-align:left;font-size:0.73rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="slots-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Add Featured Expert -->
+        <div>
+          <h2 style="font-family:'Roboto',serif;font-size:1.2rem;margin-bottom:1rem;">Add Featured Expert</h2>
+          <div class="card" style="padding:1.25rem;display:flex;flex-direction:column;gap:1rem;">
+            <div>
+              <label style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.4rem;font-weight:600;">Expert Name</label>
+              <input type="text" id="add-name" placeholder="Search expert..." style="width:100%;padding:0.65rem 0.85rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.85rem;">
+            </div>
+            <div>
+              <label style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.4rem;font-weight:600;">Tier</label>
+              <select id="add-tier" style="width:100%;padding:0.65rem 0.85rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-primary);font-size:0.85rem;">
+                <option value="platinum">Platinum — $299/mo</option>
+                <option value="gold" selected>Gold — $149/mo</option>
+                <option value="silver">Silver — $49/mo</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.4rem;font-weight:600;">Duration</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:0.8rem;">
+                  <input type="radio" name="duration" value="1"> 1 Month
+                </label>
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:0.8rem;">
+                  <input type="radio" name="duration" value="3" checked> 3 Months
+                </label>
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:0.8rem;">
+                  <input type="radio" name="duration" value="6"> 6 Months
+                </label>
+                <label style="display:flex;align-items:center;gap:0.5rem;padding:0.6rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:0.8rem;">
+                  <input type="radio" name="duration" value="12"> 1 Year
+                </label>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem;background:var(--bg-secondary);border-radius:var(--radius-sm);">
+              <div>
+                <div style="font-size:0.85rem;font-weight:600;">Auto-Renew</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Charge at end of period</div>
+              </div>
+              <label class="toggle-switch" style="position:relative;display:inline-block;width:44px;height:24px;">
+                <input type="checkbox" id="add-autorenew" checked style="opacity:0;width:0;height:0;">
+                <span style="position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:999px;transition:0.3s;" id="toggle-track"></span>
+              </label>
+            </div>
+            <button class="btn btn-gold" onclick="addFeatured()" style="width:100%;">
+              <i data-lucide="plus" style="width:16px;height:16px;"></i> Add to Featured
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Edit Slot Modal -->
+<div id="edit-slot-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;" onclick="if(event.target===this)closeEditSlot()">
+  <div style="background:var(--bg-surface);border:1px solid var(--border-mid);border-radius:var(--radius-lg);padding:var(--space-6);width:360px;max-width:90vw;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-5);">
+      <h3 style="font-size:1rem;font-weight:700;">Edit Featured Slot</h3>
+      <button onclick="closeEditSlot()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.2rem;">×</button>
+    </div>
+    <div style="margin-bottom:var(--space-4);">
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.25rem;">Expert</div>
+      <div id="edit-slot-name" style="font-weight:600;"></div>
+    </div>
+    <div style="margin-bottom:var(--space-4);">
+      <label style="display:block;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.4rem;font-weight:600;">Tier</label>
+      <select id="edit-slot-tier" style="width:100%;padding:0.65rem 0.85rem;background:var(--bg-elevated);border:1px solid var(--border-mid);border-radius:var(--radius-sm);color:var(--text-primary);">
+        <option value="platinum">Platinum — $299/mo</option>
+        <option value="gold">Gold — $149/mo</option>
+        <option value="silver">Silver — $49/mo</option>
+      </select>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem;background:var(--bg-elevated);border-radius:var(--radius-sm);margin-bottom:var(--space-5);">
+      <div style="font-size:0.85rem;font-weight:600;">Auto-Renew</div>
+      <input type="checkbox" id="edit-slot-autorenew" style="width:18px;height:18px;accent-color:var(--cta);">
+    </div>
+    <div style="display:flex;gap:var(--space-3);justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeEditSlot()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditSlot()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Slot Confirmation Modal -->
+<div id="cancel-slot-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center;" onclick="if(event.target===this)closeCancelSlot()">
+  <div style="background:var(--bg-surface);border:1px solid var(--border-mid);border-radius:var(--radius-lg);padding:var(--space-6);width:380px;max-width:90vw;">
+    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:var(--space-4);">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--danger)22;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i data-lucide="alert-triangle" style="width:20px;height:20px;color:var(--danger);"></i>
+      </div>
+      <h3 style="font-size:1rem;font-weight:700;">Cancel Featured Slot?</h3>
+    </div>
+    <p style="font-size:0.875rem;color:var(--text-secondary);margin-bottom:var(--space-5);line-height:1.6;">
+      <strong id="cancel-slot-name"></strong> will be removed from featured positions immediately. This action cannot be undone.
+    </p>
+    <div style="display:flex;gap:var(--space-3);justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeCancelSlot()">Keep Slot</button>
+      <button class="btn btn-danger" onclick="confirmCancelSlot()">Cancel Slot</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MOCK_SLOTS = [
+  { id:'fs1', expertId:'u6',  expertName:'James Park',    tier:'platinum', endDate: new Date(Date.now()+86400000*15).toISOString(), autoRenew:true,  status:'active', price:299 },
+  { id:'fs2', expertId:'u1',  expertName:'Alex Chen',     tier:'gold',     endDate: new Date(Date.now()+86400000*22).toISOString(), autoRenew:true,  status:'active', price:149 },
+  { id:'fs3', expertId:'u2',  expertName:'Priya Sharma',  tier:'silver',   endDate: new Date(Date.now()+86400000*8).toISOString(),  autoRenew:false, status:'active', price:49  },
+  { id:'fs4', expertId:'u3',  expertName:'Maria Santos',  tier:'gold',     endDate: new Date(Date.now()+86400000*30).toISOString(), autoRenew:true,  status:'active', price:149 },
+];
+
+const TIER_COLOR = { platinum:'var(--gold)', gold:'var(--accent-blue)', silver:'var(--text-muted)' };
+
+let slots = [...MOCK_SLOTS];
+
+function renderRevenue() {
+  const counts = { platinum:0, gold:0, silver:0 };
+  slots.forEach(s => counts[s.tier]++);
+  const total = counts.platinum*299 + counts.gold*149 + counts.silver*49;
+  document.getElementById('rev-count').textContent = slots.length;
+  document.getElementById('rev-total').textContent = '$' + total.toLocaleString();
+  document.getElementById('rev-breakdown').innerHTML =
+    `${counts.platinum} Platinum &times; $299 = $${(counts.platinum*299).toLocaleString()}<br>` +
+    `${counts.gold} Gold &times; $149 = $${(counts.gold*149).toLocaleString()}<br>` +
+    `${counts.silver} Silver &times; $49 = $${(counts.silver*49).toLocaleString()}`;
+}
+
+function renderSlots() {
+  const tbody = document.getElementById('slots-tbody');
+  if (!slots.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="padding:3rem;text-align:center;color:var(--text-muted);">No featured slots active</td></tr>';
+    return;
+  }
+  tbody.innerHTML = slots.map(s => `
+    <tr style="border-bottom:1px solid var(--border);transition:background 0.15s;" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background=''">
+      <td style="padding:0.85rem 1rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:34px;height:34px;border-radius:50%;background:var(--accent-blue);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;">${(s.expertName || '?').split(' ').map(w=>w[0]).join('')}</div>
+          <span style="font-size:0.875rem;font-weight:500;">${s.expertName || '—'}</span>
+        </div>
+      </td>
+      <td style="padding:0.85rem 1rem;">
+        <span class="badge" style="color:${TIER_COLOR[s.tier]};background:${TIER_COLOR[s.tier]}22;text-transform:capitalize;">${s.tier}</span>
+      </td>
+      <td style="padding:0.85rem 1rem;font-size:0.82rem;color:var(--text-secondary);">${formatDate(s.endDate)}</td>
+      <td style="padding:0.85rem 1rem;">
+        <span style="font-size:0.8rem;color:${s.autoRenew ? 'var(--success)' : 'var(--text-muted)'};">${s.autoRenew ? '✓ Yes' : '— No'}</span>
+      </td>
+      <td style="padding:0.85rem 1rem;">
+        <div style="display:flex;gap:0.4rem;">
+          <button class="btn btn-ghost" style="font-size:0.73rem;padding:0.3rem 0.6rem;" onclick="openEditSlot('${s.id}')">Edit</button>
+          <button class="btn btn-danger" style="font-size:0.73rem;padding:0.3rem 0.6rem;" onclick="openCancelSlot('${s.id}')">Cancel</button>
+        </div>
+      </td>
+    </tr>`).join('');
+  renderRevenue();
+}
+
+var _editSlotId = null;
+var _cancelSlotId = null;
+
+function openEditSlot(id) {
+  _editSlotId = id;
+  const s = slots.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('edit-slot-name').textContent = s.expertName;
+  document.getElementById('edit-slot-tier').value = s.tier;
+  document.getElementById('edit-slot-autorenew').checked = s.autoRenew;
+  document.getElementById('edit-slot-modal').style.display = 'flex';
+}
+function closeEditSlot() { document.getElementById('edit-slot-modal').style.display = 'none'; _editSlotId = null; }
+function saveEditSlot() {
+  const s = slots.find(x => x.id === _editSlotId);
+  if (!s) return;
+  s.tier = document.getElementById('edit-slot-tier').value;
+  s.price = { platinum:299, gold:149, silver:49 }[s.tier];
+  s.autoRenew = document.getElementById('edit-slot-autorenew').checked;
+  closeEditSlot();
+  renderSlots();
+  showToast('Featured slot updated', 'success');
+}
+
+function openCancelSlot(id) {
+  _cancelSlotId = id;
+  const s = slots.find(x => x.id === id);
+  document.getElementById('cancel-slot-name').textContent = s ? (s.expertName || '—') : '';
+  document.getElementById('cancel-slot-modal').style.display = 'flex';
+}
+function closeCancelSlot() { document.getElementById('cancel-slot-modal').style.display = 'none'; _cancelSlotId = null; }
+function confirmCancelSlot() {
+  slots = slots.filter(s => s.id !== _cancelSlotId);
+  closeCancelSlot();
+  renderSlots();
+  showToast('Featured slot cancelled', 'warning');
+}
+
+function addFeatured() {
+  const name = document.getElementById('add-name').value.trim();
+  const tier = document.getElementById('add-tier').value;
+  const duration = document.querySelector('input[name="duration"]:checked').value;
+  const autoRenew = document.getElementById('add-autorenew').checked;
+  if (!name) { showToast('Please enter an expert name', 'error'); return; }
+  const price = { platinum:299, gold:149, silver:49 }[tier];
+  const endDate = new Date(Date.now() + 86400000*30*parseInt(duration)).toISOString();
+  const newSlot = { id:'fs'+Date.now(), expertId:'new', expertName:name, tier, endDate, autoRenew, status:'active', price };
+  slots.push(newSlot);
+  try { dbAdd('featuredSlots', newSlot); } catch(e) {}
+  document.getElementById('add-name').value = '';
+  renderSlots();
+  showToast(`${name} added as ${tier} featured expert`, 'success');
+}
+
+// Toggle styling
+document.addEventListener('change', e => {
+  if (e.target.id === 'add-autorenew') {
+    document.getElementById('toggle-track').style.background = e.target.checked ? 'var(--accent-blue)' : 'var(--border)';
+  }
+});
+
+window.__pageInit = async function() {
+  if (!guardRole('admin')) return;
+  const [nb, sb] = await Promise.all([
+    fetch('pages/components/navbar.html').then(r => r.text()),
+    fetch('pages/components/sidebar-admin.html').then(r => r.text()),
+  ]);
+  document.getElementById('navbar-container').innerHTML = nb;
+  document.getElementById('sidebar-container').innerHTML = sb;
+  if (window.initNavbar) initNavbar();
+
+  // Try DB first
+  try {
+    const dbSlots = await dbGetAll('featuredSlots');
+    if (dbSlots.length) slots = dbSlots;
+  } catch(e) {}
+
+  // Init toggle track color
+  document.getElementById('toggle-track').style.background = 'var(--accent-blue)';
+
+  renderSlots();
+  if (window.lucide) lucide.createIcons();
+};
+</script>
+</body>
+</html>

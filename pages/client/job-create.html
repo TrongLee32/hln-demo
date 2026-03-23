@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Post a Job — Humiint</title>
+  <link rel="stylesheet" href="../../assets/css/design-system.css">
+  <link rel="stylesheet" href="../../assets/css/app.css">
+  <style>
+    .job-wizard { max-width: 740px; margin: 0 auto; }
+
+    /* Wizard step header */
+    .wizard-header-bar {
+      display: flex; align-items: center; gap: 0;
+      margin-bottom: var(--space-6);
+    }
+    .wiz-step {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: 13px; font-weight: 500;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .wiz-step.done    { color: var(--success); }
+    .wiz-step.active  { color: var(--cta); }
+    .wiz-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--border-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+      transition: all var(--transition-base);
+    }
+    .wiz-step.done  .wiz-dot { background: var(--success); border-color: var(--success); color: #fff; }
+    .wiz-step.active .wiz-dot{ background: var(--cta);    border-color: var(--cta);    color: #fff; }
+    .wiz-line { flex: 1; height: 2px; background: var(--border-dim); margin: 0 var(--space-2); }
+    .wiz-line.done { background: var(--success); }
+
+    /* Step panel */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    /* Industry grid */
+    .industry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+    .industry-tile {
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-3);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+    }
+    .industry-tile:hover { border-color: var(--border-mid); background: var(--bg-surface); }
+    .industry-tile.selected { border-color: var(--cta); background: var(--cta-dim); color: var(--cta); }
+    .industry-tile__icon { display:flex; align-items:center; justify-content:center; color: var(--text-secondary); }
+    .industry-tile.selected .industry-tile__icon { color: var(--cta); }
+    .industry-tile__label { font-size: 13px; font-weight: 500; }
+
+    /* Budget type cards */
+    .budget-cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); }
+    .budget-card {
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .budget-card:hover { border-color: var(--border-mid); }
+    .budget-card.selected { border-color: var(--cta); background: var(--cta-dim); }
+    .budget-card__icon { margin-bottom: var(--space-3); color: var(--text-secondary); }
+    .budget-card.selected .budget-card__icon { color: var(--cta); }
+    .budget-card__title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+    .budget-card__sub { font-size: 13px; color: var(--text-secondary); }
+
+    /* Tier chips */
+    .tier-chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+    .tier-chip {
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-mid);
+      font-size: 13px; font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .tier-chip:hover { border-color: var(--cta); color: var(--cta); }
+    .tier-chip.selected.guru         { border-color: var(--gold);    color: var(--gold);    background: var(--gold-dim); }
+    .tier-chip.selected.senior       { border-color: var(--cta);     color: var(--cta);     background: var(--cta-dim); }
+    .tier-chip.selected.professional { border-color: var(--info);    color: var(--info);    background: var(--info-dim); }
+    .tier-chip.selected.rising_star  { border-color: var(--success); color: var(--success); background: var(--success-dim); }
+
+    /* Skill tags input */
+    .tag-input-wrap {
+      display: flex; flex-wrap: wrap; gap: var(--space-2);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: var(--space-3);
+      min-height: 48px; cursor: text;
+      transition: border-color var(--transition-fast);
+    }
+    .tag-input-wrap:focus-within { border-color: var(--cta); }
+    .tag-input {
+      border: none; background: transparent; outline: none;
+      font-size: 13px; color: var(--text-primary); min-width: 120px;
+      font-family: var(--font-body);
+    }
+    .tag-input::placeholder { color: var(--text-muted); }
+
+    /* Drop zone */
+    .drop-zone {
+      border: 2px dashed var(--border-mid);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6) var(--space-5);
+      text-align: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--cta);
+      background: var(--cta-dim);
+      color: var(--cta);
+    }
+    .drop-zone__icon { margin: 0 auto var(--space-3); color: var(--text-muted); }
+
+    /* Rating buttons */
+    .rating-btns { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+    .rating-btn {
+      padding: var(--space-2) var(--space-4);
+      border: 1px solid var(--border-mid); border-radius: var(--radius-full);
+      background: var(--bg-elevated); color: var(--text-secondary);
+      font-size: 13px; cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .rating-btn:hover  { border-color: var(--gold); color: var(--gold); }
+    .rating-btn.selected { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); font-weight: 600; }
+
+    /* Step nav */
+    .step-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: var(--space-6);
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--border-dim);
+    }
+
+    /* Screening questions */
+    .q-container { display: flex; flex-direction: column; gap: var(--space-3); }
+    .q-row { display: flex; gap: var(--space-2); align-items: flex-start; }
+    .q-number {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--bg-elevated); border: 1px solid var(--border-mid);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; flex-shrink: 0;
+      margin-top: 11px; color: var(--text-muted);
+    }
+
+    /* Step title */
+    .step-eyebrow {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--cta);
+      margin-bottom: var(--space-2);
+    }
+    .step-title-big {
+      font-family: var(--font-display); font-size: 26px;
+      margin-bottom: var(--space-2);
+    }
+    .step-sub {
+      font-size: 14px; color: var(--text-secondary);
+      margin-bottom: var(--space-6);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="page-layout">
+  <div id="navbar-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+  <main class="main-content page-enter" id="page-main">
+
+    <div class="page-header">
+      <div style="display:flex;align-items:center;gap:var(--space-3);">
+        <button class="btn btn-ghost btn-sm" onclick="navigate('#/client/jobs')">
+          <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
+          Back to Jobs
+        </button>
+        <span style="color:var(--border-mid);">|</span>
+        <span style="font-size:14px;color:var(--text-secondary);">New Job Posting</span>
+      </div>
+    </div>
+
+    <div class="job-wizard">
+      <!-- Wizard step indicator -->
+      <div class="wizard-header-bar" id="wizard-header">
+        <!-- populated by JS -->
+      </div>
+
+      <!-- Step 1: Industry & Classification -->
+      <div class="step-panel active" id="step-1">
+        <div class="step-eyebrow">Step 1 of 5</div>
+        <h2 class="step-title-big">What type of expert are you looking for?</h2>
+        <p class="step-sub">Select the primary industry and define the required skills.</p>
+
+        <div class="form-group">
+          <div class="industry-grid" id="industry-grid">
+            <div class="industry-tile" data-value="Fintech" onclick="selectIndustry('Fintech')">
+              <div class="industry-tile__icon"><i data-lucide="landmark" style="width:28px;height:28px;"></i></div>
+              <div class="industry-tile__label">Fintech</div>
+            </div>
+            <div class="industry-tile" data-value="AI/ML" onclick="selectIndustry('AI/ML')">
+              <div class="industry-tile__icon"><i data-lucide="cpu" style="width:28px;height:28px;"></i></div>
+              <div class="industry-tile__label">AI / ML</div>
+            </div>
+            <div class="industry-tile" data-value="SaaS" onclick="selectIndustry('SaaS')">
+              <div class="industry-tile__icon"><i data-lucide="layers" style="width:28px;height:28px;"></i></div>
+              <div class="industry-tile__label">SaaS</div>
+            </div>
+            <div class="industry-tile" data-value="HealthTech" onclick="selectIndustry('HealthTech')">
+              <div class="industry-tile__icon"><i data-lucide="activity" style="width:28px;height:28px;"></i></div>
+              <div class="industry-tile__label">HealthTech</div>
+            </div>
+            <div class="industry-tile" data-value="Web3" onclick="selectIndustry('Web3')">
+              <div class="industry-tile__icon"><i data-lucide="hexagon" style="width:28px;height:28px;"></i></div>
+              <div class="industry-tile__label">Web3</div>
+            </div>
+            <div class="industry-tile" data-value="Design" onclick="selectIndustry('Design')">
+              <div class="industry-tile__icon"><i data-lucide="pen-tool" style="width:28px;height:28px;"></i></div>
+              <div class="industry-tile__label">Design</div>
+            </div>
+            <div class="industry-tile" data-value="Marketing" onclick="selectIndustry('Marketing')">
+              <div class="industry-tile__icon"><i data-lucide="megaphone" style="width:28px;height:28px;"></i></div>
+              <div class="industry-tile__label">Marketing</div>
+            </div>
+            <div class="industry-tile" data-value="Other" onclick="selectIndustry('Other')">
+              <div class="industry-tile__icon"><i data-lucide="grid-3x3" style="width:28px;height:28px;"></i></div>
+              <div class="industry-tile__label">Other</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="subcategories">Sub-categories (optional)</label>
+          <input class="input" type="text" id="subcategories" placeholder="e.g. Compliance, LLM, Payments…">
+        </div>
+
+        <div class="form-group">
+          <label class="label">Required Skills</label>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:var(--space-2);">Type a skill and press <kbd style="background:var(--bg-elevated);padding:1px 5px;border-radius:4px;font-size:11px;">Enter</kbd> to add</p>
+          <div class="tag-input-wrap" id="skills-wrap" onclick="document.getElementById('skill-input').focus()">
+            <input class="tag-input" id="skill-input" placeholder="e.g. Python, LLM, Fintech…" onkeydown="handleSkillKey(event)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Project Scope -->
+      <div class="step-panel" id="step-2">
+        <div class="step-eyebrow">Step 2 of 5</div>
+        <h2 class="step-title-big">Describe the project scope</h2>
+        <p class="step-sub">Help experts understand exactly what you need.</p>
+
+        <div class="form-group">
+          <label class="label" for="job-title">Job Title *</label>
+          <input class="input" type="text" id="job-title" placeholder="e.g. AI Strategy Consultant — Regulatory Fintech">
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="job-desc">Description *</label>
+          <textarea class="input" id="job-desc" rows="7"
+            placeholder="Describe the project in detail — goals, deliverables, must-have experience, and what success looks like. Be specific: experts who apply will have read this carefully."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Briefing Assets</label>
+          <div class="drop-zone" id="drop-zone"
+            ondragover="event.preventDefault();this.classList.add('drag-over')"
+            ondragleave="this.classList.remove('drag-over')"
+            ondrop="event.preventDefault();this.classList.remove('drag-over');showToast('Upload coming in Phase 3','info')"
+            onclick="showToast('File upload available in production version','info')">
+            <div class="drop-zone__icon">
+              <i data-lucide="upload-cloud" style="width:32px;height:32px;opacity:0.4;"></i>
+            </div>
+            <div style="font-size:14px;margin-bottom:4px;">Drop files here or click to upload</div>
+            <div style="font-size:12px;">PDF, DOCX, PPTX · Max 20MB each</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Budget & Contract -->
+      <div class="step-panel" id="step-3">
+        <div class="step-eyebrow">Step 3 of 5</div>
+        <h2 class="step-title-big">Budget &amp; Contract Type</h2>
+        <p class="step-sub">Choose how you'd like to structure compensation.</p>
+
+        <div class="budget-cards" id="budget-cards">
+          <div class="budget-card selected" id="bc-fixed" onclick="selectBudgetType('fixed')">
+            <div class="budget-card__icon">
+              <i data-lucide="target" style="width:24px;height:24px;"></i>
+            </div>
+            <div class="budget-card__title">Fixed Price</div>
+            <div class="budget-card__sub">Pay a set amount for the full project deliverable.</div>
+          </div>
+          <div class="budget-card" id="bc-hourly" onclick="selectBudgetType('hourly')">
+            <div class="budget-card__icon">
+              <i data-lucide="clock" style="width:24px;height:24px;"></i>
+            </div>
+            <div class="budget-card__title">Hourly Rate</div>
+            <div class="budget-card__sub">Pay by the hour — ideal for ongoing or flexible engagements.</div>
+          </div>
+        </div>
+
+        <div id="fixed-fields">
+          <div class="form-group">
+            <label class="label" for="fixed-amount">Project Budget (USD)</label>
+            <div style="position:relative;">
+              <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-family:var(--font-mono);">$</span>
+              <input class="input" type="number" id="fixed-amount" placeholder="18,000" style="padding-left:28px;" min="0">
+            </div>
+          </div>
+        </div>
+        <div id="hourly-fields" class="hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="label" for="hourly-min">Min Rate (USD/hr)</label>
+              <div style="position:relative;">
+                <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-family:var(--font-mono);">$</span>
+                <input class="input" type="number" id="hourly-min" placeholder="150" style="padding-left:28px;" min="0">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="label" for="hourly-max">Max Rate (USD/hr)</label>
+              <div style="position:relative;">
+                <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-family:var(--font-mono);">$</span>
+                <input class="input" type="number" id="hourly-max" placeholder="320" style="padding-left:28px;" min="0">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label" for="weekly-limit">Weekly Hour Limit</label>
+            <input class="input" type="number" id="weekly-limit" placeholder="e.g. 24" min="1" max="168">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="duration">Project Duration</label>
+          <select class="select" id="duration">
+            <option value="short">Short-term (&lt;1 month)</option>
+            <option value="medium" selected>Medium (2–4 months)</option>
+            <option value="long">Long (6+ months)</option>
+            <option value="ongoing">Ongoing / Retainer</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Step 4: Candidate Preferences -->
+      <div class="step-panel" id="step-4">
+        <div class="step-eyebrow">Step 4 of 5</div>
+        <h2 class="step-title-big">Candidate Preferences</h2>
+        <p class="step-sub">Set the bar for who can apply. Higher standards = better match quality.</p>
+
+        <div class="form-group">
+          <label style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:14px;font-weight:500;">Require Verified 5A Badge</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                Only show applicants who have completed Humiint's identity & credentials verification
+              </div>
+            </div>
+            <label class="toggle" style="flex-shrink:0;margin-left:var(--space-4);">
+              <input type="checkbox" id="require-verified">
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Required Expertise Tier</label>
+          <div class="tier-chips" id="tier-chips">
+            <button class="tier-chip guru"         data-tier="guru"         onclick="selectTier('guru')">Guru</button>
+            <button class="tier-chip senior selected" data-tier="senior"    onclick="selectTier('senior')">Senior</button>
+            <button class="tier-chip professional" data-tier="professional" onclick="selectTier('professional')">Professional</button>
+            <button class="tier-chip rising_star"  data-tier="rising_star"  onclick="selectTier('rising_star')">Rising Star</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="language">Language Requirement</label>
+          <input class="input" type="text" id="language" value="English" placeholder="e.g. English, Mandarin…">
+        </div>
+      </div>
+
+      <!-- Step 5: Screening Questions -->
+      <div class="step-panel" id="step-5">
+        <div class="step-eyebrow">Step 5 of 5</div>
+        <h2 class="step-title-big">Pre-Screening Questions</h2>
+        <p class="step-sub">Add up to 3 questions that applicants must answer. Great questions filter out low-fit candidates fast.</p>
+
+        <div class="q-container" id="q-container">
+          <div class="q-row" id="qrow-1">
+            <div class="q-number">1</div>
+            <input class="input" type="text" id="q1" placeholder="e.g. Describe your most recent LLM deployment in a regulated industry."
+              oninput="handleQInput(1)">
+          </div>
+          <div class="q-row hidden" id="qrow-2">
+            <div class="q-number">2</div>
+            <input class="input" type="text" id="q2" placeholder="e.g. What is your approach to explainable AI for compliance purposes?"
+              oninput="handleQInput(2)">
+          </div>
+          <div class="q-row hidden" id="qrow-3">
+            <div class="q-number">3</div>
+            <input class="input" type="text" id="q3" placeholder="e.g. Are you available to start within 2 weeks?">
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--bg-elevated);border-color:rgba(201,168,76,0.2);margin-top:var(--space-6);">
+          <div style="display:flex;gap:var(--space-3);align-items:flex-start;">
+            <i data-lucide="lightbulb" style="width:18px;height:18px;color:var(--gold);flex-shrink:0;margin-top:2px;"></i>
+            <div>
+              <div style="font-weight:600;font-size:14px;color:var(--gold);margin-bottom:4px;">Pro tip</div>
+              <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+                The best screening questions ask applicants to demonstrate knowledge or share a relevant past experience. Avoid yes/no questions — look for specifics that show they've done this before.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:var(--space-6);">
+          <button class="btn btn-gold btn-lg" style="width:100%;" onclick="publishJob()">
+            <i data-lucide="send" style="width:16px;height:16px;"></i>
+            Publish Job
+          </button>
+          <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:var(--space-3);">
+            Your job will go live immediately.
+          </p>
+        </div>
+      </div>
+
+      <!-- Step navigation -->
+      <div class="step-nav" id="step-nav">
+        <button class="btn btn-secondary" id="btn-back" onclick="prevStep()" style="display:none;">
+          <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
+          Back
+        </button>
+        <div style="flex:1;"></div>
+        <button class="btn btn-primary btn-lg" id="btn-next" onclick="nextStep()">
+          Continue
+          <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+let currentStep  = 1;
+const TOTAL_STEPS = 5;
+const formData = {
+  industry: '',
+  subCategories: [],
+  skills: [],
+  title: '',
+  description: '',
+  budgetType: 'fixed',
+  budgetAmount: null,
+  hourlyRateMin: null,
+  hourlyRateMax: null,
+  weeklyHourLimit: null,
+  duration: 'medium',
+  requireVerified5A: false,
+  tier: 'senior',
+  language: 'English',
+  questions: [],
+};
+
+const STEP_LABELS = ['Industry', 'Scope', 'Budget', 'Preferences', 'Screening'];
+
+async function loadShell() {
+  try {
+    const nb = await fetch('pages/components/navbar.html');
+    document.getElementById('navbar-placeholder').innerHTML = await nb.text();
+    const sb = await fetch('pages/components/sidebar-client.html');
+    document.getElementById('sidebar-placeholder').innerHTML = await sb.text();
+    if (window.lucide) lucide.createIcons();
+  } catch(e) { console.warn('Shell load error:', e); }
+}
+
+window.__pageInit = async function() {
+  await loadShell();
+  renderWizardHeader();
+  prefillDemo();
+  if (window.lucide) lucide.createIcons();
+};
+
+// Also init icons after inline script runs (for direct-load fallback)
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.lucide) lucide.createIcons();
+});
+
+function prefillDemo() {
+  // Step 1 — Industry pre-selected + sub-categories + skills
+  selectIndustry('Fintech');
+
+  var subcatEl = document.getElementById('subcategories');
+  if (subcatEl) subcatEl.value = 'Regulatory Compliance, Payments, Risk Management';
+
+  var demoSkills = ['Python', 'LLM', 'RegTech', 'Financial Modelling', 'MAS Regulations'];
+  demoSkills.forEach(function(s) {
+    if (!skillTags.includes(s)) skillTags.push(s);
+  });
+  formData.skills = [...skillTags];
+  renderSkillTags();
+
+  // Step 2 — Job title & description
+  var titleEl = document.getElementById('job-title');
+  if (titleEl) titleEl.value = 'AI Strategy Consultant — Regulatory Fintech';
+
+  var descEl = document.getElementById('job-desc');
+  if (descEl) descEl.value =
+    'We are seeking an experienced AI Strategy Consultant to advise on the deployment of LLM-powered compliance tools within a regulated financial services environment.\n\n' +
+    'The ideal candidate will have deep expertise in MAS guidelines, proven experience implementing explainable AI models, and a track record of collaborating across legal, risk, and engineering teams.\n\n' +
+    'Key deliverables:\n' +
+    '• AI readiness assessment across current compliance workflows\n' +
+    '• Regulatory risk framework aligned with MAS AI governance guidelines\n' +
+    '• Phased implementation roadmap with clear milestones and KPIs\n\n' +
+    'Start date: within 2–3 weeks. Engagement duration: 3 months with option to extend.';
+
+  // Step 3 — Budget pre-filled
+  var amtEl = document.getElementById('fixed-amount');
+  if (amtEl) amtEl.value = '24000';
+  formData.budgetAmount = 24000;
+  formData.duration = 'medium';
+
+  // Step 4 — already defaulted to 4.5 rating + Senior tier; toggle verified on
+  formData.requireVerified5A = true;
+  var verifiedEl = document.getElementById('require-verified');
+  if (verifiedEl) verifiedEl.checked = true;
+
+  // Step 5 — pre-fill all 3 screening questions and show rows 2 & 3
+  var q1El = document.getElementById('q1');
+  if (q1El) q1El.value = 'Describe your most recent AI or LLM deployment in a regulated financial services environment.';
+  var qrow2 = document.getElementById('qrow-2');
+  if (qrow2) qrow2.classList.remove('hidden');
+  var q2El = document.getElementById('q2');
+  if (q2El) q2El.value = 'How do you approach explainable AI for compliance and audit purposes?';
+  var qrow3 = document.getElementById('qrow-3');
+  if (qrow3) qrow3.classList.remove('hidden');
+  var q3El = document.getElementById('q3');
+  if (q3El) q3El.value = 'Are you familiar with MAS AI governance guidelines and can you start within 2 weeks?';
+}
+
+function renderWizardHeader() {
+  const hdr = document.getElementById('wizard-header');
+  let html = '';
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const cls = i < currentStep ? 'done' : i === currentStep ? 'active' : '';
+    const dotContent = i < currentStep ? '✓' : i;
+    html += `<div class="wiz-step ${cls}">
+      <div class="wiz-dot">${dotContent}</div>
+      <span class="wiz-label" style="display:${i === currentStep ? 'inline' : 'none'};">${STEP_LABELS[i-1]}</span>
+    </div>`;
+    if (i < TOTAL_STEPS) {
+      html += `<div class="wiz-line${i < currentStep ? ' done' : ''}"></div>`;
+    }
+  }
+  hdr.innerHTML = html;
+}
+
+function showStep(n) {
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const panel = document.getElementById(`step-${i}`);
+    if (panel) panel.classList.toggle('active', i === n);
+  }
+  const btnBack = document.getElementById('btn-back');
+  const btnNext = document.getElementById('btn-next');
+  const nav     = document.getElementById('step-nav');
+  if (btnBack) btnBack.style.display = n > 1 ? '' : 'none';
+  // Hide nav on step 5 (publish button is inline)
+  if (nav) nav.style.display = n === 5 ? 'none' : '';
+  currentStep = n;
+  renderWizardHeader();
+  if (window.lucide) lucide.createIcons();
+}
+
+function nextStep() {
+  if (!validateStep(currentStep)) return;
+  if (currentStep < TOTAL_STEPS) showStep(currentStep + 1);
+}
+function prevStep() {
+  if (currentStep > 1) showStep(currentStep - 1);
+}
+
+function toast(msg, type) {
+  if (window.showToast) showToast(msg, type || 'warning');
+  else alert(msg);
+}
+
+function validateStep(n) {
+  if (n === 1) {
+    if (!formData.industry) { toast('Please select an industry'); return false; }
+  }
+  if (n === 2) {
+    const title = document.getElementById('job-title').value.trim();
+    const desc  = document.getElementById('job-desc').value.trim();
+    if (!title) { toast('Please enter a job title'); document.getElementById('job-title').focus(); return false; }
+    if (!desc)  { toast('Please enter a description'); document.getElementById('job-desc').focus(); return false; }
+    formData.title = title;
+    formData.description = desc;
+  }
+  if (n === 3) {
+    if (formData.budgetType === 'fixed') {
+      const amt = parseFloat(document.getElementById('fixed-amount').value);
+      if (!amt || amt <= 0) { toast('Please enter a valid budget amount'); return false; }
+      formData.budgetAmount = amt;
+    } else {
+      const min = parseFloat(document.getElementById('hourly-min').value);
+      const max = parseFloat(document.getElementById('hourly-max').value);
+      if (!min || !max) { toast('Please enter hourly rate range'); return false; }
+      formData.hourlyRateMin = min; formData.hourlyRateMax = max;
+      const lim = parseInt(document.getElementById('weekly-limit').value);
+      formData.weeklyHourLimit = lim || null;
+    }
+    formData.duration = document.getElementById('duration').value;
+  }
+  if (n === 4) {
+    formData.language = document.getElementById('language').value || 'English';
+    formData.requireVerified5A = document.getElementById('require-verified').checked;
+  }
+  return true;
+}
+
+// Industry selection
+function selectIndustry(val) {
+  formData.industry = val;
+  document.querySelectorAll('.industry-tile').forEach(t => {
+    t.classList.toggle('selected', t.dataset.value === val);
+  });
+}
+
+// Budget type
+function selectBudgetType(type) {
+  formData.budgetType = type;
+  document.getElementById('bc-fixed').classList.toggle('selected', type === 'fixed');
+  document.getElementById('bc-hourly').classList.toggle('selected', type === 'hourly');
+  document.getElementById('fixed-fields').classList.toggle('hidden', type !== 'fixed');
+  document.getElementById('hourly-fields').classList.toggle('hidden', type !== 'hourly');
+}
+
+// Tier selection
+function selectTier(tier) {
+  formData.tier = tier;
+  document.querySelectorAll('.tier-chip').forEach(c => {
+    const match = c.dataset.tier === tier;
+    c.classList.toggle('selected', match);
+  });
+}
+
+// Skills tag input
+const skillTags = [];
+function handleSkillKey(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/,$/, '');
+    if (val && !skillTags.includes(val)) {
+      skillTags.push(val);
+      formData.skills = [...skillTags];
+      renderSkillTags();
+      e.target.value = '';
+    }
+  }
+  if (e.key === 'Backspace' && !e.target.value && skillTags.length) {
+    skillTags.pop();
+    formData.skills = [...skillTags];
+    renderSkillTags();
+  }
+}
+function removeSkill(skill) {
+  const idx = skillTags.indexOf(skill);
+  if (idx > -1) { skillTags.splice(idx, 1); formData.skills = [...skillTags]; renderSkillTags(); }
+}
+function renderSkillTags() {
+  const wrap = document.getElementById('skills-wrap');
+  const input = document.getElementById('skill-input');
+  wrap.innerHTML = '';
+  skillTags.forEach(s => {
+    const tag = document.createElement('span');
+    tag.className = 'skill-tag';
+    tag.innerHTML = `${s}<button class="skill-tag__remove" onclick="removeSkill('${s}')">×</button>`;
+    wrap.appendChild(tag);
+  });
+  wrap.appendChild(input);
+  input.focus();
+}
+
+// Screening questions — show next when previous is filled
+function handleQInput(num) {
+  const val = document.getElementById(`q${num}`).value.trim();
+  if (num < 3 && val) {
+    const nextRow = document.getElementById(`qrow-${num+1}`);
+    if (nextRow) nextRow.classList.remove('hidden');
+  }
+}
+
+// Publish
+async function publishJob() {
+  const q1 = document.getElementById('q1').value.trim();
+  const q2 = document.getElementById('q2').value.trim();
+  const q3 = document.getElementById('q3').value.trim();
+  formData.questions = [q1, q2, q3].filter(Boolean);
+
+  const user = getCurrentUser();
+  const clientId = (user && user.role === 'client') ? user.id : 'u5';
+
+  const newJob = {
+    id: uid(),
+    clientId,
+    title: formData.title || 'New Job',
+    description: formData.description || '',
+    industry: formData.industry || 'Other',
+    subCategories: formData.subCategories,
+    requiredSkills: formData.skills,
+    niceToHaveSkills: [],
+    budgetType: formData.budgetType,
+    budgetAmount: formData.budgetType === 'fixed' ? formData.budgetAmount : null,
+    hourlyRateMin: formData.budgetType === 'hourly' ? formData.hourlyRateMin : null,
+    hourlyRateMax: formData.budgetType === 'hourly' ? formData.hourlyRateMax : null,
+    weeklyHourLimit: formData.weeklyHourLimit,
+    duration: formData.duration,
+    requireVerified5A: formData.requireVerified5A,
+    requiredLanguage: formData.language,
+    requiredExpertiseTier: formData.tier,
+    preScreeningQuestions: formData.questions,
+    briefingAssets: [],
+    status: 'published',
+    applicantCount: 0,
+    viewCount: 0,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    publishedAt: new Date().toISOString(),
+    closedAt: null,
+  };
+
+  try {
+    await dbAdd('jobs', newJob);
+    showToast('Job published successfully!', 'success');
+    setTimeout(() => navigate('#/client/jobs'), 1200);
+  } catch(e) {
+    console.error('Failed to save job', e);
+    showToast('Failed to publish job. Please try again.', 'error');
+  }
+}
+
+loadShell();
+</script>
+</body>
+</html>
